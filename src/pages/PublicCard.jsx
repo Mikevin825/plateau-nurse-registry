@@ -38,7 +38,7 @@ const PublicCard = ({ match }) => {
 
         <dl className="grid grid-cols-2 gap-2 text-sm">
           <dt className="font-medium">Full name</dt>
-          <dd>{data.full_name}</dt>
+          <dd>{data.full_name}</dd>
 
           <dt>Licence expiry</dt>
           <dd>

@@ -8,15 +8,7 @@ import PublicVerify from './pages/PublicVerify';
 import PublicCard from './pages/PublicCard';
 import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
-import AdminDashboard from './pages/Admin/AdminDashboard';
-import AdminNurseList from './pages/Admin/AdminNurseList';
-import AdminNurseProfile from './pages/Admin/AdminNurseProfile';
-import AdminRenewalReview from './pages/Admin/AdminRenewalReview';
-import AdminFlaggedRecords from './pages/Admin/AdminFlaggedRecords';
-import AdminHospitals from './pages/Admin/AdminHospitals';
-import AdminLicenceRenewals from './pages/Admin/AdminLicenceRenewals';
-import AdminHRUsers from './pages/Admin/AdminHRUsers';
-import AdminSupervisors from './pages/Admin/AdminSupervisors';
+import AdminPage from './pages/Admin/AdminPage';
 
 const App = () => {
   const location = useLocation(); // needed for PublicVerify ?nanmId=
@@ -35,22 +27,18 @@ const App = () => {
           <Route path="/verify" element={<PublicVerify location={location} />} />
           <Route path="/card/:token" element={<PublicCard />} />
 
-          <Route path="/admin" element={<AdminDashboard />} />
-          <Route path="/admin/nurses" element={<AdminNurseList />} />
-          <Route path="/admin/nurse/:nurseId/profile"
-            element={<AdminNurseProfile />} />
-          <Route path="/admin/renewals/:nurseId"
-            element={<AdminRenewalReview />} />
-          <Route path="/admin/flagged"
-            element={<AdminFlaggedRecords />} />
-          <Route path="/admin/hospitals"
-            element={<AdminHospitals />} />
-          <Route path="/admin/licence-renewals"
-            element={<AdminLicenceRenewals />} />
-          <Route path="/admin/hr-users"
-            element={<AdminHRUsers />} />
-          <Route path="/admin/supervisors"
-            element={<AdminSupervisors />} />
+          {/* Admin routes – all point to the placeholder AdminPage for now */}
+          <Route path="/admin" element={<AdminPage />} />
+          <Route path="/admin/nurses" element={<AdminPage />} />
+          <Route path="/admin/nurse/:nurseId/profile" element={<AdminPage />} />
+          <Route path="/admin/renewals/:nurseId" element={<AdminPage />} />
+          <Route path="/admin/flagged" element={<AdminPage />} />
+          <Route path="/admin/hospitals" element={<AdminPage />} />
+          <Route path="/admin/licence-renewals" element={<AdminPage />} />
+          <Route path="/admin/hr-users" element={<AdminPage />} />
+          <Route path="/admin/supervisors" element={<AdminPage />} />
+
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AppShell>
     </Router>

@@ -116,6 +116,54 @@ export const uploadFile = async (url, file, token) => {
 };
 
 // -------------------------------------------------
+// useNurseData – fetches /nurse/profile/
+// -------------------------------------------------
+export const useNurseData = () => {
+  const [data, setData] = React.useState(null);
+  const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState(null);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/nurse/profile/`)
+      .then((res) => res.json())
+      .then((json) => {
+        setData(json);
+        setLoading(false);
+      })
+      .catch((e) => {
+        setError('Failed to load nurse data');
+        setLoading(false);
+      });
+  }, []);
+
+  return { data, loading, error };
+};
+
+// -------------------------------------------------
+// useVerifyData – fetches /verify/<nanmId>/
+// -------------------------------------------------
+export const useVerifyData = (nanmId) => {
+  const [data, setData] = React.useState(null);
+  const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState(null);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/verify/${nanmId}/`)
+      .then((res) => res.json())
+      .then((json) => {
+        setData(json);
+        setLoading(false);
+      })
+      .catch((e) => {
+        setError('Failed to load verification data');
+        setLoading(false);
+      });
+  }, [nanmId]);
+
+  return { data, loading, error };
+};
+
+// -------------------------------------------------
 // useCardData – fetches /api/v1/cards/<token>/
 // -------------------------------------------------
 export const useCardData = (token) => {
