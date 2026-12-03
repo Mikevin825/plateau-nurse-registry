@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { verifyNursePublic } from "../apiService";
+import { verifyNursePublic, resolveMediaUrl } from "../apiService";
 import "./PublicVerify.css";
 
 const Icon = ({ children, size = 20 }) => <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{children}</svg>;
@@ -45,7 +45,7 @@ export default function PublicVerify() {
     </section>
     <footer className="auth-footer"><p>© {new Date().getFullYear()} Plateau State Nurse Registry. All rights reserved.</p></footer>
     <dialog ref={dialogRef} className="verify-dialog" aria-labelledby="verify-dialog-title" onClose={() => { setResult(null); requestAnimationFrame(() => submitRef.current?.focus()); }} onKeyDown={event => { if (event.key === "Tab") { const nodes = [...dialogRef.current.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]; if (!nodes.length) return; if (event.shiftKey && document.activeElement === nodes[0]) { event.preventDefault(); nodes.at(-1).focus(); } else if (!event.shiftKey && document.activeElement === nodes.at(-1)) { event.preventDefault(); nodes[0].focus(); } } }}>
-      {result && <div className="verify-dialog-content"><button ref={closeRef} className="verify-dialog-close" type="button" onClick={closeResult} aria-label="Close verification result">×</button><span className="verify-dialog-kicker">REGISTRY RESULT</span><h2 id="verify-dialog-title">Nurse credentials</h2>{result.photo_url && <img className="verify-photo" src={result.photo_url} alt={`${result.full_name} registry photo`} />}<p className="verify-nurse-name">{result.full_name}</p><p className="verify-registry-id">{result.nanm_id}</p><dl className="verify-result-details"><div><dt>Licence status</dt><dd>{result.licence_status}</dd></div><div><dt>Employer</dt><dd>{result.employer || "Not disclosed"}</dd></div>{result.licence_expiry && <div><dt>Licence expiry</dt><dd>{result.licence_expiry}</dd></div>}</dl><button className="verify-submit" type="button" onClick={closeResult}>Done</button></div>}
+      {result && <div className="verify-dialog-content"><button ref={closeRef} className="verify-dialog-close" type="button" onClick={closeResult} aria-label="Close verification result">×</button><span className="verify-dialog-kicker">REGISTRY RESULT</span><h2 id="verify-dialog-title">Nurse credentials</h2>{result.photo_url && <img className="verify-photo" src={resolveMediaUrl(result.photo_url)} alt={`${result.full_name} registry photo`} />}<p className="verify-nurse-name">{result.full_name}</p><p className="verify-registry-id">{result.nanm_id}</p><dl className="verify-result-details"><div><dt>Licence status</dt><dd>{result.licence_status}</dd></div><div><dt>Employer</dt><dd>{result.employer || "Not disclosed"}</dd></div>{result.licence_expiry && <div><dt>Licence expiry</dt><dd>{result.licence_expiry}</dd></div>}</dl><button className="verify-submit" type="button" onClick={closeResult}>Done</button></div>}
     </dialog>
   </main>;
 }
