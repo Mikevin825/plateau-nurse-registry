@@ -1,0 +1,428 @@
+.public-card-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse at 50% -20%, #dff1ec 0, transparent 58%),
+    var(--background, #f3f7f7);
+}
+
+.public-card-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: 100%;
+  min-height: 76px;
+  padding: 12px max(24px, calc((100vw - 1120px) / 2));
+  border-bottom: 1px solid var(--border, #d5e1e5);
+  background: rgb(255 255 255 / 94%);
+}
+
+.public-card-shell {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: clamp(36px, 6vw, 64px) 22px;
+}
+
+.public-card {
+  overflow: hidden;
+  border: 1px solid rgb(18 53 74 / 10%);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgb(14 50 64 / 12%);
+}
+
+.public-card-ribbon {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 24px;
+  color: #e9f6f2;
+  background: #12354a;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.public-card-ribbon span {
+  flex: 1;
+}
+
+.public-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 28px 28px 0;
+}
+
+.public-card-eyebrow {
+  display: block;
+  margin-bottom: 6px;
+  color: #087363;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.public-card-header h1 {
+  color: #12354a;
+  font-family: "Manrope", "Helvetica Neue", sans-serif;
+  font-size: clamp(24px, 4vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+
+.public-card-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.public-card-status.valid {
+  color: #0c5d4b;
+  background: #dff3ea;
+}
+
+.public-card-status.expiring {
+  color: #7d530d;
+  background: #fff0cf;
+}
+
+.public-card-status.invalid {
+  color: #8c3039;
+  background: #ffebe9;
+}
+
+.public-card-status.pending,
+.public-card-status.neutral {
+  color: #52656f;
+  background: #edf2f3;
+}
+
+.public-card-identity {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 24px 28px;
+}
+
+.public-card-photo {
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  object-fit: cover;
+  background: #eaf1ff;
+}
+
+.public-card-photo-fallback {
+  display: grid;
+  place-items: center;
+  color: #416fce;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.public-card-name h2 {
+  color: #173b4d;
+  font-family: "Manrope", "Helvetica Neue", sans-serif;
+  font-size: clamp(22px, 3.6vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.public-card-name p {
+  margin-top: 6px;
+  color: #5d7480;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+
+.public-card-details {
+  display: grid;
+  gap: 0;
+  margin: 0 28px;
+  border-top: 1px solid #e8eef0;
+}
+
+.public-card-details > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid #e8eef0;
+}
+
+.public-card-details dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #647d88;
+  font-size: 13px;
+}
+
+.public-card-details dt svg {
+  flex-shrink: 0;
+  color: #087f70;
+}
+
+.public-card-details dd {
+  margin: 0;
+  color: #173b4d;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.public-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 24px;
+  padding: 22px 28px;
+  background: #f3f8f7;
+}
+
+.public-card-code {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.public-card-code img,
+.public-card-code-fallback {
+  width: 74px;
+  height: 74px;
+  flex-shrink: 0;
+  padding: 5px;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.public-card-code-fallback {
+  display: grid;
+  place-items: center;
+  color: #087363;
+  border: 1px dashed #b9d3cd;
+}
+
+.public-card-code strong {
+  color: #173b4d;
+  font-size: 14px;
+}
+
+.public-card-code p {
+  max-width: 250px;
+  margin-top: 4px;
+  color: #647d88;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.public-card-verify-link {
+  color: #087363;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.public-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.public-card-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 750;
+  text-align: center;
+}
+
+.public-card-action.primary {
+  color: #fff;
+  background: #087f70;
+}
+
+.public-card-action.secondary {
+  color: #315765;
+  border-color: #cadbdc;
+  background: #fff;
+}
+
+.public-card-note {
+  max-width: 520px;
+  margin: 22px auto 0;
+  color: #647d88;
+  font-size: 13px;
+  line-height: 1.65;
+  text-align: center;
+}
+
+.public-card-state {
+  width: min(100% - 40px, 460px);
+  margin: auto;
+  padding: 44px 30px;
+  border: 1px solid var(--border, #d5e1e5);
+  border-radius: 18px;
+  background: #fff;
+  color: #526a78;
+  text-align: center;
+  box-shadow: 0 18px 44px rgb(14 50 64 / 8%);
+}
+
+.public-card-state h1 {
+  margin-top: 16px;
+  color: #12354a;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+
+.public-card-state p {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.public-card-state-error svg {
+  color: #a13e47;
+}
+
+.public-card-spinner {
+  color: #087f70;
+  animation: public-card-spin 0.9s linear infinite;
+}
+
+.public-card-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+@keyframes public-card-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (hover: hover) {
+  .public-card-action.primary:hover {
+    background: #06695d;
+  }
+
+  .public-card-action.secondary:hover {
+    border-color: #a8c2c3;
+    background: #f4f9f8;
+  }
+
+  .public-card-verify-link:hover {
+    color: #065e52;
+  }
+}
+
+@media (max-width: 560px) {
+  .public-card-navbar {
+    padding-inline: 18px;
+  }
+
+  .public-card-shell {
+    padding: 28px 14px 40px;
+  }
+
+  .public-card-header,
+  .public-card-identity {
+    padding-inline: 20px;
+  }
+
+  .public-card-header {
+    flex-direction: column;
+  }
+
+  .public-card-details {
+    margin-inline: 20px;
+  }
+
+  .public-card-details > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+
+  .public-card-details dd {
+    text-align: left;
+  }
+
+  .public-card-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-inline: 20px;
+  }
+
+  .public-card-verify-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .public-card-action {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-card-spinner {
+    animation: none;
+  }
+}
+
+@media print {
+  .public-card-navbar,
+  .public-card-actions,
+  .public-card-note {
+    display: none !important;
+  }
+
+  .public-card-page {
+    background: #fff;
+  }
+
+  .public-card-shell {
+    max-width: none;
+    padding: 0;
+  }
+
+  .public-card {
+    border-color: #ccd8da;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .public-card-verify-link {
+    display: none;
+  }
+}
