@@ -41,6 +41,9 @@ export const registerNurse = (values) => {
 export const verifyNursePublic = (nanmId) =>
   request(`/verify/${encodeURIComponent(nanmId)}/`);
 
+export const getPublicCard = (cardToken) =>
+  request(`/cards/${encodeURIComponent(cardToken)}/`);
+
 export const getCurrentUser = (token) => request("/me/", { token });
 export const getNurseProfile = (token) => request("/nurse/profile/", { token });
 export const logout = (token) => request("/auth/logout/", { token, method: "POST", body: "{}" });
@@ -112,11 +115,36 @@ export const uploadFile = async (url, file, token) => {
   return response.json();
 };
 
+// -------------------------------------------------
+// useCardData – fetches /api/v1/cards/<token>/
+// -------------------------------------------------
+export const useCardData = (token) => {
+  const [data, setData] = React.useState(null);
+  const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState(null);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/cards/${token}`)
+      .then((res) => res.json())
+      .then((json) => {
+        setData(json);
+        setLoading(false);
+      })
+      .catch((e) => {
+        setError('Failed to load card');
+        setLoading(false);
+      });
+  }, [token]);
+
+  return { data, loading, error };
+};
+
 export default {
-  loginNurse, registerNurse, verifyNursePublic, getCurrentUser, logout, changePassword, requestPasswordReset, confirmPasswordReset, getAdminDocument,
+  loginNurse, registerNurse, verifyNursePublic, getPublicCard, getCurrentUser, logout, changePassword, requestPasswordReset, confirmPasswordReset, getAdminDocument,
   getNurseProfile, getNurseActivity, getNurseCard, getHRNurses, confirmEmployment, getEmployerOptions, registerHR,
   getHRReviewQueue, reviewHRRegistration, uploadRenewal, getRenewalQueue, reviewRenewal, getAdminSummary,
   getAdminNurses, reviewAdminNurse, updateAdminNurse, createAdminNurse, deleteAdminNurse,
   getAdminHRUsers, createAdminHRUser, updateAdminHRUser, deleteAdminHRUser,
   getAdminSupervisors, createAdminSupervisor, updateAdminSupervisor, deleteAdminSupervisor, uploadFile,
+  useCardData,
 };

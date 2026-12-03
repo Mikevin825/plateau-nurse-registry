@@ -21,7 +21,7 @@ const initialApplications = [
     specialty: "Surgical Nursing",
     ward: "Surgical",
     submitted: "02 November 2026",
-    officer: "Registry Officer",
+    officer: "Registry Staff",
     status: "Pending",
   },
   {
@@ -33,7 +33,7 @@ const initialApplications = [
     specialty: "Medical Nursing",
     ward: "Medical",
     submitted: "03 November 2026",
-    officer: "Registry Officer",
+    officer: "Registry Staff",
     status: "Pending",
   },
   {
@@ -45,7 +45,7 @@ const initialApplications = [
     specialty: "Critical Care",
     ward: "Intensive Care",
     submitted: "03 November 2026",
-    officer: "Registry Officer",
+    officer: "Registry Staff",
     status: "Pending",
   },
   {
@@ -57,7 +57,7 @@ const initialApplications = [
     specialty: "Paediatric Nursing",
     ward: "Paediatrics",
     submitted: "03 November 2026",
-    officer: "Registry Officer",
+    officer: "Registry Staff",
     status: "Pending",
   },
 ];
@@ -206,7 +206,7 @@ function AdminPendingApprovals() {
                 <th>Hospital</th>
                 <th>Cadre / Specialty</th>
                 <th>Submitted</th>
-                <th>Reviewing Officer</th>
+                <th>Reviewing Staff</th>
                 <th>Status</th>
                 <th>Action</th>
               </tr>

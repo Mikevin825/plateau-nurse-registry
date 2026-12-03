@@ -18,7 +18,7 @@ body { color: var(--text-primary); background: var(--background); }
 ::selection { color: #103b45; background: #bce9dc; }
 
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 3px solid #15947f;
+  outline: 3px solid var(--focus-color);
   outline-offset: 3px;
 }
 

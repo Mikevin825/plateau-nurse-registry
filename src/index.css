@@ -1,122 +1,150 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
-
+/* -------------------------------------------------
+   1️⃣ DESIGN VARIABLES – change these to brand‑adjust
+   ------------------------------------------------- */
 :root {
-  font-family: 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-
-  --sk-page-bg: #f5f5f7;
-  --sk-page-bg-dark: #000000;
-  --sk-surface: #ffffff;
-  --sk-surface-alt: #f5f5f7;
-  --sk-surface-elevated: #ffffff;
-  --sk-text: #1d1d1f;
-  --sk-text-secondary: rgba(0, 0, 0, 0.72);
-  --sk-text-muted: rgba(0, 0, 0, 0.48);
-  --sk-text-inverse: #ffffff;
-  --sk-border: rgba(0, 0, 0, 0.08);
-  --sk-focus-color: #0071e3;
-  --sk-link-color: #0066cc;
-  --sk-link-color-dark: #2997ff;
-  --sk-button-active: #ededf2;
-  --sk-card-shadow: rgba(0, 0, 0, 0.22) 3px 5px 30px 0px;
-  --sk-button-radius: 8px;
-  --sk-pill-radius: 999px;
-
-  --navy: #1d1d1f;
-  --navy-light: #2d2d31;
-  --green: #0071e3;
-  --green-light: rgba(0, 113, 227, 0.12);
-
-  --background: var(--sk-page-bg);
-  --surface: var(--sk-surface);
-  --text-primary: var(--sk-text);
-  --text-secondary: var(--sk-text-secondary);
-  --border: var(--sk-border);
-
-  --font-heading-xl: clamp(2.5rem, 5vw, 3.5rem);
-  --font-heading-lg: clamp(1.75rem, 2.75vw, 2.5rem);
-  --font-heading-md: 1.3125rem;
-  --font-body: 1.0625rem;
-  --font-label: 0.96rem;
-  --font-input: 1rem;
-  --font-button: 1.0625rem;
-  --font-secondary: 0.875rem;
-
-  --touch-target-min: 44px;
-  --table-cell-padding: 12px 16px;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  color: var(--text-primary);
-  background: var(--background);
+  --brand-primary: #0f172a;   /* navy – navigation / headings */
+  --brand-accent:  #38bdf8;   /* sky‑blue – links / primary buttons */
+  --brand-warm:    #f97316;   /* orange – errors / warnings */
+  --bg-page:       #f8fafc;   /* very light page bg */
+  --card-bg:       #ffffff;   /* card backgrounds */
+  --shadow-sm:     0 2px 4px rgba(0,0,0,0.05);
+  --shadow-md:     0 4px 12px rgba(0,0,0,0.08);
+  --font-family:   "Inter", system-ui, sans-serif;
+  --font-size-base: 1rem;   /* 16px */
+  --spacing:       0.5rem;   /* 8px – base unit */
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html {
-  font-size: 16px;
-  scroll-behavior: smooth;
-}
-
+/* -------------------------------------------------
+   2️⃣ RESET / BASE – keep existing form controls working
+   ------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+html { font-size: 100%; line-height: 1.5; -webkit-text-size-adjust: 100%; }
 body {
-  min-width: 320px;
-  min-height: 100vh;
-  background: var(--background);
-  color: var(--text-primary);
-  font-size: 17px;
-  line-height: 1.47;
-  letter-spacing: -0.01em;
+  font: var(--font-size-base) var(--font-family);
+  background: var(--bg-page);
+  color: var(--brand-primary);
+  margin:0;
 }
+img { max-width:100%; height:auto; }
+hr { border:none; border-top:1px solid #e2e8f0; }
 
-p {
-  line-height: 1.47;
-}
-
-input,
-select,
-textarea,
-button {
-  font: inherit;
-  font-size: 16px;
-}
-
-button,
-a,
-input,
-select,
-textarea {
-  -webkit-tap-highlight-color: transparent;
-}
-
-button {
-  cursor: pointer;
-}
-
+/* focus outline – very visible, meets WCAG AA */
 button:focus-visible,
-a:focus-visible,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid var(--sk-focus-color);
+textarea:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--brand-accent);
   outline-offset: 2px;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+/* suppress outline for non‑keyboard focus if you prefer */
+button:focus,
+input:focus,
+select:focus,
+textarea:focus { outline:none; }
+
+/* reduced‑motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+  }
 }
 
-img {
-  max-width: 100%;
-  display: block;
+/* -------------------------------------------------
+   3️⃣ GRID (12‑col, mobile‑first)
+   ------------------------------------------------- */
+.container {
+  width:100%;
+  max-width:1280px;
+  margin:0 auto;
+  padding:0 var(--spacing);
 }
 
-#root {
-  min-height: 100vh;
+/* column helpers */
+.col-1 { width:8.33%; }
+.col-2 { width:16.66%; }
+.col-3 { width:25%; }
+.col-4 { width:33.33%; }
+.col-5 { width:41.66%; }
+.col-6 { width:50%; }
+.col-7 { width:58.33%; }
+.col-8 { width:66.66%; }
+.col-9 { width:75%; }
+.col-10{ width:83.33%; }
+.col-11{ width:91.66%; }
+.col-12{ width:100%; }
+
+@media (min-width: 640px) { /* keep mobile first, add breakpoints as needed */ }
+
+/* -------------------------------------------------
+   4️⃣ COMPONENTS – buttons, inputs, cards, tables
+   ------------------------------------------------- */
+
+/* Buttons */
+.btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:0.5rem;
+  padding:.6rem 1.2rem;
+  font:inherit;
+  cursor:pointer;
+  border:none;
+  border-radius: .5rem;
+  font-weight:600;
+  transition: background .2s, color .2s;
 }
+.btn-primary { background:var(--brand-accent); color:#fff; }
+.btn-primary:hover { background:#2563eb; }
+.btn-secondary { background:#e2e8f0; color:var(--brand-primary); }
+.btn-secondary:hover { background:#cbd5e1; }
+.btn-danger { background:#fee2e2; color:#b91c1c; }
+.btn-danger:hover { background:#fca5a5; }
+
+/* Inputs */
+.input {
+  width:100%;
+  padding:.6rem .8rem;
+  font:inherit;
+  border:1px solid #cbd5e1;
+  border-radius:.5rem;
+  background:#fff;
+  color:var(--brand-primary);
+}
+.input:focus {
+  border-color:var(--brand-accent);
+  outline:2px solid var(--brand-accent);
+  outline-offset:-2px;
+}
+
+/* Card */
+.card {
+  background:var(--card-bg);
+  border-radius:.75rem;
+  box-shadow:var(--shadow-sm);
+  padding:var(--spacing);
+}
+
+/* Table */
+.table th, .table td { padding:.6rem; border-bottom:1px solid #e2e8f0; }
+.table th { color:var(--brand-primary); font-weight:600; }
+
+/* -------------------------------------------------
+   5️⃣ UTILITIES
+   ------------------------------------------------- */
+.sr-only {
+  position:absolute;
+  width:1px;height:1px;padding:0;
+  overflow:hidden;clip:rect(0 0 0 0);border:0;
+}
+.text-center { text-align:center; }
+.mb-1 { margin-bottom:var(--spacing); }
+.mb-2 { margin-bottom:calc(var(--spacing) * 2); }
+.mb-3 { margin-bottom:calc(var(--spacing) * 3); }
+.mt-1 { margin-top:var(--spacing); }
+.mt-2 { margin-top:calc(var(--spacing) * 2); }
