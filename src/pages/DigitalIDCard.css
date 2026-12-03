@@ -96,37 +96,48 @@
 /* Digital ID card */
 
 .digital-id-card {
+  width: min(100%, 560px);
+  aspect-ratio: 1.586 / 1;
+  margin: 0 auto;
   overflow: hidden;
-  border-radius: 18px;
-  background: linear-gradient(125deg, #142D4E 0%, #1D4268 65%, #167D68 140%);
-  color: #FFFFFF;
-  box-shadow: 0 18px 40px rgba(20, 45, 78, 0.17);
-  background-color: #ffffff;
-  color: #000000;
-  padding: 20px;
+  border: 1px solid #C9D8D1;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(0, 135, 81, 0.12), transparent 34%),
+    #FFFFFF;
+  color: #10231B;
+  box-shadow: 0 18px 40px rgba(16, 35, 27, 0.16);
+  display: flex;
+  flex-direction: column;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
 .digital-card-top {
-  padding: 25px 30px;
+  padding: 13px 18px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  gap: 12px;
+  background: linear-gradient(105deg, #004D2E 0%, #008751 68%, #006C41 100%);
+  color: #FFFFFF;
 }
 
 .digital-card-brand {
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .digital-card-logo {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .digital-card-brand strong,
@@ -135,64 +146,83 @@
 }
 
 .digital-card-brand strong {
-  font-family: 'Manrope', sans-serif;
-  font-size: 17px;
-  letter-spacing: 0.7px;
+  font-size: 12.5px;
+  line-height: 1.25;
+  letter-spacing: 0.6px;
 }
 
 .digital-card-brand span {
-  margin-top: 4px;
-  color: #B9D4E6;
-  font-size: 14px;
-  letter-spacing: 1.5px;
+  margin-top: 3px;
+  color: #D5F0E3;
+  font-size: 8.5px;
+  letter-spacing: 1.2px;
 }
 
 .digital-card-type {
-  padding: 8px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  flex-shrink: 0;
+  padding: 5px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
   border-radius: 5px;
-  color: #D8E9F3;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-
-.digital-card-body {
-  min-height: 250px;
-  padding: 30px;
-  display: grid;
-  grid-template-columns: 105px 1fr 125px;
-  align-items: center;
-  gap: 25px;
-}
-
-.digital-card-photo {
-  width: 105px;
-  height: 125px;
-  border: 2px solid rgba(255, 255, 255, 0.4);
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.12);
-  display: grid;
-  place-items: center;
-  color: #C7DCEB;
-}
-
-.digital-card-label {
-  color: #A9D9CB;
-  font-size: 14px;
+  color: #FFFFFF;
+  font-size: 9px;
   font-weight: 700;
   letter-spacing: 1.3px;
 }
 
+.digital-card-body {
+  flex: 1;
+  min-height: 0;
+  padding: 14px 18px;
+  display: grid;
+  grid-template-columns: 98px 1fr 92px;
+  align-items: center;
+  gap: 14px;
+}
+
+.digital-card-photo {
+  width: 98px;
+  height: 118px;
+  align-self: start;
+  margin-top: 4px;
+  overflow: hidden;
+  border: 2px solid #D4E1DB;
+  border-radius: 8px;
+  background: #EEF3F0;
+  display: grid;
+  place-items: center;
+  color: #779087;
+}
+
+.digital-card-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.digital-card-details {
+  min-width: 0;
+}
+
+.digital-card-label {
+  color: #007A4B;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
 .digital-card-details h2 {
-  margin: 8px 0 19px;
-  font-family: 'Manrope', sans-serif;
-  font-size: 22px;
+  margin: 4px 0 10px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 18px;
+  line-height: 1.15;
+  letter-spacing: 0.2px;
   overflow-wrap: anywhere;
 }
 
-.digital-card-field {
-  margin-top: 13px;
+.digital-card-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
 }
 
 .digital-card-field span,
@@ -201,56 +231,80 @@
 }
 
 .digital-card-field span {
-  margin-bottom: 4px;
-  color: #B9D4E6;
-  font-size: 14px;
-  letter-spacing: 1px;
+  margin-bottom: 2px;
+  color: #708178;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
 }
 
 .digital-card-field strong {
-  font-size: 15px;
-  font-weight: 600;
+  color: #10231B;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
 .digital-card-qr {
-  min-height: 125px;
-  padding: 12px 7px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.1);
+  align-self: start;
+  margin-top: 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 7px;
+  gap: 6px;
   text-align: center;
 }
 
-.digital-card-qr svg {
-  color: #FFFFFF;
+.digital-card-qr img {
+  width: 84px;
+  height: 84px;
+  padding: 4px;
+  border: 1px solid #D4E1DB;
+  border-radius: 7px;
+  background: #FFFFFF;
+  object-fit: contain;
 }
 
 .digital-card-qr span {
-  font-size: 14px;
+  color: #007A4B;
+  font-size: 7.5px;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 0.9px;
 }
 
-.digital-card-qr small {
-  color: #C6D9E6;
-  font-size: 14px;
-}
-
-.digital-card-footer {
-  padding: 15px 30px;
+.digital-card-strip {
+  padding: 4px 18px;
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
-  color: #C1D7E5;
-  font-size: 14px;
+  border-top: 1px solid #DCE7E2;
+  background: #F1F6F3;
+  color: #40544B;
+  font-family: "Courier New", monospace;
+  font-size: 8px;
+  letter-spacing: 1.4px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.digital-card-strip span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.digital-card-footer {
+  padding: 7px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #003D25;
+  color: #D5F0E3;
+  font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.8px;
+  text-transform: uppercase;
 }
 
 /* Pending approval notice */
@@ -347,25 +401,57 @@
   overflow-wrap: anywhere;
 }
 
+.digital-id-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 22px;
+}
+
 .digital-id-download {
   width: 100%;
   min-height: 52px;
-  margin-top: 22px;
-  border: none;
+  margin-top: 0;
+  border: 1px solid #C9D8D1;
   border-radius: 9px;
-  background: #DCE3E9;
-  color: #788696;
+  background: #FFFFFF;
+  color: #005C39;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
-  font-size: 16px;
+  font-family: inherit;
+  font-size: 15px;
   font-weight: 700;
-  cursor: not-allowed;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.digital-id-download:hover {
+  border-color: #008751;
+  background: #F1F8F4;
+}
+
+button.digital-id-download {
+  border-color: #008751;
+  background: #008751;
+  color: #FFFFFF;
+}
+
+button.digital-id-download:hover {
+  background: #006F43;
 }
 
 .digital-id-download:disabled {
-  opacity: 1;
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.digital-id-download-error {
+  margin-top: 12px;
+  color: #B42318;
+  font-size: 14px;
+  text-align: center;
 }
 
 .digital-id-footer-note {
@@ -393,32 +479,73 @@
   }
 
   .digital-card-top {
-    padding: 20px;
+    padding: 11px 13px;
+  }
+
+  .digital-card-logo {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+
+  .digital-card-brand strong {
+    font-size: 10.5px;
+  }
+
+  .digital-card-brand span {
+    font-size: 7px;
   }
 
   .digital-card-body {
-    padding: 22px 20px;
-    grid-template-columns: 80px 1fr;
-    gap: 17px;
+    padding: 11px 13px;
+    grid-template-columns: 76px 1fr 70px;
+    gap: 10px;
   }
 
   .digital-card-photo {
-    width: 80px;
-    height: 100px;
+    width: 76px;
+    height: 92px;
   }
 
   .digital-card-details h2 {
-    font-size: 19px;
+    margin-bottom: 7px;
+    font-size: 14px;
   }
 
-  .digital-card-qr {
-    grid-column: 1 / -1;
-    min-height: 100px;
+  .digital-card-fields {
+    gap: 6px 8px;
+  }
+
+  .digital-card-field span {
+    font-size: 6.5px;
+  }
+
+  .digital-card-field strong {
+    font-size: 8.5px;
+  }
+
+  .digital-card-qr img {
+    width: 64px;
+    height: 64px;
+    padding: 3px;
+  }
+
+  .digital-card-qr span {
+    font-size: 6.5px;
+  }
+
+  .digital-card-strip {
+    padding: 3px 13px;
+    font-size: 6.5px;
   }
 
   .digital-card-footer {
-    padding: 13px 20px;
-    font-size: 14px;
+    padding: 6px 13px;
+    font-size: 6.5px;
+  }
+
+  .digital-id-actions {
+    grid-template-columns: 1fr;
   }
 
   .digital-id-information {
@@ -431,17 +558,57 @@
   }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 400px) {
   .digital-card-type {
     display: none;
+  }
+
+  .digital-card-body {
+    grid-template-columns: 68px 1fr 60px;
+  }
+
+  .digital-card-photo {
+    width: 68px;
+    height: 84px;
+  }
+
+  .digital-card-details h2 {
+    font-size: 12.5px;
+  }
+
+  .digital-card-qr img {
+    width: 56px;
+    height: 56px;
   }
 
   .digital-id-section-heading {
     align-items: flex-start;
     flex-direction: column;
   }
+}
 
-  .digital-card-footer {
-    flex-direction: column;
+@media print {
+  @page {
+    size: 85.6mm 54mm;
+    margin: 0;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .digital-id-card,
+  .digital-id-card * {
+    visibility: visible !important;
+  }
+
+  .digital-id-card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 85.6mm;
+    height: 54mm;
+    border-radius: 0;
+    box-shadow: none;
   }
 }
