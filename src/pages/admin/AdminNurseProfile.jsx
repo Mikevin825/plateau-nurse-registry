@@ -37,14 +37,14 @@ const demoNurses = {
     specialty: "Emergency Nursing",
     registrationDate: "02 November 2026",
     status: "Approved",
-    reviewingOfficer: "Registry Officer",
+    reviewingOfficer: "Registry Staff",
     consentDate: "02 November 2026, 10:15 AM",
     flags: [],
     history: [
       {
         action: "Registration submitted",
         detail: "Initial registration record created.",
-        actor: "Registry Officer",
+        actor: "Registry Staff",
         date: "02 November 2026, 10:15 AM",
       },
       {
@@ -72,14 +72,14 @@ const demoNurses = {
     specialty: "Surgical Nursing",
     registrationDate: "02 November 2026",
     status: "Pending",
-    reviewingOfficer: "Registry Officer",
+    reviewingOfficer: "Registry Staff",
     consentDate: "02 November 2026, 09:40 AM",
     flags: [],
     history: [
       {
         action: "Registration submitted",
         detail: "Application is awaiting administrative review.",
-        actor: "Registry Officer",
+        actor: "Registry Staff",
         date: "02 November 2026, 09:40 AM",
       },
     ],
@@ -101,14 +101,14 @@ const demoNurses = {
     specialty: "Paediatric Nursing",
     registrationDate: "01 November 2026",
     status: "Flagged",
-    reviewingOfficer: "Registry Officer",
+    reviewingOfficer: "Registry Staff",
     consentDate: "01 November 2026",
     flags: ["Record requires further investigation."],
     history: [
       {
         action: "Registration submitted",
         detail: "Initial registration record created.",
-        actor: "Registry Officer",
+        actor: "Registry Staff",
         date: "01 November 2026",
       },
       {
@@ -136,14 +136,14 @@ const demoNurses = {
     specialty: "Medical Nursing",
     registrationDate: "28 October 2026",
     status: "Approved",
-    reviewingOfficer: "Registry Officer",
+    reviewingOfficer: "Registry Staff",
     consentDate: "28 October 2026",
     flags: [],
     history: [
       {
         action: "Registration submitted",
         detail: "Initial registration record created.",
-        actor: "Registry Officer",
+        actor: "Registry Staff",
         date: "28 October 2026",
       },
       {
@@ -171,14 +171,14 @@ const demoNurses = {
     specialty: "Midwifery",
     registrationDate: "25 October 2026",
     status: "Suspended",
-    reviewingOfficer: "Registry Officer",
+    reviewingOfficer: "Registry Staff",
     consentDate: "25 October 2026",
     flags: [],
     history: [
       {
         action: "Registration submitted",
         detail: "Initial registration record created.",
-        actor: "Registry Officer",
+        actor: "Registry Staff",
         date: "25 October 2026",
       },
       {
@@ -206,14 +206,14 @@ const demoNurses = {
     specialty: "Community Health",
     registrationDate: "19 October 2026",
     status: "Revoked",
-    reviewingOfficer: "Registry Officer",
+    reviewingOfficer: "Registry Staff",
     consentDate: "19 October 2026",
     flags: [],
     history: [
       {
         action: "Registration submitted",
         detail: "Initial registration record created.",
-        actor: "Registry Officer",
+        actor: "Registry Staff",
         date: "19 October 2026",
       },
       {
@@ -241,14 +241,14 @@ const demoNurses = {
     specialty: "Critical Care",
     registrationDate: "15 October 2026",
     status: "Approved",
-    reviewingOfficer: "Registry Officer",
+    reviewingOfficer: "Registry Staff",
     consentDate: "15 October 2026",
     flags: [],
     history: [
       {
         action: "Registration submitted",
         detail: "Initial registration record created.",
-        actor: "Registry Officer",
+        actor: "Registry Staff",
         date: "15 October 2026",
       },
       {
@@ -276,14 +276,14 @@ const demoNurses = {
     specialty: "Medical Nursing",
     registrationDate: "03 November 2026",
     status: "Pending",
-    reviewingOfficer: "Registry Officer",
+    reviewingOfficer: "Registry Staff",
     consentDate: "03 November 2026",
     flags: [],
     history: [
       {
         action: "Registration submitted",
         detail: "Application is awaiting administrative review.",
-        actor: "Registry Officer",
+        actor: "Registry Staff",
         date: "03 November 2026",
       },
     ],
@@ -305,14 +305,14 @@ const demoNurses = {
     specialty: "Critical Care",
     registrationDate: "03 November 2026",
     status: "Pending",
-    reviewingOfficer: "Registry Officer",
+    reviewingOfficer: "Registry Staff",
     consentDate: "03 November 2026",
     flags: [],
     history: [
       {
         action: "Registration submitted",
         detail: "Application is awaiting administrative review.",
-        actor: "Registry Officer",
+        actor: "Registry Staff",
         date: "03 November 2026",
       },
     ],
@@ -334,14 +334,14 @@ const demoNurses = {
     specialty: "Paediatric Nursing",
     registrationDate: "03 November 2026",
     status: "Pending",
-    reviewingOfficer: "Registry Officer",
+    reviewingOfficer: "Registry Staff",
     consentDate: "03 November 2026",
     flags: [],
     history: [
       {
         action: "Registration submitted",
         detail: "Application is awaiting administrative review.",
-        actor: "Registry Officer",
+        actor: "Registry Staff",
         date: "03 November 2026",
       },
     ],
@@ -583,7 +583,7 @@ function AdminNurseProfile() {
               <strong>{nurse.status}</strong>
             </div>
             <div>
-              <span>Reviewing officer</span>
+              <span>Reviewing staff</span>
               <strong>{nurse.reviewingOfficer}</strong>
             </div>
           </div>

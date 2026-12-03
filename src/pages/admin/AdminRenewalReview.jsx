@@ -53,7 +53,7 @@ const renewalRecords = {
       {
         date: "28 October 2026",
         action: "Renewal application submitted",
-        actor: "Registry Officer",
+        actor: "Registry Staff",
       },
     ],
   },
@@ -95,7 +95,7 @@ const renewalRecords = {
       {
         date: "25 October 2026",
         action: "Renewal application submitted",
-        actor: "Registry Officer",
+        actor: "Registry Staff",
       },
     ],
   },
@@ -137,7 +137,7 @@ const renewalRecords = {
       {
         date: "20 October 2026",
         action: "Renewal application submitted",
-        actor: "Registry Officer",
+        actor: "Registry Staff",
       },
       {
         date: "22 October 2026",
@@ -184,7 +184,7 @@ const renewalRecords = {
       {
         date: "12 October 2026",
         action: "Renewal application submitted",
-        actor: "Registry Officer",
+        actor: "Registry Staff",
       },
       {
         date: "14 October 2026",
@@ -231,7 +231,7 @@ const renewalRecords = {
       {
         date: "30 October 2026",
         action: "Renewal application submitted",
-        actor: "Registry Officer",
+        actor: "Registry Staff",
       },
     ],
   },
@@ -273,7 +273,7 @@ const renewalRecords = {
       {
         date: "10 September 2026",
         action: "Renewal application submitted",
-        actor: "Registry Officer",
+        actor: "Registry Staff",
       },
       {
         date: "12 September 2026",

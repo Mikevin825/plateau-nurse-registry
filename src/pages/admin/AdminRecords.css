@@ -88,3 +88,8 @@
   .admin-record-edit-form > footer { grid-column: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .admin-records-button { transition-duration: .01ms; } }
+
+.admin-record-person { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.admin-record-photo, .admin-record-initials { width: 36px; height: 36px; flex-shrink: 0; border-radius: 9px; object-fit: cover; background: #eaf1ff; }
+.admin-record-initials { display: grid; place-items: center; color: #416fce; font-size: 13px; font-weight: 800; }
+.admin-record-person > div { min-width: 0; }

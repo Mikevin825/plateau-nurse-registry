@@ -92,6 +92,6 @@ export default function NurseRegister() {
         </section>
         <div className="registration-step-actions">{step > 0 && <button type="button" className="registration-back" onClick={() => { setErrors({}); setStep(s => s - 1); }}>Back</button>}{step < 3 ? <button type="submit" className="register-submit">Continue</button> : <button type="submit" className="register-submit" disabled={busy}>{busy ? "Submitting application…" : "Submit registration application"}</button>}</div>
       </form>
-      <p className="registration-pending-note">Your application remains pending until an authorised registry officer completes the review.</p><p className="registration-signin">Already registered? <Link to="/nurse/login">Sign in</Link></p>
+      <p className="registration-pending-note">Your application remains pending until an authorised registry staff complete the review.</p><p className="registration-signin">Already registered? <Link to="/nurse/login">Sign in</Link></p>
     </section><footer className="auth-footer"><p>© {new Date().getFullYear()} Plateau State Nurse Registry. All rights reserved.</p></footer></main>;
 }

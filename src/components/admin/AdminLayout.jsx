@@ -45,6 +45,13 @@ function AdminLayout() {
 
   const visibleNavigation = navigation.filter((item) => !item.adminOnly || role === "super_admin");
 
+  const roleLabel =
+    role === "super_admin"
+      ? "Super Admin"
+      : role === "supervisor"
+        ? "Supervisor"
+        : "Registry Staff";
+
   const location = useLocation();
 
   const currentPage =
@@ -75,7 +82,7 @@ function AdminLayout() {
 
         <div className="admin-workspace-identity">
           <ShieldCheck size={18} />
-          <span>Super Admin Workspace</span>
+          <span>{roleLabel} Workspace</span>
         </div>
 
         <div className="admin-sidebar-label">ADMINISTRATION</div>
@@ -151,7 +158,7 @@ function AdminLayout() {
             </button>
 
             <div className="admin-breadcrumb">
-              <span>Super Admin</span>
+              <span>{roleLabel}</span>
               <span>/</span>
               <strong>{currentPage}</strong>
             </div>
@@ -159,7 +166,9 @@ function AdminLayout() {
 
           <div className="admin-topbar-identity">
             <ShieldCheck size={19} />
-            <span>Super Administrator</span>
+            <span>
+              {role === "super_admin" ? "Super Administrator" : roleLabel}
+            </span>
           </div>
         </header>
 

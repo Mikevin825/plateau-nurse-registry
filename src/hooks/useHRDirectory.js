@@ -25,6 +25,7 @@ export default function useHRDirectory() {
           licenceStatus: displayLicence(row.licence_status),
           status: displayLicence(row.licence_status),
           expiry: row.licence_expiry,
+          photoUrl: row.photo_url || row.photo || "",
           employment: row.employment_confirmed ? "Confirmed" : "Pending",
         })));
         setEmployers(user.employers || []);
