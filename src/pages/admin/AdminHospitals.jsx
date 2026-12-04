@@ -1,523 +1,339 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { Building2, Eye, Pencil, Plus, Search } from "lucide-react";
 import {
-  Building2,
-  CheckCircle2,
-  Clock3,
-  Eye,
-  MapPin,
-  Search,
-  ShieldAlert,
-  Users,
-  XCircle,
-} from "lucide-react";
-import "./AdminHospitals.css";
+  createAdminEmployer,
+  getAdminEmployers,
+  getEmployerOptions,
+  updateAdminEmployer,
+} from "../../apiService";
+import {
+  Button,
+  DataList,
+  Dialog,
+  EmptyState,
+  Input,
+  PageSkeleton,
+  Select,
+  StatusBadge,
+  useToast,
+} from "../../components/ui";
 
-const hospitalRecords = [
-  {
-    id: "HSP-001",
-    name: "Plateau Specialist Hospital",
-    type: "Specialist Hospital",
-    location: "Jos, Plateau State",
-    administrator: "Grace Williams",
-    email: "admin@plateauspecialist.example",
-    phone: "+234 800 000 0101",
-    nurses: 186,
-    active: 152,
-    expiring: 18,
-    expired: 9,
-    restricted: 7,
-    status: "Active",
-    registered: "2025-08-12",
-  },
-  {
-    id: "HSP-002",
-    name: "Jos University Teaching Hospital",
-    type: "Teaching Hospital",
-    location: "Lamingo, Jos",
-    administrator: "Daniel James",
-    email: "admin@juth.example",
-    phone: "+234 800 000 0102",
-    nurses: 342,
-    active: 290,
-    expiring: 24,
-    expired: 16,
-    restricted: 12,
-    status: "Active",
-    registered: "2025-07-21",
-  },
-  {
-    id: "HSP-003",
-    name: "Bingham University Teaching Hospital",
-    type: "Teaching Hospital",
-    location: "Jos, Plateau State",
-    administrator: "Esther Peters",
-    email: "admin@buth.example",
-    phone: "+234 800 000 0103",
-    nurses: 214,
-    active: 178,
-    expiring: 20,
-    expired: 10,
-    restricted: 6,
-    status: "Active",
-    registered: "2025-09-05",
-  },
-  {
-    id: "HSP-004",
-    name: "Our Lady of Apostles Hospital",
-    type: "Private Hospital",
-    location: "Jos, Plateau State",
-    administrator: "Michael Thomas",
-    email: "admin@olah.example",
-    phone: "+234 800 000 0104",
-    nurses: 96,
-    active: 75,
-    expiring: 12,
-    expired: 6,
-    restricted: 3,
-    status: "Active",
-    registered: "2025-10-14",
-  },
-  {
-    id: "HSP-005",
-    name: "General Hospital Barkin Ladi",
-    type: "General Hospital",
-    location: "Barkin Ladi, Plateau State",
-    administrator: "Sarah Anderson",
-    email: "admin@ghbl.example",
-    phone: "+234 800 000 0105",
-    nurses: 74,
-    active: 58,
-    expiring: 8,
-    expired: 5,
-    restricted: 3,
-    status: "Pending",
-    registered: "2026-10-25",
-  },
-  {
-    id: "HSP-006",
-    name: "Pankshin General Hospital",
-    type: "General Hospital",
-    location: "Pankshin, Plateau State",
-    administrator: "Samuel Brown",
-    email: "admin@pankshin.example",
-    phone: "+234 800 000 0106",
-    nurses: 0,
-    active: 0,
-    expiring: 0,
-    expired: 0,
-    restricted: 0,
-    status: "Pending",
-    registered: "2026-10-29",
-  },
-  {
-    id: "HSP-007",
-    name: "Community Health Centre Riyom",
-    type: "Community Health Centre",
-    location: "Riyom, Plateau State",
-    administrator: "Elizabeth Johnson",
-    email: "admin@riyom.example",
-    phone: "+234 800 000 0107",
-    nurses: 0,
-    active: 0,
-    expiring: 0,
-    expired: 0,
-    restricted: 0,
-    status: "Suspended",
-    registered: "2025-11-03",
-  },
-];
+export default function AdminHospitals() {
+  const token = localStorage.getItem("token");
+  const { showToast } = useToast();
+  const [rows, setRows] = useState([]);
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [detailRow, setDetailRow] = useState(null);
+  const [editTarget, setEditTarget] = useState(null);
+  const [isAdding, setIsAdding] = useState(false);
+  const [busy, setBusy] = useState(false);
 
-function AdminHospitals() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All");
-  const [typeFilter, setTypeFilter] = useState("All");
-  const [selectedHospital, setSelectedHospital] = useState(null);
-
-  const filteredHospitals = useMemo(() => {
-    return hospitalRecords.filter((hospital) => {
-      const search = searchTerm.toLowerCase();
-
-      const matchesSearch =
-        hospital.name.toLowerCase().includes(search) ||
-        hospital.id.toLowerCase().includes(search) ||
-        hospital.location.toLowerCase().includes(search);
-
-      const matchesStatus =
-        statusFilter === "All" || hospital.status === statusFilter;
-
-      const matchesType =
-        typeFilter === "All" || hospital.type === typeFilter;
-
-      return matchesSearch && matchesStatus && matchesType;
-    });
-  }, [searchTerm, statusFilter, typeFilter]);
-
-  const totalNurses = hospitalRecords.reduce(
-    (total, hospital) => total + hospital.nurses,
-    0
+  const loadEmployers = useCallback(
+    async (term = search) => {
+      try {
+        const data = await getAdminEmployers(token, term);
+        setRows(Array.isArray(data) ? data : []);
+        setError("");
+      } catch (err) {
+        if (err?.status === 404) {
+          // Graceful fallback to public approved employers list until /admin/employers/ is live
+          try {
+            const fallback = await getEmployerOptions();
+            setRows(Array.isArray(fallback) ? fallback : []);
+            setError("Showing approved employers. Full employer management requires the /admin/employers/ backend endpoint.");
+          } catch {
+            setError(err.message);
+          }
+        } else {
+          setError(err.message || "Could not load hospitals.");
+        }
+      }
+    },
+    [token, search],
   );
 
-  const activeHospitals = hospitalRecords.filter(
-    (hospital) => hospital.status === "Active"
-  ).length;
+  useEffect(() => {
+    let active = true;
+    getAdminEmployers(token, "")
+      .then((data) => {
+        if (active) {
+          setRows(Array.isArray(data) ? data : []);
+          setError("");
+        }
+      })
+      .catch(async (err) => {
+        if (!active) return;
+        if (err?.status === 404) {
+          try {
+            const fallback = await getEmployerOptions();
+            if (active) {
+              setRows(Array.isArray(fallback) ? fallback : []);
+              setError("Showing approved employers. Full employer management requires the /admin/employers/ backend endpoint.");
+            }
+          } catch {
+            if (active) setError(err.message);
+          }
+        } else {
+          setError(err.message || "Could not load hospitals.");
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [token]);
 
-  const pendingHospitals = hospitalRecords.filter(
-    (hospital) => hospital.status === "Pending"
-  ).length;
+  const filtered = rows.filter((row) =>
+    `${row.name} ${row.lga || ""} ${row.type || ""}`
+      .toLowerCase()
+      .includes(search.trim().toLowerCase()),
+  );
 
-  const suspendedHospitals = hospitalRecords.filter(
-    (hospital) => hospital.status === "Suspended"
-  ).length;
+  async function handleSave(event) {
+    event.preventDefault();
+    const form = Object.fromEntries(new FormData(event.currentTarget));
+    const payload = {
+      name: form.name,
+      type: form.type,
+      lga: form.lga,
+      contact_email: form.contact_email,
+      approved: form.approved === "true",
+    };
+    setBusy(true);
+    try {
+      if (isAdding) {
+        await createAdminEmployer(payload, token);
+        showToast("Hospital added.");
+      } else {
+        await updateAdminEmployer(editTarget.id, payload, token);
+        showToast("Hospital updated.");
+      }
+      setEditTarget(null);
+      setIsAdding(false);
+      await loadEmployers(search);
+    } catch (err) {
+      showToast(err.message || "Could not save hospital.", { tone: "error" });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (loading) return <PageSkeleton cards={2} />;
 
   return (
-    <div className="admin-hospitals-page">
-      <div className="admin-hospitals-header">
-        <div>
-          <span className="admin-hospitals-eyebrow">
-            REGISTRY MANAGEMENT
-          </span>
-
-          <h1>Hospitals</h1>
-
-          <p>
-            Manage registered healthcare institutions and monitor their
-            participation in the state nursing registry.
+    <div className="pnr-stack-lg">
+      <header style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "var(--space-4)" }}>
+        <div className="pnr-stack-sm">
+          <h1 className="pnr-title">
+            Approved <span className="pnr-serif-accent">hospitals.</span>
+          </h1>
+          <p className="pnr-lead">
+            Manage approved employers and verify custom institutions entered by nurses.
           </p>
         </div>
-      </div>
 
-      <div className="admin-hospitals-notice">
-        <ShieldAlert size={21} />
-
-        <div>
-          <strong>Hospital access control</strong>
-          <p>
-            Each hospital administrator must be associated with one
-            approved hospital. Hospital accounts must not access another
-            institution&apos;s nurse records.
-          </p>
-        </div>
-      </div>
-
-      <div className="admin-hospitals-stats">
-        <div className="admin-hospitals-stat-card">
-          <div className="admin-hospitals-stat-icon total">
-            <Building2 size={22} />
-          </div>
-
-          <div>
-            <span>Registered Hospitals</span>
-            <strong>{hospitalRecords.length}</strong>
-          </div>
-        </div>
-
-        <div className="admin-hospitals-stat-card">
-          <div className="admin-hospitals-stat-icon active">
-            <CheckCircle2 size={22} />
-          </div>
-
-          <div>
-            <span>Active Hospitals</span>
-            <strong>{activeHospitals}</strong>
-          </div>
-        </div>
-
-        <div className="admin-hospitals-stat-card">
-          <div className="admin-hospitals-stat-icon pending">
-            <Clock3 size={22} />
-          </div>
-
-          <div>
-            <span>Pending Approval</span>
-            <strong>{pendingHospitals}</strong>
-          </div>
-        </div>
-
-        <div className="admin-hospitals-stat-card">
-          <div className="admin-hospitals-stat-icon suspended">
-            <XCircle size={22} />
-          </div>
-
-          <div>
-            <span>Suspended Hospitals</span>
-            <strong>{suspendedHospitals}</strong>
-          </div>
-        </div>
-
-        <div className="admin-hospitals-stat-card">
-          <div className="admin-hospitals-stat-icon nurses">
-            <Users size={22} />
-          </div>
-
-          <div>
-            <span>Registered Nurses</span>
-            <strong>{totalNurses.toLocaleString()}</strong>
-          </div>
-        </div>
-      </div>
-
-      <section className="admin-hospitals-panel">
-        <div className="admin-hospitals-panel-header">
-          <div>
-            <h2>Hospital Directory</h2>
-            <p>
-              View hospital information, administrator details and
-              workforce licence statistics.
-            </p>
-          </div>
-        </div>
-
-        <div className="admin-hospitals-toolbar">
-          <div className="admin-hospitals-search">
-            <Search size={19} />
-
-            <input
-              type="search"
-              placeholder="Search hospital, ID or location..."
-              value={searchTerm}
-              onChange={(event) => setSearchTerm(event.target.value)}
-            />
-          </div>
-
-          <select
-            value={statusFilter}
-            onChange={(event) => setStatusFilter(event.target.value)}
-            aria-label="Filter by hospital status"
-          >
-            <option value="All">All Statuses</option>
-            <option value="Active">Active</option>
-            <option value="Pending">Pending</option>
-            <option value="Suspended">Suspended</option>
-          </select>
-
-          <select
-            value={typeFilter}
-            onChange={(event) => setTypeFilter(event.target.value)}
-            aria-label="Filter by hospital type"
-          >
-            <option value="All">All Hospital Types</option>
-            <option value="Teaching Hospital">Teaching Hospital</option>
-            <option value="Specialist Hospital">Specialist Hospital</option>
-            <option value="General Hospital">General Hospital</option>
-            <option value="Private Hospital">Private Hospital</option>
-            <option value="Community Health Centre">
-              Community Health Centre
-            </option>
-          </select>
-        </div>
-
-        <div className="admin-hospitals-table-wrapper">
-          <table className="admin-hospitals-table">
-            <thead>
-              <tr>
-                <th>HOSPITAL</th>
-                <th>REFERENCE ID</th>
-                <th>LOCATION</th>
-                <th>NURSES</th>
-                <th>ACTIVE LICENCES</th>
-                <th>EXPIRING</th>
-                <th>STATUS</th>
-                <th>ACTION</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {filteredHospitals.map((hospital) => (
-                <tr key={hospital.id}>
-                  <td>
-                    <div className="admin-hospitals-name">
-                      <div className="admin-hospitals-avatar">
-                        <Building2 size={19} />
-                      </div>
-
-                      <div>
-                        <strong>{hospital.name}</strong>
-                        <span>{hospital.type}</span>
-                      </div>
-                    </div>
-                  </td>
-
-                  <td>{hospital.id}</td>
-
-                  <td>
-                    <span className="admin-hospitals-location">
-                      <MapPin size={15} />
-                      {hospital.location}
-                    </span>
-                  </td>
-
-                  <td>{hospital.nurses}</td>
-                  <td>{hospital.active}</td>
-                  <td>{hospital.expiring}</td>
-
-                  <td>
-                    <span
-                      className={`admin-hospitals-status ${hospital.status.toLowerCase()}`}
-                    >
-                      {hospital.status}
-                    </span>
-                  </td>
-
-                  <td>
-                    <button
-                      type="button"
-                      className="admin-hospitals-view-button"
-                      onClick={() => setSelectedHospital(hospital)}
-                    >
-                      <Eye size={16} />
-                      View
-                    </button>
-                  </td>
-                </tr>
-              ))}
-
-              {filteredHospitals.length === 0 && (
-                <tr>
-                  <td colSpan="8" className="admin-hospitals-empty">
-                    No hospitals match your search or selected filters.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="admin-hospitals-footer">
-          Showing {filteredHospitals.length} of {hospitalRecords.length} hospitals
-        </div>
-      </section>
-
-      {selectedHospital && (
-        <div
-          className="admin-hospitals-modal-overlay"
-          onClick={() => setSelectedHospital(null)}
+        <Button
+          size="compact"
+          positiveDot
+          onClick={() => {
+            setEditTarget({ name: "", type: "hospital", lga: "", contact_email: "", approved: true });
+            setIsAdding(true);
+          }}
         >
-          <section
-            className="admin-hospitals-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="hospital-modal-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="admin-hospitals-modal-header">
-              <div>
-                <span>HOSPITAL PROFILE</span>
-                <h2 id="hospital-modal-title">
-                  {selectedHospital.name}
-                </h2>
-              </div>
+          <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
+          Add hospital
+        </Button>
+      </header>
 
-              <button
-                type="button"
-                onClick={() => setSelectedHospital(null)}
-                aria-label="Close hospital details"
-              >
-                <XCircle size={23} />
-              </button>
-            </div>
-
-            <div className="admin-hospitals-modal-body">
-              <div className="admin-hospitals-profile-status">
-                <span>Account Status</span>
-
-                <strong
-                  className={`admin-hospitals-status ${selectedHospital.status.toLowerCase()}`}
-                >
-                  {selectedHospital.status}
-                </strong>
-              </div>
-
-              <div className="admin-hospitals-detail-grid">
-                <div>
-                  <span>Reference ID</span>
-                  <strong>{selectedHospital.id}</strong>
-                </div>
-
-                <div>
-                  <span>Hospital Type</span>
-                  <strong>{selectedHospital.type}</strong>
-                </div>
-
-                <div>
-                  <span>Location</span>
-                  <strong>{selectedHospital.location}</strong>
-                </div>
-
-                <div>
-                  <span>Registration Date</span>
-                  <strong>{selectedHospital.registered}</strong>
-                </div>
-
-                <div>
-                  <span>Administrator</span>
-                  <strong>{selectedHospital.administrator}</strong>
-                </div>
-
-                <div>
-                  <span>Administrator Email</span>
-                  <strong>{selectedHospital.email}</strong>
-                </div>
-
-                <div>
-                  <span>Contact Number</span>
-                  <strong>{selectedHospital.phone}</strong>
-                </div>
-              </div>
-
-              <div className="admin-hospitals-workforce">
-                <h3>Workforce Overview</h3>
-
-                <div className="admin-hospitals-workforce-grid">
-                  <div>
-                    <strong>{selectedHospital.nurses}</strong>
-                    <span>Total Nurses</span>
-                  </div>
-
-                  <div>
-                    <strong>{selectedHospital.active}</strong>
-                    <span>Active Licences</span>
-                  </div>
-
-                  <div>
-                    <strong>{selectedHospital.expiring}</strong>
-                    <span>Expiring Licences</span>
-                  </div>
-
-                  <div>
-                    <strong>{selectedHospital.expired}</strong>
-                    <span>Expired Licences</span>
-                  </div>
-
-                  <div>
-                    <strong>{selectedHospital.restricted}</strong>
-                    <span>Restricted Records</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="admin-hospitals-modal-actions">
-              <button
-                type="button"
-                className="admin-hospitals-close-button"
-                onClick={() => setSelectedHospital(null)}
-              >
-                Close
-              </button>
-            </div>
-          </section>
+      {error && (
+        <div className="pnr-alert tone-info" role="status">
+          <span>{error}</span>
         </div>
       )}
 
-      <div className="admin-hospitals-demo-note">
-        <ShieldAlert size={17} />
-        <span>
-          Demonstration data only. Hospital records and account statuses
-          are not connected to the backend.
-        </span>
+      <div style={{ maxWidth: 420 }}>
+        <Input
+          id="admin-hosp-search"
+          label="Search hospitals"
+          type="search"
+          placeholder="Hospital name or LGA"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          leadingIcon={<Search size={18} strokeWidth={1.75} />}
+          pill
+        />
       </div>
+
+      <DataList
+        rows={filtered}
+        empty={
+          <EmptyState
+            icon={Building2}
+            title="No hospitals found"
+            description="Approved institutions and custom workplaces appear here."
+          />
+        }
+        renderMobileCard={(row) => (
+          <>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "var(--space-2)" }}>
+              <div>
+                <div style={{ fontWeight: 600 }}>{row.name}</div>
+                <div className="pnr-helper">
+                  {row.type || "Hospital"} · {row.lga || "LGA not set"}
+                </div>
+              </div>
+              <StatusBadge status={row.approved === false ? "pending" : "active"} labelOverride={row.approved === false ? "Unapproved" : "Approved"} />
+            </div>
+            <div style={{ display: "flex", gap: "var(--space-2)" }}>
+              <Button size="compact" onClick={() => setDetailRow(row)}>
+                <Eye size={14} strokeWidth={1.75} aria-hidden="true" />
+                View
+              </Button>
+              <Button
+                variant="secondary"
+                size="compact"
+                onClick={() => {
+                  setEditTarget(row);
+                  setIsAdding(false);
+                }}
+              >
+                <Pencil size={14} strokeWidth={1.75} aria-hidden="true" />
+                Edit
+              </Button>
+            </div>
+          </>
+        )}
+        columns={[
+          { key: "name", label: "Institution", render: (r) => <strong>{r.name}</strong> },
+          { key: "type", label: "Type", render: (r) => r.type || "Hospital" },
+          { key: "lga", label: "LGA", render: (r) => r.lga || "—" },
+          {
+            key: "status",
+            label: "Status",
+            render: (r) => (
+              <StatusBadge
+                status={r.approved === false ? "pending" : "active"}
+                labelOverride={r.approved === false ? "Unapproved" : "Approved"}
+              />
+            ),
+          },
+          {
+            key: "actions",
+            label: "Actions",
+            render: (r) => (
+              <div style={{ display: "flex", gap: "var(--space-2)" }}>
+                <Button size="compact" onClick={() => setDetailRow(r)}>
+                  <Eye size={14} strokeWidth={1.75} aria-hidden="true" />
+                  View
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="compact"
+                  onClick={() => {
+                    setEditTarget(r);
+                    setIsAdding(false);
+                  }}
+                >
+                  <Pencil size={14} strokeWidth={1.75} aria-hidden="true" />
+                  Edit
+                </Button>
+              </div>
+            ),
+          },
+        ]}
+      />
+
+      <Dialog
+        open={Boolean(detailRow)}
+        onClose={() => setDetailRow(null)}
+        eyebrow="INSTITUTION DETAIL"
+        title={detailRow?.name || ""}
+      >
+        {detailRow && (
+          <div className="pnr-stack-md">
+            <StatusBadge
+              status={detailRow.approved === false ? "pending" : "active"}
+              labelOverride={detailRow.approved === false ? "Unapproved" : "Approved"}
+            />
+            <dl style={{ margin: 0, display: "grid", gap: "var(--space-3)", fontSize: "0.9375rem" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", paddingBottom: 10, borderBottom: "1px solid var(--line)" }}>
+                <dt style={{ color: "var(--ink-62)" }}>Type</dt>
+                <dd style={{ margin: 0, fontWeight: 500 }}>{detailRow.type || "Hospital"}</dd>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", paddingBottom: 10, borderBottom: "1px solid var(--line)" }}>
+                <dt style={{ color: "var(--ink-62)" }}>LGA</dt>
+                <dd style={{ margin: 0, fontWeight: 500 }}>{detailRow.lga || "Not set"}</dd>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <dt style={{ color: "var(--ink-62)" }}>Contact email</dt>
+                <dd style={{ margin: 0, fontWeight: 500 }}>{detailRow.contact_email || "Not set"}</dd>
+              </div>
+            </dl>
+            <div style={{ display: "flex", justifyContent: "flex-end" }}>
+              <Button
+                variant="secondary"
+                size="compact"
+                onClick={() => {
+                  const target = detailRow;
+                  setDetailRow(null);
+                  setEditTarget(target);
+                  setIsAdding(false);
+                }}
+              >
+                <Pencil size={14} strokeWidth={1.75} aria-hidden="true" />
+                Edit hospital
+              </Button>
+            </div>
+          </div>
+        )}
+      </Dialog>
+
+      <Dialog
+        open={Boolean(editTarget)}
+        onClose={() => {
+          setEditTarget(null);
+          setIsAdding(false);
+        }}
+        eyebrow="INSTITUTION"
+        title={isAdding ? "Add hospital" : `Edit ${editTarget?.name || ""}`}
+      >
+        {editTarget && (
+          <form onSubmit={handleSave} className="pnr-stack-sm">
+            <Input label="Hospital name" name="name" defaultValue={editTarget.name} required />
+            <Select label="Type" name="type" defaultValue={editTarget.type || "hospital"}>
+              <option value="hospital">Hospital</option>
+              <option value="primary_health_centre">Primary health centre</option>
+              <option value="clinic">Clinic</option>
+              <option value="other">Other</option>
+            </Select>
+            <Input label="LGA" name="lga" defaultValue={editTarget.lga || ""} />
+            <Input label="Contact email" optional name="contact_email" type="email" defaultValue={editTarget.contact_email || ""} />
+            <Select label="Approval status" name="approved" defaultValue={String(editTarget.approved !== false)}>
+              <option value="true">Approved</option>
+              <option value="false">Unapproved</option>
+            </Select>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--space-2)", marginTop: "var(--space-2)" }}>
+              <Button
+                variant="secondary"
+                size="compact"
+                onClick={() => {
+                  setEditTarget(null);
+                  setIsAdding(false);
+                }}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" size="compact" loading={busy} positiveDot>
+                {busy ? "Saving…" : "Save"}
+              </Button>
+            </div>
+          </form>
+        )}
+      </Dialog>
     </div>
   );
 }
-
-export default AdminHospitals;

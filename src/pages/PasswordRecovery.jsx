@@ -1,25 +1,14 @@
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import { CheckCircle2, Mail } from "lucide-react";
 import { confirmPasswordReset, requestPasswordReset } from "../apiService";
-import "./PasswordRecovery.css";
-
-function RecoveryFrame({ children, signInPath = "/nurse/login" }) {
-  return (
-    <main className="password-recovery-page">
-      <header className="recovery-header">
-        <Link to="/" className="recovery-brand">Plateau State <span>Nurse Registry</span></Link>
-        <Link to={signInPath} className="recovery-back">Back to sign in</Link>
-      </header>
-      <section className="recovery-content">{children}</section>
-      <footer className="recovery-footer">Plateau State Nurse Registry</footer>
-    </main>
-  );
-}
+import { AppHeader, Button, Card, Input } from "../components/ui";
 
 export function ForgotPassword() {
   const [searchParams] = useSearchParams();
   const portal = searchParams.get("portal");
-  const signInPath = portal === "hr" ? "/hospital/login" : portal === "admin" ? "/admin/login" : "/nurse/login";
+  const signInPath =
+    portal === "hr" ? "/hospital/login" : portal === "admin" ? "/admin/login" : "/nurse/login";
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [deliveryHint, setDeliveryHint] = useState("");
@@ -35,34 +24,77 @@ export function ForgotPassword() {
       setDeliveryHint(result?.delivery_hint || "");
       setSent(true);
     } catch (requestError) {
-      setError(requestError.message);
+      setError(requestError.message || "Could not send reset link.");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <RecoveryFrame signInPath={signInPath}>
-      <span className="recovery-eyebrow">ACCOUNT RECOVERY</span>
-      <h1>Forgot your password?</h1>
-      <p className="recovery-intro">Enter the email address linked to your registry account. If it is registered, we’ll send a one-time reset link.</p>
-      {sent ? (
-        <div className="recovery-message" role="status">
-          <strong>Check your email</strong>
-          <p>If an active account uses <b>{email}</b>, a password reset link has been sent. Check your spam folder if it does not arrive.</p>
-          {deliveryHint && <p className="recovery-delivery-hint">{deliveryHint}</p>}
-          <Link to={signInPath}>Return to sign in</Link>
+    <div className="pnr-plain-page">
+      <AppHeader
+        brandTo="/"
+        links={[{ label: "Verify a nurse", to: "/verify" }]}
+        statusLabel="ACCOUNT RECOVERY"
+        cta={{ label: "Sign in", to: signInPath }}
+      />
+      <main className="pnr-main pnr-shell-narrow">
+        <div className="pnr-stack-lg">
+          <div className="pnr-stack-sm">
+            <span className="pnr-mono-label is-positive">ACCOUNT RECOVERY</span>
+            <h1 className="pnr-title">
+              Reset your <span className="pnr-serif-accent">password.</span>
+            </h1>
+            <p className="pnr-lead">
+              Enter the email address linked to your registry account.
+            </p>
+          </div>
+
+          <Card>
+            {sent ? (
+              <div role="status" className="pnr-stack-md">
+                <div style={{ display: "flex", alignItems: "center", gap: 10, color: "var(--ok-fg)" }}>
+                  <CheckCircle2 size={22} strokeWidth={1.75} aria-hidden="true" />
+                  <strong>Check your email</strong>
+                </div>
+                <p className="pnr-lead" style={{ fontSize: "0.9375rem" }}>
+                  If an active account uses <strong>{email}</strong>, a one-time reset link has been sent.
+                </p>
+                {deliveryHint && <p className="pnr-helper">{deliveryHint}</p>}
+                <Button to={signInPath} variant="secondary">
+                  Return to sign in
+                </Button>
+              </div>
+            ) : (
+              <form onSubmit={submit} className="pnr-stack-md">
+                <Input
+                  id="recovery-email"
+                  label="Email address"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="name@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  leadingIcon={<Mail size={18} strokeWidth={1.75} />}
+                  error={error}
+                  required
+                />
+                <Button type="submit" fullWidth loading={busy}>
+                  {busy ? "Sending link…" : "Send reset link"}
+                </Button>
+              </form>
+            )}
+          </Card>
+
+          <p className="pnr-helper" style={{ textAlign: "center" }}>
+            Remembered your password?{" "}
+            <Link to={signInPath} style={{ fontWeight: 600, color: "var(--green-text)" }}>
+              Return to sign in
+            </Link>
+          </p>
         </div>
-      ) : (
-        <form className="recovery-form" onSubmit={submit}>
-          <label htmlFor="recovery-email">Email address</label>
-          <input id="recovery-email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@example.com" />
-          {error && <p className="recovery-error" role="alert">{error}</p>}
-          <button type="submit" disabled={busy}>{busy ? "Sending link…" : "Send reset link"}</button>
-        </form>
-      )}
-      <p className="recovery-signin">Remembered your password? <Link to={signInPath}>Return to sign in</Link></p>
-    </RecoveryFrame>
+      </main>
+    </div>
   );
 }
 
@@ -86,35 +118,76 @@ export function ResetPassword() {
       await confirmPasswordReset(uidb64, token, password);
       setComplete(true);
     } catch (requestError) {
-      setError(requestError.message);
+      setError(requestError.message || "Could not update password.");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <RecoveryFrame>
-      <span className="recovery-eyebrow">ACCOUNT RECOVERY</span>
-      <h1>{complete ? "Password updated" : "Choose a new password"}</h1>
-      {complete ? (
-        <div className="recovery-message" role="status">
-          <p>Your password has been changed. You can now sign in with your new password.</p>
-          <div className="recovery-login-links"><Link to="/nurse/login">Nurse sign in</Link><Link to="/hospital/login">Hospital / HR sign in</Link></div>
+    <div className="pnr-plain-page">
+      <AppHeader
+        brandTo="/"
+        links={[{ label: "Verify a nurse", to: "/verify" }]}
+        statusLabel="ACCOUNT RECOVERY"
+        cta={{ label: "Sign in", to: "/nurse/login" }}
+      />
+      <main className="pnr-main pnr-shell-narrow">
+        <div className="pnr-stack-lg">
+          <div className="pnr-stack-sm">
+            <span className="pnr-mono-label is-positive">ACCOUNT RECOVERY</span>
+            <h1 className="pnr-title">
+              {complete ? "Password updated" : "Choose a new password"}
+            </h1>
+          </div>
+
+          <Card>
+            {complete ? (
+              <div role="status" className="pnr-stack-md">
+                <p className="pnr-lead" style={{ fontSize: "0.9375rem" }}>
+                  Your password has been changed. Sign in with your new password.
+                </p>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-3)" }}>
+                  <Button to="/nurse/login" size="compact">
+                    Nurse sign in
+                  </Button>
+                  <Button to="/hospital/login" variant="secondary" size="compact">
+                    Hospital sign in
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={submit} className="pnr-stack-md">
+                <Input
+                  id="new-password"
+                  label="New password"
+                  type="password"
+                  autoComplete="new-password"
+                  minLength={8}
+                  helper="At least 8 characters."
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+                <Input
+                  id="confirm-password"
+                  label="Confirm new password"
+                  type="password"
+                  autoComplete="new-password"
+                  minLength={8}
+                  value={confirm}
+                  onChange={(e) => setConfirm(e.target.value)}
+                  error={error}
+                  required
+                />
+                <Button type="submit" fullWidth loading={busy}>
+                  {busy ? "Updating…" : "Update password"}
+                </Button>
+              </form>
+            )}
+          </Card>
         </div>
-      ) : (
-        <>
-          <p className="recovery-intro">Use a new password you have not used for this account before.</p>
-          <form className="recovery-form" onSubmit={submit}>
-            <label htmlFor="new-password">New password</label>
-            <input id="new-password" type="password" autoComplete="new-password" minLength="8" required value={password} onChange={(event) => setPassword(event.target.value)} />
-            <label htmlFor="confirm-password">Confirm new password</label>
-            <input id="confirm-password" type="password" autoComplete="new-password" minLength="8" required value={confirm} onChange={(event) => setConfirm(event.target.value)} />
-            {error && <p className="recovery-error" role="alert">{error}</p>}
-            <button type="submit" disabled={busy}>{busy ? "Updating password…" : "Update password"}</button>
-          </form>
-          <p className="recovery-signin"><Link to="/nurse/login">Return to sign in</Link></p>
-        </>
-      )}
-    </RecoveryFrame>
+      </main>
+    </div>
   );
 }

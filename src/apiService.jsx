@@ -1,10 +1,16 @@
+import { useEffect, useState } from "react";
+import { createClient } from "@supabase/supabase-js";
+
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(/\/$/, "");
 
-import { createClient } from "@supabase/supabase-js";
-export const supabase = createClient(
-  import.meta.env.VITE_SUPABASE_PROJECT_URL,
-  import.meta.env.VITE_SUPABASE_ANON_KEY
-);
+const supabaseUrl = import.meta.env.VITE_SUPABASE_PROJECT_URL;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+export const supabase =
+  supabaseUrl && supabaseAnonKey && /^https?:\/\//i.test(supabaseUrl)
+    ? createClient(supabaseUrl, supabaseAnonKey)
+    : null;
+
 export const resolveMediaUrl = (url) => {
   if (!url) return "";
   if (/^(https?:|data:|blob:)/i.test(url)) return url;
@@ -13,33 +19,103 @@ export const resolveMediaUrl = (url) => {
   return new URL(url, backendOrigin).href;
 };
 
+function buildApiError(status, payload, fallbackMessage) {
+  const detail =
+    payload?.detail ||
+    payload?.non_field_errors?.[0] ||
+    (payload && typeof payload === "object"
+      ? Object.entries(payload)
+          .filter(([key]) => !["code", "duplicate_warning"].includes(key))
+          .map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join(", ") : value}`)
+          .join("; ")
+      : "");
+  const err = new Error(detail || fallbackMessage || `Request failed (${status})`);
+  err.status = status;
+  err.code = payload?.code || (payload?.duplicate_warning ? "duplicate_warning" : undefined);
+  err.payload = payload;
+  return err;
+}
+
 async function request(path, { token, ...options } = {}) {
   const headers = new Headers(options.headers || {});
   if (token) headers.set("Authorization", `Token ${token}`);
   if (!(options.body instanceof FormData) && options.body !== undefined) {
     headers.set("Content-Type", "application/json");
   }
-  const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  let response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  } catch {
+    const err = new Error("Network error. Check your internet connection and try again.");
+    err.status = 0;
+    err.code = "network_error";
+    throw err;
+  }
   const contentType = response.headers.get("content-type") || "";
   const payload = contentType.includes("application/json") ? await response.json() : null;
   if (!response.ok) {
-    const detail = payload?.detail || payload?.non_field_errors?.[0] ||
-      Object.entries(payload || {}).map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join(", ") : value}`).join("; ");
-    throw new Error(detail || `Request failed (${response.status})`);
+    throw buildApiError(response.status, payload);
   }
   return payload;
 }
 
-export const loginNurse = (credentials) => request("/auth/token/", {
-  method: "POST", body: JSON.stringify(credentials),
-});
+function uploadWithProgress(path, { method = "POST", body, token, onProgress }) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open(method, `${API_BASE}${path}`);
+    if (token) xhr.setRequestHeader("Authorization", `Token ${token}`);
 
-export const registerNurse = (values) => {
+    if (onProgress && xhr.upload) {
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable) {
+          onProgress(Math.round((event.loaded / event.total) * 100));
+        }
+      };
+    }
+
+    xhr.onload = () => {
+      let payload = null;
+      const contentType = xhr.getResponseHeader("content-type") || "";
+      if (contentType.includes("application/json") && xhr.responseText) {
+        try {
+          payload = JSON.parse(xhr.responseText);
+        } catch {
+          payload = null;
+        }
+      }
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve(payload);
+      } else {
+        reject(buildApiError(xhr.status, payload));
+      }
+    };
+
+    xhr.onerror = () => {
+      const err = new Error("Upload failed because the connection dropped. Try again.");
+      err.status = 0;
+      err.code = "network_error";
+      reject(err);
+    };
+
+    xhr.send(body);
+  });
+}
+
+export const loginNurse = (credentials) =>
+  request("/auth/token/", {
+    method: "POST",
+    body: JSON.stringify(credentials),
+  });
+
+export const registerNurse = (values, onProgress) => {
   const body = values instanceof FormData ? values : new FormData();
   if (!(values instanceof FormData)) {
     Object.entries(values).forEach(([key, value]) => {
       if (value !== undefined && value !== null) body.append(key, value);
     });
+  }
+  if (onProgress) {
+    return uploadWithProgress("/register/", { method: "POST", body, onProgress });
   }
   return request("/register/", { method: "POST", body });
 };
@@ -52,153 +128,334 @@ export const getPublicCard = (cardToken) =>
 
 export const getCurrentUser = (token) => request("/me/", { token });
 export const getNurseProfile = (token) => request("/nurse/profile/", { token });
-export const logout = (token) => request("/auth/logout/", { token, method: "POST", body: "{}" });
-export const changePassword = (values, token) => request("/auth/password/", { token, method: "POST", body: JSON.stringify(values) });
-export const requestPasswordReset = (email) => request("/auth/password-reset/", {
-  method: "POST", body: JSON.stringify({ email }),
-});
-export const confirmPasswordReset = (uid, token, newPassword) => request(
-  `/auth/password-reset/${encodeURIComponent(uid)}/${encodeURIComponent(token)}/`,
-  { method: "POST", body: JSON.stringify({ new_password: newPassword }) },
-);
-export const getAdminDocument = async (id, token) => {
-  const response = await fetch(`${API_BASE}/admin/documents/${id}/content/`, { headers: { Authorization: `Token ${token}` } });
-  if (!response.ok) throw new Error("Could not open this private document.");
+export const updateNurseProfile = (values, token) =>
+  request("/nurse/profile/", { token, method: "PATCH", body: JSON.stringify(values) });
+export const resubmitNurseApplication = (formData, token, onProgress) => {
+  if (onProgress) {
+    return uploadWithProgress("/nurse/resubmit/", {
+      method: "PATCH",
+      body: formData,
+      token,
+      onProgress,
+    });
+  }
+  return request("/nurse/resubmit/", { token, method: "PATCH", body: formData });
+};
+export const getNurseDocument = async (id, token) => {
+  const response = await fetch(`${API_BASE}/nurse/documents/${id}/content/`, {
+    headers: { Authorization: `Token ${token}` },
+  });
+  if (!response.ok) throw buildApiError(response.status, null, "Could not open this document.");
   return response.blob();
 };
+export const markNurseNotificationsRead = (ids, token) =>
+  request("/nurse/notifications/read/", {
+    token,
+    method: "POST",
+    body: JSON.stringify(ids ? { ids } : {}),
+  });
+
+export const logout = (token) =>
+  request("/auth/logout/", { token, method: "POST", body: "{}" });
+export const changePassword = (values, token) =>
+  request("/auth/password/", { token, method: "POST", body: JSON.stringify(values) });
+export const requestPasswordReset = (email) =>
+  request("/auth/password-reset/", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+export const confirmPasswordReset = (uid, token, newPassword) =>
+  request(`/auth/password-reset/${encodeURIComponent(uid)}/${encodeURIComponent(token)}/`, {
+    method: "POST",
+    body: JSON.stringify({ new_password: newPassword }),
+  });
+
+export const getAdminDocument = async (id, token) => {
+  const response = await fetch(`${API_BASE}/admin/documents/${id}/content/`, {
+    headers: { Authorization: `Token ${token}` },
+  });
+  if (!response.ok) throw buildApiError(response.status, null, "Could not open this private document.");
+  return response.blob();
+};
+
 export const getNurseActivity = (token) => request("/nurse/activity/", { token });
 export const getNurseCard = (token) => request("/nurse/card/", { token });
 export const getHRNurses = (token) => request("/hr/nurses/", { token });
-export const confirmEmployment = (id, token) => request(`/hr/nurses/${id}/confirm/`, { token, method: "POST", body: "{}" });
-export const getEmployerOptions = () => request("/hr/employers/");
-export const registerHR = (values) => request("/hr/register/", { method: "POST", body: JSON.stringify(values) });
-export const getHRReviewQueue = (token) => request("/admin/hr-registrations/", { token });
-export const reviewHRRegistration = (id, action, token, reason = "") => request(`/admin/hr-registrations/${id}/`, {
-  token, method: "POST", body: JSON.stringify({ action, reason }),
-});
+export const confirmEmployment = (id, token) =>
+  request(`/hr/nurses/${id}/confirm/`, { token, method: "POST", body: "{}" });
+export const rejectEmployment = (id, reason, token) =>
+  request(`/hr/nurses/${id}/reject-employment/`, {
+    token,
+    method: "POST",
+    body: JSON.stringify({ reason }),
+  });
+export const getHRDocument = async (id, token) => {
+  const response = await fetch(`${API_BASE}/hr/documents/${id}/content/`, {
+    headers: { Authorization: `Token ${token}` },
+  });
+  if (!response.ok) throw buildApiError(response.status, null, "Could not open this document.");
+  return response.blob();
+};
 
-export const uploadRenewal = (file, expiry, token) => {
+export const getEmployerOptions = () => request("/hr/employers/");
+export const registerHR = (values) =>
+  request("/hr/register/", { method: "POST", body: JSON.stringify(values) });
+export const getHRReviewQueue = (token) => request("/admin/hr-registrations/", { token });
+export const reviewHRRegistration = (id, action, token, reason = "") =>
+  request(`/admin/hr-registrations/${id}/`, {
+    token,
+    method: "POST",
+    body: JSON.stringify({ action, reason }),
+  });
+
+export const uploadRenewal = (file, expiry, token, onProgress) => {
   const body = new FormData();
   body.append("file", file);
   body.append("licence_expiry", expiry);
+  if (onProgress) {
+    return uploadWithProgress("/nurse/renew/", { method: "POST", body, token, onProgress });
+  }
   return request("/nurse/renew/", { token, method: "POST", body });
 };
 export const getRenewalQueue = (token) => request("/admin/renewals/", { token });
-export const reviewRenewal = (id, action, token, reason = "") => request(`/admin/renewals/${id}/`, {
-  token, method: "POST", body: JSON.stringify({ action, reason }),
-});
+export const reviewRenewal = (id, action, token, reason = "") =>
+  request(`/admin/renewals/${id}/`, {
+    token,
+    method: "POST",
+    body: JSON.stringify({ action, reason }),
+  });
+
 export const getAdminSummary = (token) => request("/admin/summary/", { token });
 export const getAdminNurses = (token, filters = {}) => {
-  const params = new URLSearchParams(Object.entries(filters).filter(([, value]) => value));
+  const params = new URLSearchParams(
+    Object.entries(filters).filter(([, value]) => value !== "" && value !== undefined && value !== null),
+  );
   return request(`/admin/nurses/${params.size ? `?${params}` : ""}`, { token });
 };
-export const reviewAdminNurse = (id, action, reason, token) => request(`/admin/nurses/${id}/`, {
-  token, method: "POST", body: JSON.stringify({ action, reason }),
-});
+export const getAdminNurseDetail = (id, token) => request(`/admin/nurses/${id}/`, { token });
+export const reviewAdminNurse = (id, actionOrPayload, reason, token) => {
+  const isObject = typeof actionOrPayload === "object" && actionOrPayload !== null;
+  const authToken = isObject ? reason : token;
+  const body = isObject
+    ? JSON.stringify(actionOrPayload)
+    : JSON.stringify({ action: actionOrPayload, reason });
+  return request(`/admin/nurses/${id}/`, {
+    token: authToken,
+    method: "POST",
+    body,
+  });
+};
+export const exportAdminNursesCsv = async (token, filters = {}) => {
+  const params = new URLSearchParams(
+    Object.entries(filters).filter(([, value]) => value !== "" && value !== undefined && value !== null),
+  );
+  const response = await fetch(`${API_BASE}/admin/nurses/export/${params.size ? `?${params}` : ""}`, {
+    headers: { Authorization: `Token ${token}` },
+  });
+  if (!response.ok) throw buildApiError(response.status, null, "Export failed.");
+  return response.blob();
+};
 export const updateAdminNurse = (id, values, token) => {
   let body = values;
   if (!(values instanceof FormData)) body = JSON.stringify(values);
   return request(`/admin/nurses/${id}/`, { token, method: "PATCH", body });
 };
-export const createAdminNurse = (values, token) => request("/admin/nurses/", {
-  token, method: "POST", body: values,
-});
-export const deleteAdminNurse = (id, token) => request(`/admin/nurses/${id}/`, { token, method: "DELETE" });
-export const getAdminHRUsers = (token, search = "") => request(`/admin/hr-users/${search ? `?${new URLSearchParams({ search })}` : ""}`, { token });
-export const createAdminHRUser = (values, token) => request("/admin/hr-users/", { token, method: "POST", body: JSON.stringify(values) });
-export const updateAdminHRUser = (values, token) => request(`/admin/hr-users/${values.id}/`, { token, method: "PATCH", body: JSON.stringify(values) });
-export const deleteAdminHRUser = (id, token) => request(`/admin/hr-users/${id}/`, { token, method: "DELETE" });
+export const createAdminNurse = (values, token) =>
+  request("/admin/nurses/", {
+    token,
+    method: "POST",
+    body: values,
+  });
+export const deleteAdminNurse = (id, token) =>
+  request(`/admin/nurses/${id}/`, { token, method: "DELETE" });
+
+export const getAdminAuditLogs = (token, filters = {}) => {
+  const params = new URLSearchParams(
+    Object.entries(filters).filter(([, value]) => value !== "" && value !== undefined && value !== null),
+  );
+  return request(`/admin/audit-logs/${params.size ? `?${params}` : ""}`, { token });
+};
+
+export const getAdminEmployers = (token, search = "") =>
+  request(`/admin/employers/${search ? `?${new URLSearchParams({ search })}` : ""}`, { token });
+export const createAdminEmployer = (values, token) =>
+  request("/admin/employers/", { token, method: "POST", body: JSON.stringify(values) });
+export const updateAdminEmployer = (id, values, token) =>
+  request(`/admin/employers/${id}/`, { token, method: "PATCH", body: JSON.stringify(values) });
+export const mergeAdminEmployers = (sourceId, targetId, token) =>
+  request("/admin/employers/merge/", {
+    token,
+    method: "POST",
+    body: JSON.stringify({ source_id: sourceId, target_id: targetId }),
+  });
+
+export const getAdminHRUsers = (token, search = "") =>
+  request(`/admin/hr-users/${search ? `?${new URLSearchParams({ search })}` : ""}`, { token });
+export const createAdminHRUser = (values, token) =>
+  request("/admin/hr-users/", { token, method: "POST", body: JSON.stringify(values) });
+export const updateAdminHRUser = (values, token) =>
+  request(`/admin/hr-users/${values.id}/`, {
+    token,
+    method: "PATCH",
+    body: JSON.stringify(values),
+  });
+export const deleteAdminHRUser = (id, token) =>
+  request(`/admin/hr-users/${id}/`, { token, method: "DELETE" });
+
 export const getAdminSupervisors = (token) => request("/admin/supervisors/", { token });
-export const createAdminSupervisor = (values, token) => request("/admin/supervisors/", { token, method: "POST", body: JSON.stringify(values) });
-export const updateAdminSupervisor = (id, values, token) => request(`/admin/supervisors/${id}/`, { token, method: "PATCH", body: JSON.stringify(values) });
-export const deleteAdminSupervisor = (id, token) => request(`/admin/supervisors/${id}/`, { token, method: "DELETE" });
+export const createAdminSupervisor = (values, token) =>
+  request("/admin/supervisors/", { token, method: "POST", body: JSON.stringify(values) });
+export const updateAdminSupervisor = (id, values, token) =>
+  request(`/admin/supervisors/${id}/`, {
+    token,
+    method: "PATCH",
+    body: JSON.stringify(values),
+  });
+export const deleteAdminSupervisor = (id, token) =>
+  request(`/admin/supervisors/${id}/`, { token, method: "DELETE" });
 
 export const uploadFile = async (url, file, token) => {
   const body = new FormData();
   body.append("file", file);
-  const response = await fetch(url, { method: "POST", body, headers: token ? { Authorization: `Token ${token}` } : {} });
+  const response = await fetch(url, {
+    method: "POST",
+    body,
+    headers: token ? { Authorization: `Token ${token}` } : {},
+  });
   if (!response.ok) throw new Error("File upload failed");
   return response.json();
 };
 
-// -------------------------------------------------
-// useNurseData – fetches /nurse/profile/
-// -------------------------------------------------
 export const useNurseData = () => {
-  const [data, setData] = React.useState(null);
-  const [loading, setLoading] = React.useState(true);
-  const [error, setError] = React.useState(null);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const token = localStorage.getItem("token");
 
   useEffect(() => {
-    fetch(`${API_BASE}/nurse/profile/`)
-      .then((res) => res.json())
+    let active = true;
+    getNurseProfile(token)
       .then((json) => {
-        setData(json);
-        setLoading(false);
+        if (active) setData(json);
       })
-      .catch((e) => {
-        setError('Failed to load nurse data');
-        setLoading(false);
-      });
-  }, []);
-
-  return { data, loading, error };
-};
-
-// -------------------------------------------------
-// useVerifyData – fetches /verify/<nanmId>/
-// -------------------------------------------------
-export const useVerifyData = (nanmId) => {
-  const [data, setData] = React.useState(null);
-  const [loading, setLoading] = React.useState(true);
-  const [error, setError] = React.useState(null);
-
-  useEffect(() => {
-    fetch(`${API_BASE}/verify/${nanmId}/`)
-      .then((res) => res.json())
-      .then((json) => {
-        setData(json);
-        setLoading(false);
+      .catch((err) => {
+        if (active) setError(err.message || "Failed to load nurse data");
       })
-      .catch((e) => {
-        setError('Failed to load verification data');
-        setLoading(false);
+      .finally(() => {
+        if (active) setLoading(false);
       });
-  }, [nanmId]);
-
-  return { data, loading, error };
-};
-
-// -------------------------------------------------
-// useCardData – fetches /api/v1/cards/<token>/
-// -------------------------------------------------
-export const useCardData = (token) => {
-  const [data, setData] = React.useState(null);
-  const [loading, setLoading] = React.useState(true);
-  const [error, setError] = React.useState(null);
-
-  useEffect(() => {
-    fetch(`${API_BASE}/cards/${token}`)
-      .then((res) => res.json())
-      .then((json) => {
-        setData(json);
-        setLoading(false);
-      })
-      .catch((e) => {
-        setError('Failed to load card');
-        setLoading(false);
-      });
+    return () => {
+      active = false;
+    };
   }, [token]);
 
   return { data, loading, error };
 };
 
+export const useVerifyData = (nanmId) => {
+  const [state, setState] = useState({ nanmId: null, data: null, error: null });
+
+  useEffect(() => {
+    if (!nanmId) return undefined;
+    let active = true;
+    verifyNursePublic(nanmId)
+      .then((json) => {
+        if (active) setState({ nanmId, data: json, error: null });
+      })
+      .catch((err) => {
+        if (active) setState({ nanmId, data: null, error: err.message || "Failed to load verification data" });
+      });
+    return () => {
+      active = false;
+    };
+  }, [nanmId]);
+
+  const loading = Boolean(nanmId) && state.nanmId !== nanmId;
+  return {
+    data: state.nanmId === nanmId ? state.data : null,
+    loading,
+    error: state.nanmId === nanmId ? state.error : null,
+  };
+};
+
+export const useCardData = (cardToken) => {
+  const [state, setState] = useState({ cardToken: null, data: null, error: null });
+
+  useEffect(() => {
+    if (!cardToken) return undefined;
+    let active = true;
+    getPublicCard(cardToken)
+      .then((json) => {
+        if (active) setState({ cardToken, data: json?.card || json, error: null });
+      })
+      .catch((err) => {
+        if (active) setState({ cardToken, data: null, error: err.message || "Failed to load card" });
+      });
+    return () => {
+      active = false;
+    };
+  }, [cardToken]);
+
+  const loading = Boolean(cardToken) && state.cardToken !== cardToken;
+  return {
+    data: state.cardToken === cardToken ? state.data : null,
+    loading,
+    error: state.cardToken === cardToken ? state.error : null,
+  };
+};
+
 export default {
-  loginNurse, registerNurse, verifyNursePublic, getPublicCard, getCurrentUser, logout, changePassword, requestPasswordReset, confirmPasswordReset, getAdminDocument,
-  getNurseProfile, getNurseActivity, getNurseCard, getHRNurses, confirmEmployment, getEmployerOptions, registerHR,
-  getHRReviewQueue, reviewHRRegistration, uploadRenewal, getRenewalQueue, reviewRenewal, getAdminSummary,
-  getAdminNurses, reviewAdminNurse, updateAdminNurse, createAdminNurse, deleteAdminNurse,
-  getAdminHRUsers, createAdminHRUser, updateAdminHRUser, deleteAdminHRUser,
-  getAdminSupervisors, createAdminSupervisor, updateAdminSupervisor, deleteAdminSupervisor, uploadFile,
+  loginNurse,
+  registerNurse,
+  verifyNursePublic,
+  getPublicCard,
+  getCurrentUser,
+  logout,
+  changePassword,
+  requestPasswordReset,
+  confirmPasswordReset,
+  getAdminDocument,
+  getNurseProfile,
+  updateNurseProfile,
+  resubmitNurseApplication,
+  getNurseDocument,
+  markNurseNotificationsRead,
+  getNurseActivity,
+  getNurseCard,
+  getHRNurses,
+  confirmEmployment,
+  rejectEmployment,
+  getHRDocument,
+  getEmployerOptions,
+  registerHR,
+  getHRReviewQueue,
+  reviewHRRegistration,
+  uploadRenewal,
+  getRenewalQueue,
+  reviewRenewal,
+  getAdminSummary,
+  getAdminNurses,
+  getAdminNurseDetail,
+  reviewAdminNurse,
+  exportAdminNursesCsv,
+  updateAdminNurse,
+  createAdminNurse,
+  deleteAdminNurse,
+  getAdminAuditLogs,
+  getAdminEmployers,
+  createAdminEmployer,
+  updateAdminEmployer,
+  mergeAdminEmployers,
+  getAdminHRUsers,
+  createAdminHRUser,
+  updateAdminHRUser,
+  deleteAdminHRUser,
+  getAdminSupervisors,
+  createAdminSupervisor,
+  updateAdminSupervisor,
+  deleteAdminSupervisor,
+  uploadFile,
+  useNurseData,
+  useVerifyData,
   useCardData,
 };

@@ -1,31 +1,205 @@
-import { Users, ShieldCheck, Clock3, AlertCircle, ClipboardCheck, ArrowUpRight, ArrowRight, Building2, FileCheck } from "lucide-react";
-import { Link } from "react-router-dom";
-import "./HRDashboard.css";
+import { useState } from "react";
+import { ArrowRight, Building2, Eye, Users } from "lucide-react";
 import useHRDirectory from "../../hooks/useHRDirectory";
+import HRNurseDetailDialog from "../../components/hr/HRNurseDetailDialog";
+import {
+  Button,
+  Card,
+  DataList,
+  EmptyState,
+  InitialTile,
+  PageSkeleton,
+  StatTile,
+  StatusBadge,
+} from "../../components/ui";
 
-function HRDashboard() {
-  const { nurses, employers, loading, error } = useHRDirectory();
+export default function HRDashboard() {
+  const { nurses, employers, loading, error, setNurses, token } = useHRDirectory();
+  const [selected, setSelected] = useState(null);
+
   const active = nurses.filter((n) => n.licenceStatus === "Active").length;
   const expiring = nurses.filter((n) => n.licenceStatus === "Expiring Soon").length;
   const expired = nurses.filter((n) => n.licenceStatus === "Expired").length;
   const pending = nurses.filter((n) => n.employment === "Pending").length;
-  const cards = [
-    ["Total Registered Nurses", nurses.length, "In your employer workspace", Users, "blue"],
-    ["Active Licences", active, "Currently valid", ShieldCheck, "green"],
-    ["Expiring Soon", expiring, "Need follow up", Clock3, "orange"],
-    ["Expired Licences", expired, "Require attention", AlertCircle, "red"],
-    ["Pending Confirmations", pending, "Awaiting HR confirmation", ClipboardCheck, "purple"],
-  ];
-  return <section className="hr-dashboard">
-    <div className="hr-dashboard-heading"><div><span className="hr-dashboard-eyebrow">HOSPITAL ADMINISTRATION</span><h1>Overview</h1><p>Monitor your employer's nursing workforce and licence compliance.</p></div><div className="hr-hospital-badge"><Building2 size={18} /><span>{employers.map((e) => e.name).join(", ") || "Employer Workspace"}</span></div></div>
-    {error && <p role="alert">{error}</p>}
-    {loading ? <p>Loading employer records…</p> : <>
-      <div className="hr-summary-grid">{cards.map(([label, value, description, Icon, color]) => <article className="hr-summary-card" key={label}><div className="hr-summary-card-top"><div className={`hr-summary-icon ${color}`}><Icon size={21} /></div><ArrowUpRight size={17} className="hr-summary-arrow" /></div><div className="hr-summary-value">{value}</div><h3>{label}</h3><p>{description}</p></article>)}</div>
-      <div className="hr-dashboard-grid"><section className="hr-panel hr-recent-panel"><div className="hr-panel-heading"><div><h2>Nurse Workforce</h2><p>Employer scoped records.</p></div><Link to="/hr/nurses" className="hr-panel-link">View directory <ArrowRight size={16} /></Link></div>
-        {nurses.length ? <div className="hr-table-wrapper"><table className="hr-nurse-table"><thead><tr><th>Nurse</th><th>NANNM ID</th><th>Licence</th><th>Employment</th></tr></thead><tbody>{nurses.slice(0, 6).map((nurse) => <tr key={nurse.id}><td><div className="hr-nurse-cell"><div className="hr-nurse-avatar">{nurse.initials}</div><div><strong>{nurse.name}</strong><span>{nurse.cadre}</span></div></div></td><td className="hr-nannm-id">{nurse.nanm_id || "Pending"}</td><td>{nurse.licenceStatus}</td><td>{nurse.employment}</td></tr>)}</tbody></table></div> : <p>No nurses are associated with your employer yet.</p>}
-      </section><section className="hr-panel hr-licence-panel"><div className="hr-panel-heading"><div><h2>Licence Overview</h2><p>Current employer records.</p></div><FileCheck size={21} className="hr-panel-heading-icon" /></div><div className="hr-licence-total"><strong>{nurses.length}</strong><span>Total nurses</span></div><div className="hr-licence-legend"><div><span>Active</span><strong>{active}</strong></div><div><span>Expiring soon</span><strong>{expiring}</strong></div><div><span>Expired</span><strong>{expired}</strong></div><div><span>Pending confirmation</span><strong>{pending}</strong></div></div></section></div>
-    </>}
-  </section>;
-}
+  const employerNames = employers.map((e) => e.name).join(", ") || "Employer workspace";
 
-export default HRDashboard;
+  if (loading) return <PageSkeleton cards={4} />;
+
+  return (
+    <div className="pnr-stack-lg">
+      <header style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "var(--space-4)" }}>
+        <div className="pnr-stack-sm">
+          <span className="pnr-mono-label is-positive">HOSPITAL HR</span>
+          <h1 className="pnr-title">
+            Workforce <span className="pnr-serif-accent">overview.</span>
+          </h1>
+          <p className="pnr-lead">
+            Monitor nurses linked to your institution and confirm employment claims.
+          </p>
+        </div>
+
+        <div
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 8,
+            padding: "8px 14px",
+            borderRadius: "var(--radius-pill)",
+            background: "var(--bg-soft)",
+            border: "1px solid var(--line)",
+            fontSize: "0.875rem",
+            fontWeight: 500,
+          }}
+        >
+          <Building2 size={16} strokeWidth={1.75} style={{ color: "var(--green-text)" }} aria-hidden="true" />
+          <span>{employerNames}</span>
+        </div>
+      </header>
+
+      {error && (
+        <div className="pnr-alert tone-bad" role="alert">
+          <span>{error}</span>
+        </div>
+      )}
+
+      <section
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+          gap: "var(--space-4)",
+        }}
+      >
+        <StatTile label="NURSES AT HOSPITAL" value={nurses.length} caption="Linked to your institution" to="/hr/nurses" />
+        <StatTile label="ACTIVE LICENCES" value={active} caption="Currently valid" to="/hr/licences" />
+        <StatTile label="EXPIRING SOON" value={expiring} caption="Follow up recommended" to="/hr/licences" positive={false} />
+        <StatTile label="EMPLOYMENT CLAIMS" value={pending} caption="Awaiting HR confirmation" to="/hr/employment" positive={pending > 0} />
+      </section>
+
+      <section className="pnr-stack-md">
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "var(--space-3)" }}>
+          <div>
+            <h2 style={{ margin: 0, fontSize: "1.25rem", fontWeight: 600, letterSpacing: "-0.025em" }}>
+              Recent hospital nurses
+            </h2>
+            <p className="pnr-helper" style={{ marginTop: 2 }}>
+              Select any nurse to view full details.
+            </p>
+          </div>
+          <Button to="/hr/nurses" variant="secondary" size="compact">
+            View all nurses
+            <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
+          </Button>
+        </div>
+
+        <DataList
+          rows={nurses.slice(0, 6)}
+          pageSize={6}
+          empty={
+            <EmptyState
+              icon={Users}
+              title="No nurses linked yet"
+              description="Nurses who select your hospital during registration will appear here."
+            />
+          }
+          renderMobileCard={(nurse) => (
+            <>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-3)" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", minWidth: 0 }}>
+                  <InitialTile name={nurse.name} size={40} />
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontWeight: 600 }}>{nurse.name}</div>
+                    <div className="pnr-mono" style={{ fontSize: "0.8125rem", color: "var(--ink-62)" }}>
+                      {nurse.nanm_id || "Pending ID"}
+                    </div>
+                  </div>
+                </div>
+                <StatusBadge status={nurse.licenceStatus} />
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--space-2)" }}>
+                <span className="pnr-helper">Employment: {nurse.employment}</span>
+                <Button variant="secondary" size="compact" onClick={() => setSelected(nurse)}>
+                  <Eye size={15} strokeWidth={1.75} aria-hidden="true" />
+                  Details
+                </Button>
+              </div>
+            </>
+          )}
+          columns={[
+            {
+              key: "nurse",
+              label: "Nurse",
+              render: (nurse) => (
+                <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
+                  <InitialTile name={nurse.name} size={36} />
+                  <div>
+                    <div style={{ fontWeight: 600 }}>{nurse.name}</div>
+                    <div className="pnr-helper">{nurse.cadre || "—"}</div>
+                  </div>
+                </div>
+              ),
+            },
+            {
+              key: "id",
+              label: "NANNM ID",
+              render: (nurse) => <span className="pnr-mono">{nurse.nanm_id || "Pending"}</span>,
+            },
+            {
+              key: "licence",
+              label: "Licence",
+              render: (nurse) => <StatusBadge status={nurse.licenceStatus} />,
+            },
+            {
+              key: "employment",
+              label: "Employment",
+              render: (nurse) => <StatusBadge status={nurse.employment} />,
+            },
+            {
+              key: "action",
+              label: "Action",
+              render: (nurse) => (
+                <Button variant="secondary" size="compact" onClick={() => setSelected(nurse)}>
+                  <Eye size={14} strokeWidth={1.75} aria-hidden="true" />
+                  View
+                </Button>
+              ),
+            },
+          ]}
+        />
+
+        <Card soft style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "var(--space-4)" }}>
+          <div>
+            <span className="pnr-mono-label">LICENCE BREAKDOWN</span>
+            <p className="pnr-helper" style={{ marginTop: 4 }}>
+              Summary across {nurses.length} nurses in {employerNames}.
+            </p>
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-6)", fontSize: "0.9375rem" }}>
+            <div>
+              <span className="pnr-helper">Active: </span>
+              <strong className="pnr-tabular">{active}</strong>
+            </div>
+            <div>
+              <span className="pnr-helper">Expiring soon: </span>
+              <strong className="pnr-tabular">{expiring}</strong>
+            </div>
+            <div>
+              <span className="pnr-helper">Expired: </span>
+              <strong className="pnr-tabular">{expired}</strong>
+            </div>
+          </div>
+        </Card>
+      </section>
+
+      <HRNurseDetailDialog
+        nurse={selected}
+        token={token}
+        onClose={() => setSelected(null)}
+        onUpdated={(id, nextStatus) =>
+          setNurses((curr) =>
+            curr.map((item) => (item.id === id ? { ...item, employment: nextStatus } : item)),
+          )
+        }
+      />
+    </div>
+  );
+}

@@ -1,31 +1,238 @@
 import { useState } from "react";
-import { Search, Users, UserCheck, Clock3, Building2, CheckCircle2 } from "lucide-react";
-import "./HREmploymentVerification.css";
+import { Building2, CheckCircle2, ClipboardCheck, Eye, Search, XCircle } from "lucide-react";
+import { confirmEmployment, rejectEmployment } from "../../apiService";
 import useHRDirectory from "../../hooks/useHRDirectory";
-import { confirmEmployment } from "../../apiService";
+import HRNurseDetailDialog from "../../components/hr/HRNurseDetailDialog";
+import {
+  Button,
+  ConfirmDialog,
+  DataList,
+  EmptyState,
+  InitialTile,
+  Input,
+  PageSkeleton,
+  StatTile,
+  StatusBadge,
+  useToast,
+} from "../../components/ui";
 
-function HREmploymentVerification() {
+export default function HREmploymentVerification() {
   const { nurses, employers, loading, error, setNurses, token } = useHRDirectory();
   const [search, setSearch] = useState("");
-  const [busy, setBusy] = useState(null);
-  const [message, setMessage] = useState("");
-  const rows = nurses.filter((n) => (!search || `${n.name} ${n.nannmId}`.toLowerCase().includes(search.toLowerCase())));
-  async function confirm(nurse) {
-    setBusy(nurse.id); setMessage("");
+  const [selected, setSelected] = useState(null);
+  const [pendingAction, setPendingAction] = useState(null); // { nurse, type: "confirm" | "reject" }
+  const [busy, setBusy] = useState(false);
+  const { showToast } = useToast();
+
+  const rows = nurses.filter(
+    (n) => !search || `${n.name} ${n.nannmId}`.toLowerCase().includes(search.trim().toLowerCase()),
+  );
+  const confirmedCount = nurses.filter((n) => n.employment === "Confirmed").length;
+
+  async function handleAction(reason = "") {
+    if (!pendingAction) return;
+    const { nurse, type } = pendingAction;
+    setBusy(true);
     try {
-      await confirmEmployment(nurse.id, token);
-      setNurses((current) => current.map((item) => item.id === nurse.id ? { ...item, employment: "Confirmed" } : item));
-      setMessage(`Employment confirmed for ${nurse.name}.`);
-    } catch (err) { setMessage(err.message); }
-    finally { setBusy(null); }
+      if (type === "confirm") {
+        await confirmEmployment(nurse.id, token);
+        setNurses((current) =>
+          current.map((item) =>
+            item.id === nurse.id ? { ...item, employment: "Confirmed" } : item,
+          ),
+        );
+        showToast(`Employment confirmed for ${nurse.name}.`);
+      } else {
+        await rejectEmployment(nurse.id, reason, token);
+        setNurses((current) =>
+          current.map((item) =>
+            item.id === nurse.id ? { ...item, employment: "Rejected" } : item,
+          ),
+        );
+        showToast(`Employment claim marked as not employed here for ${nurse.name}.`);
+      }
+      setPendingAction(null);
+    } catch (err) {
+      showToast(err.message || "Could not update employment claim.", { tone: "error" });
+    } finally {
+      setBusy(false);
+    }
   }
-  const confirmed = nurses.filter((n) => n.employment === "Confirmed").length;
-  return <section className="hr-employment-page"><header className="hr-employment-heading"><div><span className="hr-dashboard-eyebrow">HOSPITAL ADMINISTRATION</span><h1>Employment Verification</h1><p>Confirm that a nurse is employed by your associated institution. This does not change licence status.</p></div><div className="hr-employment-workspace"><Building2 size={19} /><span>{employers.map((e) => e.name).join(", ") || "Employer Workspace"}</span></div></header>
-    {error && <p role="alert">{error}</p>}{message && <p role="status">{message}</p>}
-    <div className="hr-employment-summary">{[["Total Records", nurses.length, Users], ["Confirmed", confirmed, UserCheck], ["Pending", nurses.length - confirmed, Clock3]].map(([title, value, Icon]) => <article className="hr-employment-summary-card" key={title}><div className="hr-employment-summary-icon"><Icon size={23} /></div><div><strong>{value}</strong><span>{title}</span></div></article>)}</div>
-    <section className="hr-employment-panel"><div className="hr-employment-panel-heading"><div><h2>Employer records</h2><p>Only your linked employers' nurses appear here.</p></div></div><label className="hr-employment-search"><Search size={20} /><input type="search" placeholder="Search by name or NANNM ID" value={search} onChange={(e) => setSearch(e.target.value)} /></label>
-      {loading ? <p>Loading records…</p> : <div className="hr-employment-table-wrapper"><table className="hr-employment-table"><thead><tr><th>Nurse</th><th>NANNM ID</th><th>Ward</th><th>Cadre</th><th>Employment</th><th>Action</th></tr></thead><tbody>{rows.map((n) => <tr key={n.id}><td>{n.name}</td><td>{n.nanm_id || "Pending"}</td><td>{n.ward || "—"}</td><td>{n.cadre || "—"}</td><td>{n.employment}</td><td>{n.employment === "Pending" ? <button type="button" disabled={busy === n.id} onClick={() => confirm(n)}><CheckCircle2 size={17} />{busy === n.id ? "Saving…" : "Confirm"}</button> : "Confirmed"}</td></tr>)}</tbody></table>{rows.length === 0 && <p>No employment records match your search.</p>}</div>}
-    </section>
-  </section>;
+
+  if (loading) return <PageSkeleton cards={3} />;
+
+  return (
+    <div className="pnr-stack-lg">
+      <header style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "var(--space-4)" }}>
+        <div className="pnr-stack-sm">
+          <span className="pnr-mono-label is-positive">EMPLOYMENT CLAIMS</span>
+          <h1 className="pnr-title">
+            Employment <span className="pnr-serif-accent">verification.</span>
+          </h1>
+          <p className="pnr-lead">
+            Inspect a nurse&apos;s details, then confirm or dispute whether she works at your hospital.
+          </p>
+        </div>
+
+        <div
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 8,
+            padding: "8px 14px",
+            borderRadius: "var(--radius-pill)",
+            background: "var(--bg-soft)",
+            border: "1px solid var(--line)",
+            fontSize: "0.875rem",
+            fontWeight: 500,
+          }}
+        >
+          <Building2 size={16} strokeWidth={1.75} style={{ color: "var(--green-text)" }} aria-hidden="true" />
+          <span>{employers.map((e) => e.name).join(", ") || "Employer Workspace"}</span>
+        </div>
+      </header>
+
+      {error && (
+        <div className="pnr-alert tone-bad" role="alert">
+          <span>{error}</span>
+        </div>
+      )}
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+          gap: "var(--space-4)",
+        }}
+      >
+        <StatTile label="TOTAL LINKED" value={nurses.length} />
+        <StatTile label="CONFIRMED" value={confirmedCount} />
+        <StatTile label="PENDING CONFIRMATION" value={nurses.length - confirmedCount} positive={false} />
+      </div>
+
+      <div style={{ maxWidth: 420 }}>
+        <Input
+          id="hr-emp-search"
+          label="Search nurses"
+          type="search"
+          placeholder="Name or NANNM ID"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          leadingIcon={<Search size={18} strokeWidth={1.75} />}
+          pill
+        />
+      </div>
+
+      <DataList
+        rows={rows}
+        empty={
+          <EmptyState
+            icon={ClipboardCheck}
+            title="No employment claims match your search"
+            description="Nurses linked to your hospital appear here for employment confirmation."
+          />
+        }
+        renderMobileCard={(n) => (
+          <>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-3)" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
+                <InitialTile name={n.name} size={40} />
+                <div>
+                  <div style={{ fontWeight: 600 }}>{n.name}</div>
+                  <div className="pnr-mono" style={{ fontSize: "0.8125rem", color: "var(--ink-62)" }}>
+                    {n.nanm_id || "Pending"}
+                  </div>
+                </div>
+              </div>
+              <StatusBadge status={n.employment} />
+            </div>
+
+            <div className="pnr-helper">
+              {n.ward || "Ward not set"} · {n.cadre || "Nurse"}
+            </div>
+
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
+              <Button variant="secondary" size="compact" onClick={() => setSelected(n)}>
+                <Eye size={14} strokeWidth={1.75} aria-hidden="true" />
+                Inspect
+              </Button>
+              {n.employment === "Pending" && (
+                <>
+                  <Button size="compact" positiveDot onClick={() => setPendingAction({ nurse: n, type: "confirm" })}>
+                    <CheckCircle2 size={14} strokeWidth={1.75} aria-hidden="true" />
+                    Confirm
+                  </Button>
+                  <Button variant="danger" size="compact" onClick={() => setPendingAction({ nurse: n, type: "reject" })}>
+                    <XCircle size={14} strokeWidth={1.75} aria-hidden="true" />
+                    Not here
+                  </Button>
+                </>
+              )}
+            </div>
+          </>
+        )}
+        columns={[
+          { key: "name", label: "Nurse", render: (n) => <strong>{n.name}</strong> },
+          { key: "id", label: "NANNM ID", render: (n) => <span className="pnr-mono">{n.nanm_id || "Pending"}</span> },
+          { key: "ward", label: "Ward", render: (n) => n.ward || "—" },
+          { key: "cadre", label: "Cadre", render: (n) => n.cadre || "—" },
+          { key: "status", label: "Employment", render: (n) => <StatusBadge status={n.employment} /> },
+          {
+            key: "action",
+            label: "Action",
+            render: (n) => (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
+                <Button variant="secondary" size="compact" onClick={() => setSelected(n)}>
+                  <Eye size={14} strokeWidth={1.75} aria-hidden="true" />
+                  Inspect
+                </Button>
+                {n.employment === "Pending" && (
+                  <>
+                    <Button size="compact" positiveDot onClick={() => setPendingAction({ nurse: n, type: "confirm" })}>
+                      Confirm
+                    </Button>
+                    <Button variant="danger" size="compact" onClick={() => setPendingAction({ nurse: n, type: "reject" })}>
+                      Not here
+                    </Button>
+                  </>
+                )}
+              </div>
+            ),
+          },
+        ]}
+      />
+
+      <HRNurseDetailDialog
+        nurse={selected}
+        token={token}
+        onClose={() => setSelected(null)}
+        onUpdated={(id, nextStatus) =>
+          setNurses((curr) =>
+            curr.map((item) => (item.id === id ? { ...item, employment: nextStatus } : item)),
+          )
+        }
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingAction)}
+        onClose={() => setPendingAction(null)}
+        onConfirm={handleAction}
+        title={
+          pendingAction?.type === "confirm"
+            ? `Confirm employment for ${pendingAction?.nurse?.name || "this nurse"}?`
+            : `Reject employment claim for ${pendingAction?.nurse?.name || "this nurse"}?`
+        }
+        body={
+          pendingAction?.type === "confirm"
+            ? "This records that the nurse works at your hospital. It does not change their licence status."
+            : "This marks that the nurse is not employed at your hospital. It does not change their regulatory licence status."
+        }
+        confirmLabel={pendingAction?.type === "confirm" ? "Confirm employment" : "Reject claim"}
+        danger={pendingAction?.type === "reject"}
+        requireReason={pendingAction?.type === "reject"}
+        reasonLabel="Reason"
+        busy={busy}
+      />
+    </div>
+  );
 }
-export default HREmploymentVerification;

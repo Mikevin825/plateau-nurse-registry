@@ -1,35 +1,210 @@
 import { useEffect, useState } from "react";
-import { Users, ClipboardCheck, ShieldCheck, Clock, AlertTriangle, Ban, Building2, FileCheck, ArrowUpRight } from "lucide-react";
-import { Link } from "react-router-dom";
-import "./AdminDashboard.css";
+import { ArrowRight, Users } from "lucide-react";
 import { getAdminSummary } from "../../apiService";
+import {
+  Button,
+  Card,
+  DataList,
+  EmptyState,
+  InitialTile,
+  PageSkeleton,
+  StatTile,
+  StatusBadge,
+} from "../../components/ui";
+import { formatDate } from "../../lib/format";
 
-function AdminDashboard() {
+export default function AdminDashboard() {
   const [summary, setSummary] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const token = localStorage.getItem("token");
+
   useEffect(() => {
     let active = true;
-    getAdminSummary(token).then((data) => { if (active) setSummary(data); })
-      .catch((err) => { if (active) setError(err.message); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+    getAdminSummary(token)
+      .then((data) => {
+        if (active) setSummary(data);
+      })
+      .catch((err) => {
+        if (active) setError(err.message || "Could not load registry summary.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [token]);
-  const cards = summary ? [
-    ["Registered Nurses", summary.total_nurses, "Registry records", Users, "blue"],
-    ["Pending Nurses", summary.pending_nurses, "Awaiting review", ClipboardCheck, "orange"],
-    ["Active Licences", summary.active_licences, "Outside warning window", ShieldCheck, "green"],
-    ["Expiring Licences", summary.expiring_licences, "Within warning window", Clock, "purple"],
-    ["Expired Licences", summary.expired_licences, "Need attention", AlertTriangle, "red"],
-    ["Restricted Nurses", summary.restricted_nurses, "Suspended or revoked", Ban, "grey"],
-  ] : [];
-  return <div className="admin-dashboard"><section className="admin-page-heading"><div><span className="admin-eyebrow">REGISTRY ADMINISTRATION</span><h1>Overview</h1><p>Live registry status and review queues.</p></div></section>
-    {error && <p role="alert">{error}</p>}{loading ? <p>Loading registry overview…</p> : summary && <>
-      <section className="admin-summary-grid">{cards.map(([label, value, detail, Icon, color]) => <article className="admin-summary-card" key={label}><div className={`admin-summary-icon ${color}`}><Icon size={23} /></div><div className="admin-summary-content"><span>{label}</span><strong>{value}</strong><small>{detail}</small></div></article>)}</section>
-      <section className="admin-dashboard-grid"><article className="admin-panel"><div className="admin-panel-heading"><div><h2>Review queues</h2><p>Current applications and documents awaiting action.</p></div></div><p><Building2 size={18} /> HR registrations: <strong>{summary.pending_hr_registrations}</strong> <Link to="/admin/hr-users?tab=review">Review</Link></p><p><FileCheck size={18} /> Licence renewals: <strong>{summary.pending_renewals}</strong> <Link to="/admin/renewals">Review</Link></p></article>
-        <article className="admin-panel"><div className="admin-panel-heading"><div><h2>Recent nurse records</h2><p>Latest records from the registry.</p></div><ArrowUpRight size={18} /></div>{summary.recent_nurses.length ? <div className="admin-table-wrapper"><table className="admin-table"><thead><tr><th>Nurse</th><th>Employer</th><th>Status</th><th>Submitted</th></tr></thead><tbody>{summary.recent_nurses.map((nurse) => <tr key={nurse.id}><td><strong>{nurse.full_name}</strong><br /><small>{nurse.nanm_id || `Request ${nurse.id}`}</small></td><td>{nurse.employer__name}</td><td>{nurse.record_status}</td><td>{new Date(nurse.created_at).toLocaleDateString()}</td></tr>)}</tbody></table></div> : <p>No nurse records yet.</p>}</article></section>
-    </>}
-  </div>;
+
+  if (loading) return <PageSkeleton cards={4} />;
+
+  return (
+    <div className="pnr-stack-lg">
+      <header style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "var(--space-4)" }}>
+        <div className="pnr-stack-sm">
+          <h1 className="pnr-title">
+            Registry <span className="pnr-serif-accent">overview.</span>
+          </h1>
+          <p className="pnr-lead">
+            Live review queues and nursing licence status across Plateau State.
+          </p>
+        </div>
+
+        <Button to="/admin/nurses" positiveDot>
+          Open nurse registry
+          <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
+        </Button>
+      </header>
+
+      {error && (
+        <div className="pnr-alert tone-bad" role="alert">
+          <span>{error}</span>
+        </div>
+      )}
+
+      {summary && (
+        <>
+          <section
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+              gap: "var(--space-4)",
+            }}
+          >
+            <StatTile
+              label="PENDING APPLICATIONS"
+              value={summary.pending_nurses ?? 0}
+              caption="Awaiting reviewer decision"
+              to="/admin/nurses?status=pending"
+            />
+            <StatTile
+              label="PENDING HR REQUESTS"
+              value={summary.pending_hr_registrations ?? 0}
+              caption="Hospital access queue"
+              to="/admin/hr-users?tab=review"
+            />
+            <StatTile
+              label="EXPIRING SOON"
+              value={summary.expiring_licences ?? 0}
+              caption={
+                summary.expiring_warning_days
+                  ? `Within ${summary.expiring_warning_days}-day window`
+                  : "Within warning window"
+              }
+              to="/admin/nurses?status=approved"
+              positive={false}
+            />
+            <StatTile
+              label="LICENCE RENEWALS"
+              value={summary.pending_renewals ?? 0}
+              caption="Uploaded documents to check"
+              to="/admin/renewals"
+            />
+          </section>
+
+          <Card soft style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "var(--space-5)" }}>
+            <div>
+              <span className="pnr-mono-label">REGISTRY TOTALS</span>
+              <p className="pnr-helper" style={{ marginTop: 4 }}>
+                Snapshot of all records on file.
+              </p>
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-6)", fontSize: "0.9375rem" }}>
+              <div>
+                <span className="pnr-helper">Total nurses: </span>
+                <strong className="pnr-tabular">{summary.total_nurses ?? 0}</strong>
+              </div>
+              <div>
+                <span className="pnr-helper">Active licences: </span>
+                <strong className="pnr-tabular">{summary.active_licences ?? 0}</strong>
+              </div>
+              <div>
+                <span className="pnr-helper">Expired: </span>
+                <strong className="pnr-tabular">{summary.expired_licences ?? 0}</strong>
+              </div>
+              <div>
+                <span className="pnr-helper">Restricted: </span>
+                <strong className="pnr-tabular">{summary.restricted_nurses ?? 0}</strong>
+              </div>
+            </div>
+          </Card>
+
+          <section className="pnr-stack-md">
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "var(--space-3)" }}>
+              <h2 style={{ margin: 0, fontSize: "1.25rem", fontWeight: 600, letterSpacing: "-0.025em" }}>
+                Recent nurse applications
+              </h2>
+              <Button to="/admin/nurses" variant="secondary" size="compact">
+                Review all
+                <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
+              </Button>
+            </div>
+
+            <DataList
+              rows={summary.recent_nurses || []}
+              pageSize={10}
+              empty={
+                <EmptyState
+                  icon={Users}
+                  title="No nurse records yet"
+                  description="New nurse registrations will appear here as they are submitted."
+                />
+              }
+              renderMobileCard={(nurse) => (
+                <>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-3)" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
+                      <InitialTile name={nurse.full_name} size={40} />
+                      <div>
+                        <div style={{ fontWeight: 600 }}>{nurse.full_name}</div>
+                        <div className="pnr-mono" style={{ fontSize: "0.8125rem", color: "var(--ink-62)" }}>
+                          {nurse.nanm_id || `Request ${nurse.id}`}
+                        </div>
+                      </div>
+                    </div>
+                    <StatusBadge status={nurse.record_status} />
+                  </div>
+                  <div className="pnr-helper pnr-tabular">
+                    {nurse.employer__name || "No employer"} · {formatDate(nurse.created_at)}
+                  </div>
+                </>
+              )}
+              columns={[
+                {
+                  key: "nurse",
+                  label: "Nurse",
+                  render: (nurse) => (
+                    <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
+                      <InitialTile name={nurse.full_name} size={36} />
+                      <div>
+                        <div style={{ fontWeight: 600 }}>{nurse.full_name}</div>
+                        <div className="pnr-mono pnr-helper">
+                          {nurse.nanm_id || `Request ${nurse.id}`}
+                        </div>
+                      </div>
+                    </div>
+                  ),
+                },
+                {
+                  key: "employer",
+                  label: "Employer",
+                  render: (nurse) => nurse.employer__name || "—",
+                },
+                {
+                  key: "status",
+                  label: "Status",
+                  render: (nurse) => <StatusBadge status={nurse.record_status} />,
+                },
+                {
+                  key: "submitted",
+                  label: "Submitted",
+                  render: (nurse) => <span className="pnr-tabular">{formatDate(nurse.created_at)}</span>,
+                },
+              ]}
+            />
+          </section>
+        </>
+      )}
+    </div>
+  );
 }
-export default AdminDashboard;

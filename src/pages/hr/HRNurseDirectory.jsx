@@ -1,26 +1,237 @@
 import { useMemo, useState } from "react";
-import { Search, Filter, Users, ShieldCheck, Clock3, AlertCircle, Eye, X, Building2 } from "lucide-react";
-import "./HRNurseDirectory.css";
+import { Building2, Eye, Search, Users } from "lucide-react";
 import useHRDirectory from "../../hooks/useHRDirectory";
 import { resolveMediaUrl } from "../../apiService";
+import HRNurseDetailDialog from "../../components/hr/HRNurseDetailDialog";
+import {
+  Button,
+  DataList,
+  EmptyState,
+  InitialTile,
+  Input,
+  PageSkeleton,
+  Select,
+  StatusBadge,
+} from "../../components/ui";
+import { formatDate } from "../../lib/format";
 
-function formatDate(date) { return date ? new Date(`${date}T00:00:00`).toLocaleDateString("en-GB") : "Not recorded"; }
-function HRNurseDirectory() {
-  const { nurses, employers, loading, error } = useHRDirectory();
+const STATUS_FILTERS = [
+  "All",
+  "Active",
+  "Expiring Soon",
+  "Expired",
+  "Pending",
+  "Rejected",
+  "Suspended",
+  "Revoked",
+  "Flagged",
+];
+
+export default function HRNurseDirectory() {
+  const { nurses, employers, loading, error, setNurses, token } = useHRDirectory();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [selected, setSelected] = useState(null);
-  const filtered = useMemo(() => nurses.filter((n) => (!search || `${n.name} ${n.nannmId}`.toLowerCase().includes(search.toLowerCase())) && (statusFilter === "All" || n.licenceStatus === statusFilter)), [nurses, search, statusFilter]);
-  const count = (status) => nurses.filter((n) => n.licenceStatus === status).length;
-  return <section className="hr-directory"><header className="hr-directory-heading"><div><span className="hr-dashboard-eyebrow">HOSPITAL ADMINISTRATION</span><h1>Nurse Directory</h1><p>Records are restricted to nurses associated with your employer.</p></div><div className="hr-directory-hospital"><Building2 size={18} /><span>{employers.map((e) => e.name).join(", ") || "Employer Workspace"}</span></div></header>
-    {error && <p role="alert">{error}</p>}
-    <div className="hr-directory-summary">{[["Total Nurses", nurses.length, Users, "blue"], ["Active Licences", count("Active"), ShieldCheck, "green"], ["Expiring Soon", count("Expiring Soon"), Clock3, "orange"], ["Expired", count("Expired"), AlertCircle, "red"]].map(([title, value, Icon, color]) => <article className="hr-directory-summary-card" key={title}><div className={`hr-directory-summary-icon ${color}`}><Icon size={21} /></div><div><strong>{value}</strong><span>{title}</span></div></article>)}</div>
-    <div className="hr-directory-panel"><div className="hr-directory-panel-heading"><div><h2>Registered Nurses</h2><p>{filtered.length} of {nurses.length} records</p></div></div>
-      <div className="hr-directory-toolbar"><div className="hr-directory-search"><Search size={18} /><input type="search" placeholder="Search nurse name or NANNM ID" value={search} onChange={(e) => setSearch(e.target.value)} /></div><div className="hr-directory-filter-label"><Filter size={17} /><span>Filter</span></div><select aria-label="Filter by licence status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}><option>All</option>{["Active", "Expiring Soon", "Expired", "Pending", "Rejected", "Suspended", "Revoked", "Flagged"].map((s) => <option key={s}>{s}</option>)}</select></div>
-      {loading ? <p>Loading employer records…</p> : <div className="hr-directory-table-wrapper"><table className="hr-directory-table"><thead><tr><th>Nurse</th><th>NANNM ID</th><th>Ward</th><th>Licence Status</th><th>Expiry Date</th><th>Employment</th><th>Action</th></tr></thead><tbody>{filtered.map((n) => <tr key={n.id}><td><div className="hr-directory-nurse-cell">{n.photoUrl ? <img className="hr-directory-avatar hr-directory-photo" src={resolveMediaUrl(n.photoUrl)} alt="" /> : <div className="hr-directory-avatar">{n.initials}</div>}<div><strong>{n.name}</strong><span>{n.cadre}</span></div></div></td><td>{n.nanm_id || "Pending"}</td><td>{n.ward || "—"}</td><td>{n.licenceStatus}</td><td>{formatDate(n.expiry)}</td><td>{n.employment}</td><td><button type="button" onClick={() => setSelected(n)}><Eye size={16} /> View</button></td></tr>)}</tbody></table>{filtered.length === 0 && <div className="hr-directory-empty"><Users size={30} /><strong>{nurses.length ? "No matching nurses" : "No nurses associated with your employer"}</strong></div>}</div>}
-    </div>
-    {selected && <div className="hr-directory-modal-overlay" role="presentation" onClick={() => setSelected(null)}><section className="hr-directory-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}><div className="hr-directory-modal-heading"><div><span className="hr-dashboard-eyebrow">NURSE RECORD</span><h2>{selected.name}</h2></div><button type="button" aria-label="Close details" onClick={() => setSelected(null)}><X size={20} /></button></div>{selected.photoUrl && <img className="hr-directory-photo hr-directory-modal-photo" src={resolveMediaUrl(selected.photoUrl)} alt={`${selected.name} professional photograph`} />}<p>{selected.nanm_id || "NANNM ID pending"} · {selected.cadre || "Cadre not recorded"}</p><p>Employer: {selected.employer}</p><p>Ward: {selected.ward || "Not recorded"} · Specialty: {selected.specialty || "Not recorded"}</p><p>Licence: {selected.licenceStatus} · Expiry: {formatDate(selected.expiry)}</p><p>Employment: {selected.employment}</p>{selected.employment === "Pending" && <p>Employment confirmation is managed on the Employment Verification page.</p>}</section></div>}
 
-  </section>;
+  const filtered = useMemo(
+    () =>
+      nurses.filter(
+        (n) =>
+          (!search || `${n.name} ${n.nannmId}`.toLowerCase().includes(search.trim().toLowerCase())) &&
+          (statusFilter === "All" || n.licenceStatus === statusFilter),
+      ),
+    [nurses, search, statusFilter],
+  );
+
+  if (loading) return <PageSkeleton cards={3} />;
+
+  return (
+    <div className="pnr-stack-lg">
+      <header style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "var(--space-4)" }}>
+        <div className="pnr-stack-sm">
+          <span className="pnr-mono-label is-positive">DIRECTORY</span>
+          <h1 className="pnr-title">
+            Nurses at your <span className="pnr-serif-accent">hospital.</span>
+          </h1>
+          <p className="pnr-lead">
+            Records are restricted to nurses associated with your employer.
+          </p>
+        </div>
+
+        <div
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 8,
+            padding: "8px 14px",
+            borderRadius: "var(--radius-pill)",
+            background: "var(--bg-soft)",
+            border: "1px solid var(--line)",
+            fontSize: "0.875rem",
+            fontWeight: 500,
+          }}
+        >
+          <Building2 size={16} strokeWidth={1.75} style={{ color: "var(--green-text)" }} aria-hidden="true" />
+          <span>{employers.map((e) => e.name).join(", ") || "Employer Workspace"}</span>
+        </div>
+      </header>
+
+      {error && (
+        <div className="pnr-alert tone-bad" role="alert">
+          <span>{error}</span>
+        </div>
+      )}
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))",
+          gap: "var(--space-3)",
+          alignItems: "end",
+        }}
+      >
+        <Input
+          id="hr-dir-search"
+          label="Search nurses"
+          type="search"
+          placeholder="Name or NANNM ID"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          leadingIcon={<Search size={18} strokeWidth={1.75} />}
+          pill
+        />
+        <Select
+          id="hr-dir-status"
+          label="Licence status"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+        >
+          {STATUS_FILTERS.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </Select>
+      </div>
+
+      <p className="pnr-helper pnr-tabular">
+        Showing {filtered.length} of {nurses.length} records
+      </p>
+
+      <DataList
+        rows={filtered}
+        empty={
+          <EmptyState
+            icon={Users}
+            title={nurses.length ? "No matching nurses" : "No nurses at your hospital yet"}
+            description={
+              nurses.length
+                ? "Try clearing your search or choosing a different status filter."
+                : "Nurses who register under your institution will appear here."
+            }
+            actionLabel={nurses.length ? "Clear filters" : undefined}
+            onAction={
+              nurses.length
+                ? () => {
+                    setSearch("");
+                    setStatusFilter("All");
+                  }
+                : undefined
+            }
+          />
+        }
+        renderMobileCard={(n) => (
+          <>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-3)" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", minWidth: 0 }}>
+                {n.photoUrl ? (
+                  <img
+                    src={resolveMediaUrl(n.photoUrl)}
+                    alt=""
+                    style={{ width: 42, height: 42, borderRadius: 12, objectFit: "cover", border: "1px solid var(--line)" }}
+                  />
+                ) : (
+                  <InitialTile name={n.name} size={42} />
+                )}
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontWeight: 600 }}>{n.name}</div>
+                  <div className="pnr-mono" style={{ fontSize: "0.8125rem", color: "var(--ink-62)" }}>
+                    {n.nanm_id || "Pending ID"}
+                  </div>
+                </div>
+              </div>
+              <StatusBadge status={n.licenceStatus} />
+            </div>
+
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--space-2)" }}>
+              <span className="pnr-helper">
+                {n.ward || "Ward not set"} · Expires {formatDate(n.expiry, "Not set")}
+              </span>
+              <Button variant="secondary" size="compact" onClick={() => setSelected(n)}>
+                <Eye size={15} strokeWidth={1.75} aria-hidden="true" />
+                View
+              </Button>
+            </div>
+          </>
+        )}
+        columns={[
+          {
+            key: "nurse",
+            label: "Nurse",
+            render: (n) => (
+              <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
+                {n.photoUrl ? (
+                  <img
+                    src={resolveMediaUrl(n.photoUrl)}
+                    alt=""
+                    style={{ width: 38, height: 38, borderRadius: 11, objectFit: "cover", border: "1px solid var(--line)" }}
+                  />
+                ) : (
+                  <InitialTile name={n.name} size={38} />
+                )}
+                <div>
+                  <div style={{ fontWeight: 600 }}>{n.name}</div>
+                  <div className="pnr-helper">{n.cadre || "—"}</div>
+                </div>
+              </div>
+            ),
+          },
+          {
+            key: "nanm_id",
+            label: "NANNM ID",
+            render: (n) => <span className="pnr-mono">{n.nanm_id || "Pending"}</span>,
+          },
+          { key: "ward", label: "Ward", render: (n) => n.ward || "—" },
+          { key: "status", label: "Licence", render: (n) => <StatusBadge status={n.licenceStatus} /> },
+          {
+            key: "expiry",
+            label: "Expiry",
+            render: (n) => <span className="pnr-tabular">{formatDate(n.expiry, "Not recorded")}</span>,
+          },
+          { key: "employment", label: "Employment", render: (n) => <StatusBadge status={n.employment} /> },
+          {
+            key: "action",
+            label: "Action",
+            render: (n) => (
+              <Button variant="secondary" size="compact" onClick={() => setSelected(n)}>
+                <Eye size={15} strokeWidth={1.75} aria-hidden="true" />
+                View
+              </Button>
+            ),
+          },
+        ]}
+      />
+
+      <HRNurseDetailDialog
+        nurse={selected}
+        token={token}
+        onClose={() => setSelected(null)}
+        onUpdated={(id, nextStatus) =>
+          setNurses((curr) =>
+            curr.map((item) => (item.id === id ? { ...item, employment: nextStatus } : item)),
+          )
+        }
+      />
+    </div>
+  );
 }
-export default HRNurseDirectory;

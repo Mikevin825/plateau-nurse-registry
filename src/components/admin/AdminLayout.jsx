@@ -1,183 +1,70 @@
-import { logout } from "../../apiService";
-
 import { useEffect, useState } from "react";
-import {
-  NavLink,
-  Outlet,
-  useLocation,
-  Link,
-} from "react-router-dom";
+import { Outlet, useNavigate } from "react-router-dom";
+import { getCurrentUser, logout } from "../../apiService";
+import { AppHeader } from "../ui";
 
-import {
-  LayoutDashboard,
-  ClipboardCheck,
-  RefreshCw,
-  Building2,
-  LogOut,
-  ShieldCheck,
-  Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
-} from "lucide-react";
-
-import "./AdminLayout.css";
-import { getCurrentUser } from "../../apiService";
-
-const navigation = [
-  { label: "Overview", path: "/admin/dashboard", icon: LayoutDashboard },
-  { label: "Nurse Registry", path: "/admin/nurses", icon: ClipboardCheck },
-  { label: "Licence Renewals", path: "/admin/renewals", icon: RefreshCw },
-  { label: "Hospital HR", path: "/admin/hr-users", icon: Building2 },
-  { label: "Supervisors", path: "/admin/supervisors", icon: ShieldCheck, adminOnly: true },
+const BASE_LINKS = [
+  { label: "Overview", to: "/admin/dashboard", end: true },
+  { label: "Nurses", to: "/admin/nurses" },
+  { label: "Renewals", to: "/admin/renewals" },
+  { label: "Hospital HR", to: "/admin/hr-users" },
 ];
 
-function AdminLayout() {
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+export default function AdminLayout() {
+  const navigate = useNavigate();
   const [role, setRole] = useState("");
   const token = localStorage.getItem("token");
 
   useEffect(() => {
     let active = true;
-    getCurrentUser(token).then((user) => { if (active) setRole(user.role); }).catch(() => {});
-    return () => { active = false; };
+    getCurrentUser(token)
+      .then((user) => {
+        if (active) setRole(user.role);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [token]);
 
-  const visibleNavigation = navigation.filter((item) => !item.adminOnly || role === "super_admin");
-
-  const roleLabel =
+  const links =
     role === "super_admin"
-      ? "Super Admin"
-      : role === "supervisor"
-        ? "Supervisor"
-        : "Registry Staff";
+      ? [
+          ...BASE_LINKS,
+          { label: "Hospitals", to: "/admin/hospitals" },
+          { label: "Supervisors", to: "/admin/supervisors" },
+          { label: "Audit log", to: "/admin/audit-log" },
+        ]
+      : BASE_LINKS;
 
-  const location = useLocation();
+  const statusLabel = role === "super_admin" ? "SUPER ADMIN" : "SUPERVISOR";
 
-  const currentPage =
-    visibleNavigation.find((item) => item.path === location.pathname)?.label ||
-    "Overview";
-
-  function closeMobileSidebar() {
-    setMobileOpen(false);
+  function handleSignOut() {
+    logout(token)
+      .catch(() => {})
+      .finally(() => {
+        localStorage.removeItem("token");
+        navigate("/admin/login", { replace: true });
+      });
   }
 
   return (
-    <div
-      className={`admin-shell ${collapsed ? "sidebar-collapsed" : ""} ${
-        mobileOpen ? "mobile-sidebar-open" : ""
-      }`}
-    >
-      <aside className="admin-sidebar">
-        <div className="admin-sidebar-brand">
-          <div className="admin-brand-icon">
-            <ShieldCheck size={24} />
-          </div>
+    <div className="pnr-plain-page">
+      <a className="skip-link" href="#admin-main">
+        Skip to content
+      </a>
 
-          <div className="admin-brand-text">
-            <h2>Nurse Registry</h2>
-            <span>REGULATORY ADMINISTRATION</span>
-          </div>
-        </div>
+      <AppHeader
+        brandTo="/admin/dashboard"
+        links={links}
+        statusLabel={statusLabel}
+        secondaryLinks={[{ label: "Password", to: "/account/security" }]}
+        cta={{ label: "Sign out", onClick: handleSignOut }}
+      />
 
-        <div className="admin-workspace-identity">
-          <ShieldCheck size={18} />
-          <span>{roleLabel} Workspace</span>
-        </div>
-
-        <div className="admin-sidebar-label">ADMINISTRATION</div>
-
-        <nav className="admin-navigation" aria-label="Admin navigation">
-          {visibleNavigation.map((item) => {
-            const Icon = item.icon;
-
-            return (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                end
-                onClick={closeMobileSidebar}
-                className={({ isActive }) =>
-                  `admin-nav-link ${isActive ? "active" : ""}`
-                }
-                title={collapsed ? item.label : undefined}
-              >
-                <Icon size={20} />
-                <span>{item.label}</span>
-              </NavLink>
-            );
-          })}
-        </nav>
-
-        <div className="admin-sidebar-bottom">
-          <Link
-            to="/admin/login"
-            onClick={() => { const token = localStorage.getItem("token"); logout(token).catch(() => {}).finally(() => localStorage.removeItem("token")); }}
-            className="admin-nav-link admin-logout-link"
-          >
-            <LogOut size={20} />
-            <span>Sign out</span>
-          </Link>
-        </div>
-      </aside>
-
-      {mobileOpen && (
-        <button
-          type="button"
-          className="admin-mobile-overlay"
-          aria-label="Close navigation"
-          onClick={closeMobileSidebar}
-        />
-      )}
-
-      <div className="admin-main">
-        <header className="admin-topbar">
-          <div className="admin-topbar-left">
-            <button
-              type="button"
-              className="admin-menu-button"
-              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              aria-expanded={!collapsed}
-              onClick={() => setCollapsed((current) => !current)}
-            >
-              {collapsed ? (
-                <PanelLeftOpen size={21} />
-              ) : (
-                <PanelLeftClose size={21} />
-              )}
-            </button>
-
-            <button
-              type="button"
-              className="admin-mobile-menu-button"
-              aria-label="Open navigation"
-              aria-expanded={mobileOpen}
-              onClick={() => setMobileOpen(true)}
-            >
-              <Menu size={21} />
-            </button>
-
-            <div className="admin-breadcrumb">
-              <span>{roleLabel}</span>
-              <span>/</span>
-              <strong>{currentPage}</strong>
-            </div>
-          </div>
-
-          <div className="admin-topbar-identity">
-            <ShieldCheck size={19} />
-            <span>
-              {role === "super_admin" ? "Super Administrator" : roleLabel}
-            </span>
-          </div>
-        </header>
-
-        <main className="admin-page-content">
-          <Outlet />
-        </main>
-      </div>
+      <main id="admin-main" className="pnr-main pnr-shell-list" tabIndex={-1}>
+        <Outlet />
+      </main>
     </div>
   );
 }
-
-export default AdminLayout;

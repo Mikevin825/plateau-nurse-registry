@@ -1,176 +1,77 @@
-import { logout } from "../../apiService";
+import { useEffect, useState } from "react";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { getNurseActivity, logout } from "../../apiService";
+import { AppHeader } from "../ui";
 
-import { useState } from 'react'
-import { NavLink, Outlet, useLocation, Link } from 'react-router-dom'
-import {
-  LayoutDashboard,
-  UserRound,
-  FileCheck,
-  CreditCard,
-  Bell,
-  LogOut,
-  ShieldCheck,
-  Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
-} from 'lucide-react'
+const READ_KEY = "pnr_nurse_read_ids_v1";
 
-import './NurseLayout.css'
-
-const navigation = [
-  {
-    label: 'Overview',
-    path: '/nurse/dashboard',
-    icon: LayoutDashboard,
-  },
-  {
-    label: 'My Profile',
-    path: '/nurse/profile',
-    icon: UserRound,
-  },
-  {
-    label: 'Licence & Renewal',
-    path: '/nurse/licence',
-    icon: FileCheck,
-  },
-  {
-    label: 'Digital ID Card',
-    path: '/nurse/id-card',
-    icon: CreditCard,
-  },
-  {
-    label: 'Notifications',
-    path: '/nurse/notifications',
-    icon: Bell,
-  },
-]
-
-function NurseLayout() {
-  const [collapsed, setCollapsed] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState(false)
-
-  const location = useLocation()
-
-  const currentPage =
-    navigation.find((item) => item.path === location.pathname)?.label ||
-    'Overview'
-
-  function closeMobileSidebar() {
-    setMobileOpen(false)
+function countUnread(activity) {
+  try {
+    const read = new Set(JSON.parse(localStorage.getItem(READ_KEY) || "[]"));
+    const allIds = [
+      ...(activity?.documents || []).map((d) => `document-${d.id}-${d.decision}`),
+      ...(activity?.notifications || []).map((n) => `notification-${n.id}-${n.status}`),
+    ];
+    return allIds.filter((id) => !read.has(id)).length;
+  } catch {
+    return 0;
   }
-
-  return (
-    <div
-      className={`nurse-shell ${collapsed ? 'sidebar-collapsed' : ''} ${
-        mobileOpen ? 'mobile-sidebar-open' : ''
-      }`}
-    >
-      <aside className="nurse-sidebar">
-        <div className="nurse-sidebar-brand">
-          <div className="nurse-brand-icon">
-            <ShieldCheck size={23} />
-          </div>
-
-          <div className="nurse-brand-text">
-            <h2>Nurse Registry</h2>
-            <span>PLATEAU STATE</span>
-          </div>
-        </div>
-
-        <div className="nurse-sidebar-label">WORKSPACE</div>
-
-        <nav className="nurse-navigation">
-          {navigation.map((item) => {
-            const Icon = item.icon
-
-            return (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                end
-                onClick={closeMobileSidebar}
-                className={({ isActive }) =>
-                  `nurse-nav-link ${isActive ? 'active' : ''}`
-                }
-                title={collapsed ? item.label : undefined}
-              >
-                <Icon size={19} />
-                <span>{item.label}</span>
-              </NavLink>
-            )
-          })}
-        </nav>
-
-        <div className="nurse-sidebar-bottom">
-          <Link
-            to="/nurse/login"
-            onClick={() => { const token = localStorage.getItem("token"); logout(token).catch(() => {}).finally(() => localStorage.removeItem("token")); }}
-            className="nurse-nav-link nurse-logout-link"
-          >
-            <LogOut size={19} />
-            <span>Sign out</span>
-          </Link>
-        </div>
-      </aside>
-
-      {mobileOpen && (
-        <button
-          type="button"
-          className="nurse-mobile-overlay"
-          aria-label="Close navigation"
-          onClick={closeMobileSidebar}
-        />
-      )}
-
-      <div className="nurse-main">
-        <header className="nurse-topbar">
-          <div className="nurse-topbar-left">
-            <button
-              type="button"
-              className="nurse-menu-button"
-              aria-label="Toggle sidebar"
-              aria-expanded={!collapsed}
-              onClick={() => setCollapsed((current) => !current)}
-            >
-              {collapsed ? (
-                <PanelLeftOpen size={21} />
-              ) : (
-                <PanelLeftClose size={21} />
-              )}
-            </button>
-
-            <button
-              type="button"
-              className="nurse-mobile-menu-button"
-              aria-label="Open navigation"
-              onClick={() => setMobileOpen(true)}
-            >
-              <Menu size={21} />
-            </button>
-
-            <div className="nurse-breadcrumb">
-              <span>Nurse Portal</span>
-              <span>/</span>
-              <strong>{currentPage}</strong>
-            </div>
-          </div>
-
-          <Link
-            to="/nurse/notifications"
-            className="nurse-notification-button"
-            aria-label="View notifications"
-          >
-            <Bell size={20} />
-          </Link>
-        </header>
-
-        <a className="skip-link" href="#nurse-main-content">Skip to main content</a>
-        <div id="nurse-main-content" className="nurse-page-content" tabIndex={-1}>
-          <Outlet />
-        </div>
-      </div>
-    </div>
-  )
 }
 
-export default NurseLayout
+export default function NurseLayout() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isHome = location.pathname === "/nurse/dashboard";
+  const [unread, setUnread] = useState(0);
+  const token = localStorage.getItem("token");
+
+  useEffect(() => {
+    let active = true;
+    if (!token) return undefined;
+    getNurseActivity(token)
+      .then((activity) => {
+        if (active) setUnread(countUnread(activity));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [token, location.pathname]);
+
+  function handleSignOut() {
+    logout(token)
+      .catch(() => {})
+      .finally(() => {
+        localStorage.removeItem("token");
+        navigate("/nurse/login", { replace: true });
+      });
+  }
+
+  const links = [
+    { label: "Home", to: "/nurse/dashboard", end: true },
+    { label: "ID card", to: "/nurse/id-card" },
+    { label: "Licence", to: "/nurse/licence" },
+    { label: "Profile", to: "/nurse/profile" },
+    { label: "Updates", to: "/nurse/notifications", badge: unread },
+  ];
+
+  return (
+    <div className={isHome ? "pnr-ambient-page" : "pnr-plain-page"}>
+      <a className="skip-link" href="#nurse-main">
+        Skip to content
+      </a>
+
+      <AppHeader
+        brandTo="/nurse/dashboard"
+        links={links}
+        statusLabel="NURSE PORTAL"
+        secondaryLinks={[{ label: "Password", to: "/account/security" }]}
+        cta={{ label: "Sign out", onClick: handleSignOut }}
+      />
+
+      <main id="nurse-main" className="pnr-main pnr-shell-list" tabIndex={-1}>
+        <Outlet />
+      </main>
+    </div>
+  );
+}

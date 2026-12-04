@@ -1,55 +1,432 @@
 import { useEffect, useState } from "react";
-import { Pencil, Search, ShieldPlus, Trash2, UserRoundPlus, X } from "lucide-react";
-import { createAdminSupervisor, deleteAdminSupervisor, getAdminSupervisors, updateAdminSupervisor } from "../../apiService";
-import "./AdminRecords.css";
+import { Copy, Eye, Pencil, Search, ShieldPlus, Trash2, UserRoundPlus } from "lucide-react";
+import {
+  createAdminSupervisor,
+  deleteAdminSupervisor,
+  getAdminSupervisors,
+  updateAdminSupervisor,
+} from "../../apiService";
+import {
+  Button,
+  Card,
+  ConfirmDialog,
+  DataList,
+  Dialog,
+  EmptyState,
+  InitialTile,
+  Input,
+  PageSkeleton,
+  Select,
+  StatusBadge,
+  useToast,
+} from "../../components/ui";
+import { formatDate } from "../../lib/format";
 
 export default function AdminSupervisors() {
   const token = localStorage.getItem("token");
+  const { showToast } = useToast();
   const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [busy, setBusy] = useState(false);
-  const [selected, setSelected] = useState(null);
+  const [detailRow, setDetailRow] = useState(null);
+  const [editTarget, setEditTarget] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [createdCredentials, setCreatedCredentials] = useState(null);
   const [search, setSearch] = useState("");
-  const visibleRows = rows.filter((row) => `${row.first_name} ${row.last_name} ${row.email}`.toLowerCase().includes(search.trim().toLowerCase()));
+
+  const visibleRows = rows.filter((row) =>
+    `${row.first_name} ${row.last_name} ${row.email}`
+      .toLowerCase()
+      .includes(search.trim().toLowerCase()),
+  );
+
   async function refresh() {
-    try { setRows(await getAdminSupervisors(token)); setError(""); }
-    catch (err) { setError(err.message); }
+    try {
+      const data = await getAdminSupervisors(token);
+      setRows(Array.isArray(data) ? data : []);
+      setError("");
+    } catch (err) {
+      setError(err.message || "Could not load supervisors.");
+    }
   }
+
   useEffect(() => {
     let active = true;
-    getAdminSupervisors(token).then((data) => { if (active) setRows(data); })
-      .catch((err) => { if (active) setError(err.message); });
-    return () => { active = false; };
+    getAdminSupervisors(token)
+      .then((data) => {
+        if (active) setRows(Array.isArray(data) ? data : []);
+      })
+      .catch((err) => {
+        if (active) setError(err.message || "Could not load supervisors.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [token]);
-  async function submit(event) {
-    event.preventDefault(); setBusy(true); setError(""); setSuccess("");
+
+  async function createSupervisor(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form));
     try {
       await createAdminSupervisor(values, token);
-      setSuccess(`Supervisor account created for ${values.email}. Share the temporary password securely.`);
-      form.reset(); await refresh();
-    } catch (err) { setError(err.message); }
-    finally { setBusy(false); }
+      setCreatedCredentials({
+        name: `${values.first_name} ${values.last_name}`.trim(),
+        email: values.email,
+        password: values.password,
+      });
+      form.reset();
+      await refresh();
+      showToast(`Supervisor account created for ${values.email}.`);
+    } catch (err) {
+      showToast(err.message || "Could not create supervisor.", { tone: "error" });
+    } finally {
+      setBusy(false);
+    }
   }
+
   async function saveEdit(event) {
-    event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget)); setBusy(true); setError("");
-    try { await updateAdminSupervisor(selected.id, values, token); setSelected(null); await refresh(); }
-    catch (err) { setError(err.message); }
-    finally { setBusy(false); }
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(event.currentTarget));
+    setBusy(true);
+    try {
+      await updateAdminSupervisor(editTarget.id, values, token);
+      setEditTarget(null);
+      await refresh();
+      showToast("Supervisor account updated.");
+    } catch (err) {
+      showToast(err.message || "Could not update supervisor.", { tone: "error" });
+    } finally {
+      setBusy(false);
+    }
   }
-  async function remove(user) {
-    if (!window.confirm(`Remove supervisor access for ${user.email}?`)) return;
-    setBusy(true); setError("");
-    try { await deleteAdminSupervisor(user.id, token); await refresh(); }
-    catch (err) { setError(err.message); }
-    finally { setBusy(false); }
+
+  async function executeRemove() {
+    if (!deleteTarget) return;
+    setBusy(true);
+    try {
+      await deleteAdminSupervisor(deleteTarget.id, token);
+      const email = deleteTarget.email;
+      setDeleteTarget(null);
+      setDetailRow(null);
+      await refresh();
+      showToast(`Removed supervisor access for ${email}.`);
+    } catch (err) {
+      showToast(err.message || "Could not remove supervisor.", { tone: "error" });
+    } finally {
+      setBusy(false);
+    }
   }
-  return <section className="admin-records"><header className="admin-records-heading"><div><span className="admin-eyebrow">STAFF ACCESS</span><h1>Supervisors</h1><p>Create and manage registry reviewers. Supervisors can review nurse and hospital HR registrations.</p></div></header>
-    {error && <p className="admin-records-error" role="alert">{error}</p>}{success && <p className="admin-records-success" role="status">{success}</p>}
-    <div className="admin-supervisor-grid"><section className="admin-records-panel"><h2><UserRoundPlus size={20} /> Add a supervisor</h2><p>Create a staff login using their work email and a temporary password.</p><form className="admin-record-edit-form" onSubmit={submit}><label>First name<input name="first_name" autoComplete="given-name" required /></label><label>Last name<input name="last_name" autoComplete="family-name" required /></label><label>Work email<input name="email" type="email" autoComplete="email" required /></label><label>Temporary password<input name="password" type="password" autoComplete="new-password" minLength="12" required /><small>At least 12 characters. Share it with the staff member through a secure channel.</small></label><button className="admin-records-button primary" disabled={busy}><ShieldPlus size={16} />{busy ? "Creating…" : "Create supervisor"}</button></form></section>
-      <section className="admin-records-panel"><h2>Supervisor accounts <span className="admin-record-count-pill">{visibleRows.length}</span></h2><label className="admin-records-search admin-supervisor-search"><Search size={18} /><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by name or email" aria-label="Search supervisors" /></label>{visibleRows.length ? <ul className="admin-supervisor-list">{visibleRows.map((row) => <li key={row.id}><div><strong>{row.first_name} {row.last_name}</strong><span>{row.email}</span></div><span className={`admin-status-chip ${row.is_active ? "approved" : "suspended"}`}>{row.is_active ? "active" : "disabled"}</span><div className="admin-record-actions"><button type="button" className="admin-records-button secondary" onClick={() => setSelected(row)}><Pencil size={14} /> Edit</button><button type="button" className="admin-records-button danger" disabled={busy} onClick={() => remove(row)}><Trash2 size={14} /> Remove</button></div></li>)}</ul> : <p className="admin-records-empty">{rows.length ? "No supervisors match that search." : "No supervisors have been added yet."}</p>}</section></div>
-    {selected && <div className="admin-record-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null); }}><section className="admin-record-modal" role="dialog" aria-modal="true" aria-labelledby="supervisor-edit-title"><header><div><span className="admin-eyebrow">STAFF ACCESS</span><h2 id="supervisor-edit-title">Edit supervisor</h2></div><button className="admin-records-icon-button" type="button" aria-label="Close" onClick={() => setSelected(null)}><X /></button></header><form className="admin-record-edit-form" onSubmit={saveEdit}><label>First name<input name="first_name" defaultValue={selected.first_name} required /></label><label>Last name<input name="last_name" defaultValue={selected.last_name} required /></label><label>Email<input name="email" type="email" defaultValue={selected.email} required /></label><label>Account access<select name="is_active" defaultValue={String(selected.is_active)}><option value="true">Enabled</option><option value="false">Disabled</option></select></label><label>Reset password (optional)<input name="password" type="password" minLength="12" autoComplete="new-password" /></label><footer><button className="admin-records-button secondary" type="button" onClick={() => setSelected(null)}>Cancel</button><button className="admin-records-button primary" disabled={busy}>{busy ? "Saving…" : "Save changes"}</button></footer></form></section></div>}
-  </section>;
+
+  async function copyCredentials() {
+    if (!createdCredentials) return;
+    try {
+      await navigator.clipboard.writeText(
+        `Email: ${createdCredentials.email}\nTemporary password: ${createdCredentials.password}`,
+      );
+      showToast("Credentials copied to clipboard.");
+    } catch {
+      showToast("Copy failed. Highlight and copy manually.", { tone: "error" });
+    }
+  }
+
+  if (loading) return <PageSkeleton cards={2} />;
+
+  return (
+    <div className="pnr-stack-lg">
+      <header className="pnr-stack-sm">
+        <h1 className="pnr-title">
+          Staff <span className="pnr-serif-accent">supervisors.</span>
+        </h1>
+        <p className="pnr-lead">
+          Create and manage registry reviewers. Supervisors can review applications and suspend or revoke licences.
+        </p>
+      </header>
+
+      {error && (
+        <div className="pnr-alert tone-bad" role="alert">
+          <span>{error}</span>
+        </div>
+      )}
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
+          gap: "var(--space-6)",
+          alignItems: "start",
+        }}
+      >
+        <Card className="pnr-stack-md">
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <UserRoundPlus size={20} strokeWidth={1.75} style={{ color: "var(--green-text)" }} aria-hidden="true" />
+            <h2 style={{ margin: 0, fontSize: "1.25rem", fontWeight: 600 }}>Add a supervisor</h2>
+          </div>
+
+          <form onSubmit={createSupervisor} className="pnr-stack-sm">
+            <Input label="First name" name="first_name" autoComplete="given-name" required />
+            <Input label="Last name" name="last_name" autoComplete="family-name" required />
+            <Input label="Work email" name="email" type="email" autoComplete="email" required />
+            <Input
+              label="Temporary password"
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              minLength={12}
+              helper="At least 12 characters. Share through a secure channel."
+              required
+            />
+            <div style={{ paddingTop: "var(--space-1)" }}>
+              <Button type="submit" loading={busy} positiveDot>
+                <ShieldPlus size={16} strokeWidth={1.75} aria-hidden="true" />
+                {busy ? "Creating…" : "Create supervisor"}
+              </Button>
+            </div>
+          </form>
+        </Card>
+
+        <div className="pnr-stack-md">
+          <Input
+            id="sup-search"
+            label="Search supervisors"
+            type="search"
+            placeholder="Name or email"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            leadingIcon={<Search size={18} strokeWidth={1.75} />}
+            pill
+          />
+
+          <DataList
+            rows={visibleRows}
+            empty={
+              <EmptyState
+                icon={ShieldPlus}
+                title={rows.length ? "No matching supervisors" : "No supervisors added yet"}
+                description="Supervisor accounts created here can review nurse and hospital requests."
+              />
+            }
+            renderMobileCard={(row) => (
+              <>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-3)" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
+                    <InitialTile name={`${row.first_name} ${row.last_name}`} size={40} />
+                    <div>
+                      <div style={{ fontWeight: 600 }}>
+                        {row.first_name} {row.last_name}
+                      </div>
+                      <div className="pnr-helper">{row.email}</div>
+                    </div>
+                  </div>
+                  <StatusBadge status={row.is_active ? "active" : "disabled"} />
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
+                  <Button size="compact" onClick={() => setDetailRow(row)}>
+                    <Eye size={14} strokeWidth={1.75} aria-hidden="true" />
+                    View
+                  </Button>
+                  <Button variant="secondary" size="compact" onClick={() => setEditTarget(row)}>
+                    <Pencil size={14} strokeWidth={1.75} aria-hidden="true" />
+                    Edit
+                  </Button>
+                </div>
+              </>
+            )}
+            columns={[
+              {
+                key: "name",
+                label: "Supervisor",
+                render: (row) => (
+                  <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
+                    <InitialTile name={`${row.first_name} ${row.last_name}`} size={36} />
+                    <div>
+                      <div style={{ fontWeight: 600 }}>
+                        {row.first_name} {row.last_name}
+                      </div>
+                      <div className="pnr-helper">{row.email}</div>
+                    </div>
+                  </div>
+                ),
+              },
+              {
+                key: "status",
+                label: "Access",
+                render: (row) => <StatusBadge status={row.is_active ? "active" : "disabled"} />,
+              },
+              {
+                key: "actions",
+                label: "Actions",
+                render: (row) => (
+                  <div style={{ display: "flex", gap: "var(--space-2)" }}>
+                    <Button size="compact" onClick={() => setDetailRow(row)}>
+                      <Eye size={14} strokeWidth={1.75} aria-hidden="true" />
+                      View
+                    </Button>
+                    <Button variant="secondary" size="compact" onClick={() => setEditTarget(row)}>
+                      <Pencil size={14} strokeWidth={1.75} aria-hidden="true" />
+                      Edit
+                    </Button>
+                    <Button
+                      variant="danger"
+                      size="compact"
+                      onClick={() => setDeleteTarget(row)}
+                      aria-label={`Remove ${row.email}`}
+                    >
+                      <Trash2 size={14} strokeWidth={1.75} aria-hidden="true" />
+                    </Button>
+                  </div>
+                ),
+              },
+            ]}
+          />
+        </div>
+      </div>
+
+      {/* Read-only Supervisor Detail Sheet (#9) */}
+      <Dialog
+        open={Boolean(detailRow)}
+        onClose={() => setDetailRow(null)}
+        eyebrow="STAFF ACCOUNT"
+        title={detailRow ? `${detailRow.first_name} ${detailRow.last_name}` : ""}
+        description={detailRow?.email || ""}
+      >
+        {detailRow && (
+          <div className="pnr-stack-md">
+            <StatusBadge status={detailRow.is_active ? "active" : "disabled"} />
+            <dl style={{ margin: 0, display: "grid", gap: "var(--space-3)", fontSize: "0.9375rem" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", paddingBottom: 10, borderBottom: "1px solid var(--line)" }}>
+                <dt style={{ color: "var(--ink-62)" }}>Role</dt>
+                <dd style={{ margin: 0, fontWeight: 500 }}>Supervisor (Moderator)</dd>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", paddingBottom: 10, borderBottom: "1px solid var(--line)" }}>
+                <dt style={{ color: "var(--ink-62)" }}>Email</dt>
+                <dd style={{ margin: 0, fontWeight: 500 }}>{detailRow.email}</dd>
+              </div>
+              {detailRow.last_login && (
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <dt style={{ color: "var(--ink-62)" }}>Last sign-in</dt>
+                  <dd className="pnr-tabular" style={{ margin: 0, fontWeight: 500 }}>
+                    {formatDate(detailRow.last_login)}
+                  </dd>
+                </div>
+              )}
+            </dl>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--space-2)" }}>
+              <Button
+                variant="secondary"
+                size="compact"
+                onClick={() => {
+                  const target = detailRow;
+                  setDetailRow(null);
+                  setEditTarget(target);
+                }}
+              >
+                <Pencil size={14} strokeWidth={1.75} aria-hidden="true" />
+                Edit account
+              </Button>
+              <Button variant="danger" size="compact" onClick={() => setDeleteTarget(detailRow)}>
+                <Trash2 size={14} strokeWidth={1.75} aria-hidden="true" />
+                Remove
+              </Button>
+            </div>
+          </div>
+        )}
+      </Dialog>
+
+      {/* One-time Copyable Credentials Confirmation Sheet (#9) */}
+      <Dialog
+        open={Boolean(createdCredentials)}
+        onClose={() => setCreatedCredentials(null)}
+        eyebrow="CREDENTIALS CREATED"
+        title={`Share sign-in details with ${createdCredentials?.name || "supervisor"}`}
+        description="Save or copy this temporary password now. It will not be shown again."
+      >
+        {createdCredentials && (
+          <div className="pnr-stack-md">
+            <div
+              style={{
+                padding: "var(--space-4)",
+                borderRadius: "var(--radius-input)",
+                background: "var(--bg-soft)",
+                display: "grid",
+                gap: 8,
+              }}
+            >
+              <div>
+                <span className="pnr-mono-label">WORK EMAIL</span>
+                <div className="pnr-mono" style={{ fontWeight: 500 }}>{createdCredentials.email}</div>
+              </div>
+              <div>
+                <span className="pnr-mono-label">TEMPORARY PASSWORD</span>
+                <div className="pnr-mono" style={{ fontWeight: 600 }}>{createdCredentials.password}</div>
+              </div>
+            </div>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--space-2)" }}>
+              <Button variant="secondary" size="compact" onClick={copyCredentials}>
+                <Copy size={15} strokeWidth={1.75} aria-hidden="true" />
+                Copy details
+              </Button>
+              <Button size="compact" onClick={() => setCreatedCredentials(null)}>
+                Done
+              </Button>
+            </div>
+          </div>
+        )}
+      </Dialog>
+
+      <Dialog
+        open={Boolean(editTarget)}
+        onClose={() => setEditTarget(null)}
+        eyebrow="STAFF ACCESS"
+        title="Edit supervisor"
+        description={editTarget?.email || ""}
+      >
+        {editTarget && (
+          <form onSubmit={saveEdit} className="pnr-stack-sm">
+            <Input label="First name" name="first_name" defaultValue={editTarget.first_name} required />
+            <Input label="Last name" name="last_name" defaultValue={editTarget.last_name} required />
+            <Input label="Email" name="email" type="email" defaultValue={editTarget.email} required />
+            <Select label="Account access" name="is_active" defaultValue={String(editTarget.is_active)}>
+              <option value="true">Enabled</option>
+              <option value="false">Disabled</option>
+            </Select>
+            <Input
+              label="Reset password"
+              optional
+              name="password"
+              type="password"
+              minLength={12}
+              autoComplete="new-password"
+              helper="Leave blank to keep current password."
+            />
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--space-3)", marginTop: "var(--space-2)" }}>
+              <Button variant="secondary" size="compact" onClick={() => setEditTarget(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" size="compact" loading={busy} positiveDot>
+                {busy ? "Saving…" : "Save changes"}
+              </Button>
+            </div>
+          </form>
+        )}
+      </Dialog>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={executeRemove}
+        title={`Remove supervisor access for ${deleteTarget?.email || "this account"}?`}
+        body="This staff account will no longer be able to sign in or review records."
+        confirmLabel="Remove supervisor"
+        danger
+        busy={busy}
+      />
+    </div>
+  );
 }
