@@ -1,4 +1,10 @@
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(/\/$/, "");
+
+import { createClient } from "@supabase/supabase-js";
+export const supabase = createClient(
+  import.meta.env.VITE_SUPABASE_PROJECT_URL,
+  import.meta.env.VITE_SUPABASE_ANON_KEY
+);
 export const resolveMediaUrl = (url) => {
   if (!url) return "";
   if (/^(https?:|data:|blob:)/i.test(url)) return url;
