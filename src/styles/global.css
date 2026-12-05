@@ -2219,10 +2219,6 @@ textarea.pnr-control {
     gap: 10px;
   }
 
-  .pnr-settings-link {
-    display: none;
-  }
-
   .pnr-topbar-actions {
     gap: 6px;
   }
@@ -2236,12 +2232,6 @@ textarea.pnr-control {
     align-items: stretch;
   }
 
-  @media (max-width: 640px) {
-    .pnr-settings-link {
-      display: none;
-    }
-  }
-
   .pnr-supervisor-page-heading > .pnr-btn {
     align-self: flex-start;
   }
@@ -2252,6 +2242,12 @@ textarea.pnr-control {
 
   .pnr-supervisor-success-actions > .pnr-btn {
     flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .pnr-settings-link {
+    display: none;
   }
 }
 
