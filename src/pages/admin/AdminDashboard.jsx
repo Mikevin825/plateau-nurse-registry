@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
 import { ArrowRight, Users } from "lucide-react";
-import { getAdminSummary } from "../../apiService";
+import useAdminSummary from "../../hooks/useAdminSummary";
 import {
   Button,
   Card,
@@ -14,27 +13,7 @@ import {
 import { formatDate } from "../../lib/format";
 
 export default function AdminDashboard() {
-  const [summary, setSummary] = useState(null);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
-  const token = localStorage.getItem("token");
-
-  useEffect(() => {
-    let active = true;
-    getAdminSummary(token)
-      .then((data) => {
-        if (active) setSummary(data);
-      })
-      .catch((err) => {
-        if (active) setError(err.message || "Could not load registry summary.");
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [token]);
+  const { summary, error, loading, retry } = useAdminSummary();
 
   if (loading) return <PageSkeleton cards={4} />;
 
@@ -59,6 +38,9 @@ export default function AdminDashboard() {
       {error && (
         <div className="pnr-alert tone-bad" role="alert">
           <span>{error}</span>
+          <Button variant="secondary" size="compact" onClick={retry}>
+            Retry
+          </Button>
         </div>
       )}
 

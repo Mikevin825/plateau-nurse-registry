@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, Building2, Eye, Users } from "lucide-react";
 import useHRDirectory from "../../hooks/useHRDirectory";
+import HRDirectoryError from "../../components/hr/HRDirectoryError";
 import HRNurseDetailDialog from "../../components/hr/HRNurseDetailDialog";
 import {
   Button,
@@ -14,7 +15,7 @@ import {
 } from "../../components/ui";
 
 export default function HRDashboard() {
-  const { nurses, employers, loading, error, setNurses, token } = useHRDirectory();
+  const { nurses, employers, loading, error, retry, setNurses, token } = useHRDirectory();
   const [selected, setSelected] = useState(null);
 
   const active = nurses.filter((n) => n.licenceStatus === "Active").length;
@@ -56,11 +57,7 @@ export default function HRDashboard() {
         </div>
       </header>
 
-      {error && (
-        <div className="pnr-alert tone-bad" role="alert">
-          <span>{error}</span>
-        </div>
-      )}
+      <HRDirectoryError message={error} onRetry={retry} />
 
       <section
         style={{

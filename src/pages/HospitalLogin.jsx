@@ -1,6 +1,20 @@
 import { useState } from "react";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { Building2, Clock3, Eye, EyeOff, LockKeyhole, Mail, ShieldAlert, ShieldCheck } from "lucide-react";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
+import {
+  Building2,
+  Clock3,
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  Mail,
+  ShieldAlert,
+  ShieldCheck,
+} from "lucide-react";
 import { getCurrentUser, loginNurse } from "../apiService";
 import { AppHeader, Button, Card, Input, StatusBadge } from "../components/ui";
 
@@ -28,22 +42,28 @@ export default function HospitalLogin() {
         password,
       });
       const token = result.token || result.access;
-      if (!token) throw new Error("Sign in could not be completed. Please try again.");
+      if (!token)
+        throw new Error("Sign in could not be completed. Please try again.");
       localStorage.setItem("token", token);
       const user = await getCurrentUser(token);
       if (user.role === "hr") {
         const employerApproved =
-          !user.employers?.length || user.employers.some((emp) => emp.approved !== false);
+          !user.employers?.length ||
+          user.employers.some((emp) => emp.approved !== false);
         if (!employerApproved) {
           localStorage.removeItem("token");
           setHrStatusCard({
             state: "pending",
-            reason: "Your institutional HR access request is awaiting review by NANNM registry staff.",
+            reason:
+              "Your institutional HR access request is awaiting review by NANNM registry staff.",
           });
           return;
         }
         const returnPath = location.state?.from?.pathname;
-        const target = returnPath && returnPath.startsWith("/hr") ? returnPath : "/hr/dashboard";
+        const target =
+          returnPath && returnPath.startsWith("/hr")
+            ? returnPath
+            : "/hr/dashboard";
         navigate(target, { replace: true });
         return;
       }
@@ -51,20 +71,36 @@ export default function HospitalLogin() {
       throw new Error("This account is not registered as Hospital HR.");
     } catch (err) {
       localStorage.removeItem("token");
-      if (err?.code === "hr_pending" || /pending approval|awaiting review/i.test(err?.message || "")) {
+      if (
+        err?.code === "hr_pending" ||
+        /pending approval|awaiting review/i.test(err?.message || "")
+      ) {
         setHrStatusCard({
           state: "pending",
-          reason: err.message || "Your institutional HR access request is still waiting for approval.",
+          reason:
+            err.message ||
+            "Your institutional HR access request is still waiting for approval.",
         });
-      } else if (err?.code === "hr_rejected" || /rejected/i.test(err?.message || "")) {
+      } else if (
+        err?.code === "hr_rejected" ||
+        /rejected/i.test(err?.message || "")
+      ) {
         setHrStatusCard({
           state: "rejected",
-          reason: err?.payload?.reason || err.message || "Your HR access request was not approved.",
+          reason:
+            err?.payload?.reason ||
+            err.message ||
+            "Your HR access request was not approved.",
         });
       } else if (err?.code === "network_error") {
-        setMessage("Cannot reach the server. Check your internet connection and try again.");
+        setMessage(
+          "Cannot reach the server. Check your internet connection and try again.",
+        );
       } else {
-        setMessage(err?.message || "Sign in failed. Check your credentials and try again.");
+        setMessage(
+          err?.message ||
+            "Sign in failed. Check your credentials and try again.",
+        );
       }
     } finally {
       setBusy(false);
@@ -95,7 +131,8 @@ export default function HospitalLogin() {
               Institutional <span className="pnr-serif-accent">access.</span>
             </h1>
             <p className="pnr-lead">
-              Sign in to view nurses at your hospital, monitor licence validity, and confirm employment.
+              Sign in to view nurses at your hospital, monitor licence validity,
+              and confirm employment.
             </p>
           </div>
 
@@ -107,22 +144,53 @@ export default function HospitalLogin() {
 
           {hrStatusCard && (
             <Card className="pnr-stack-sm" role="status">
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-2)" }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "var(--space-2)",
+                }}
+              >
                 <StatusBadge
                   status={hrStatusCard.state}
-                  labelOverride={hrStatusCard.state === "pending" ? "Waiting for approval" : "Request not approved"}
+                  labelOverride={
+                    hrStatusCard.state === "pending"
+                      ? "Waiting for approval"
+                      : "Request not approved"
+                  }
                 />
                 {hrStatusCard.state === "pending" ? (
-                  <Clock3 size={20} strokeWidth={1.75} style={{ color: "var(--info-fg)" }} aria-hidden="true" />
+                  <Clock3
+                    size={20}
+                    strokeWidth={1.75}
+                    style={{ color: "var(--info-fg)" }}
+                    aria-hidden="true"
+                  />
                 ) : (
-                  <ShieldAlert size={20} strokeWidth={1.75} style={{ color: "var(--bad-fg)" }} aria-hidden="true" />
+                  <ShieldAlert
+                    size={20}
+                    strokeWidth={1.75}
+                    style={{ color: "var(--bad-fg)" }}
+                    aria-hidden="true"
+                  />
                 )}
               </div>
-              <p style={{ margin: 0, fontSize: "0.9375rem", color: "var(--ink)" }}>
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: "0.9375rem",
+                  color: "var(--ink)",
+                }}
+              >
                 {hrStatusCard.reason}
               </p>
               {hrStatusCard.state === "rejected" && (
-                <Button to="/hospital/register" variant="secondary" size="compact">
+                <Button
+                  to="/hospital/register"
+                  variant="secondary"
+                  size="compact"
+                >
                   Submit a new HR request
                 </Button>
               )}
@@ -157,7 +225,9 @@ export default function HospitalLogin() {
                     type="button"
                     className="pnr-input-action-right"
                     onClick={() => setShowPassword((value) => !value)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
                   >
                     {showPassword ? (
                       <EyeOff size={18} strokeWidth={1.75} aria-hidden="true" />
@@ -172,7 +242,11 @@ export default function HospitalLogin() {
               <div style={{ display: "flex", justifyContent: "flex-end" }}>
                 <Link
                   to="/forgot-password?portal=hr"
-                  style={{ fontSize: "0.875rem", fontWeight: 500, color: "var(--green-text)" }}
+                  style={{
+                    fontSize: "0.875rem",
+                    fontWeight: 500,
+                    color: "var(--green-text)",
+                  }}
                 >
                   Forgot password?
                 </Link>
@@ -202,8 +276,13 @@ export default function HospitalLogin() {
                 fontSize: "0.875rem",
               }}
             >
-              <span style={{ color: "var(--ink-62)" }}>Need institutional access?</span>
-              <Link to="/hospital/register" style={{ fontWeight: 600, color: "var(--green-text)" }}>
+              <span style={{ color: "var(--ink-62)" }}>
+                Need institutional access?
+              </span>
+              <Link
+                to="/hospital/register"
+                style={{ fontWeight: 600, color: "var(--green-text)" }}
+              >
                 Request HR account
               </Link>
             </div>
@@ -221,7 +300,9 @@ export default function HospitalLogin() {
           >
             <Building2 size={15} strokeWidth={1.75} aria-hidden="true" />
             <ShieldCheck size={15} strokeWidth={1.75} aria-hidden="true" />
-            <span>HR accounts only see nurses linked to their approved institution.</span>
+            <span>
+              HR accounts only see nurses linked to their approved institution.
+            </span>
           </p>
         </div>
       </main>

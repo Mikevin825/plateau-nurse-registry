@@ -80,7 +80,10 @@ export default function PublicCard() {
             <EmptyState
               icon={ShieldAlert}
               title="Card unavailable"
-              description={error || "This card link is invalid or no longer active. Verify by NANNM ID instead."}
+              description={
+                error ||
+                "This card link is invalid or no longer active. Verify by NANNM ID instead."
+              }
               actionLabel="Verify by NANNM ID"
               actionTo="/verify"
             />
@@ -88,8 +91,13 @@ export default function PublicCard() {
 
           {!loading && card?.nanm_id && (
             <>
-              <div className="pnr-stack-sm" style={{ textAlign: "center", alignItems: "center" }}>
-                <span className="pnr-mono-label is-positive">DIGITAL CREDENTIAL</span>
+              <div
+                className="pnr-stack-sm"
+                style={{ textAlign: "center", alignItems: "center" }}
+              >
+                <span className="pnr-mono-label is-positive">
+                  DIGITAL CREDENTIAL
+                </span>
                 <h1 className="pnr-title">Plateau Nurse Register Card</h1>
               </div>
 
@@ -97,14 +105,27 @@ export default function PublicCard() {
 
               <div
                 className="pnr-no-print"
-                style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "var(--space-3)" }}
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  justifyContent: "center",
+                  gap: "var(--space-3)",
+                }}
               >
-                <Button onClick={() => window.print()} size="compact" variant="secondary">
+                <Button
+                  onClick={() => window.print()}
+                  size="compact"
+                  variant="secondary"
+                >
                   <Printer size={16} strokeWidth={1.75} aria-hidden="true" />
                   Print / Save PDF
                 </Button>
                 <Button to={verifyPath} size="compact" positiveDot>
-                  <SearchCheck size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <SearchCheck
+                    size={16}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                   Verify live status
                 </Button>
               </div>

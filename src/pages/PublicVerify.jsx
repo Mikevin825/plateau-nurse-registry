@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
-import { CalendarDays, LockKeyhole, RefreshCw, Search, ShieldCheck } from "lucide-react";
+import {
+  CalendarDays,
+  LockKeyhole,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+} from "lucide-react";
 import { verifyNursePublic } from "../apiService";
 import {
   AppHeader,
@@ -40,9 +46,8 @@ export default function PublicVerify() {
         payload?.licence_status || payload?.status,
         payload?.record_status,
       );
-      if (!payload || !publicMeta) {
-        return { id: clean, result: null, errorKind: "not_found" };
-      }
+      if (!payload) return { id: clean, result: null, errorKind: "not_found" };
+      if (!publicMeta) return { id: clean, result: null, errorKind: "unverified" };
       return { id: clean, result: { ...payload, publicMeta }, errorKind: "" };
     } catch (err) {
       return { id: clean, result: null, errorKind: evaluateError(err) };
@@ -108,10 +113,16 @@ export default function PublicVerify() {
 
       <main id="verify-main" className="pnr-main pnr-shell-narrow">
         <div className="pnr-stack-lg">
-          <div className="pnr-stack-sm" style={{ textAlign: "center", alignItems: "center" }}>
-            <span className="pnr-mono-label is-positive">PUBLIC VERIFICATION</span>
+          <div
+            className="pnr-stack-sm"
+            style={{ textAlign: "center", alignItems: "center" }}
+          >
+            <span className="pnr-mono-label is-positive">
+              PUBLIC VERIFICATION
+            </span>
             <h1 className="pnr-display" style={{ maxWidth: "14ch" }}>
-              Check a nurse&apos;s <span className="pnr-serif-accent">licence status.</span>
+              Check a nurse&apos;s{" "}
+              <span className="pnr-serif-accent">licence status.</span>
             </h1>
             <p className="pnr-lead">
               Enter the NANNM ID shown on the nurse&apos;s ID card.
@@ -119,7 +130,10 @@ export default function PublicVerify() {
           </div>
 
           <form onSubmit={handleSubmit} noValidate className="pnr-stack-sm">
-            <div className="pnr-verify-row" style={{ display: "grid", gap: "var(--space-3)" }}>
+            <div
+              className="pnr-verify-row"
+              style={{ display: "grid", gap: "var(--space-3)" }}
+            >
               <Input
                 id="verify-nanm-id"
                 ref={inputRef}
@@ -173,9 +187,13 @@ export default function PublicVerify() {
             )}
 
             {!loading && errorKind === "not_found" && (
-              <Card soft className="pnr-verification-empty is-unverified" style={{ textAlign: "center" }}>
+              <Card
+                soft
+                className="pnr-verification-empty is-unverified"
+                style={{ textAlign: "center" }}
+              >
                 <p style={{ margin: 0, fontWeight: 500, color: "var(--ink)" }}>
-                  No nurse found with this ID.
+                  No registry record was found for this ID.
                 </p>
                 <p className="pnr-helper" style={{ marginTop: 6 }}>
                   Check the NANNM ID on the card and try again.
@@ -183,17 +201,48 @@ export default function PublicVerify() {
               </Card>
             )}
 
+            {!loading && errorKind === "unverified" && (
+              <Card
+                soft
+                className="pnr-verification-empty is-unverified"
+                style={{ textAlign: "center" }}
+              >
+                <p style={{ margin: 0, fontWeight: 600, color: "var(--warn-fg)" }}>
+                  This ID could not be verified.
+                </p>
+                <p className="pnr-helper" style={{ marginTop: 6 }}>
+                  The registry could not confirm a publicly verifiable licence for this ID.
+                </p>
+              </Card>
+            )}
+
             {!loading && errorKind === "rate_limited" && (
-              <Card soft className="pnr-verification-empty is-limited" style={{ textAlign: "center" }}>
-                <p style={{ margin: 0, fontWeight: 500, color: "var(--warn-fg)" }}>
+              <Card
+                soft
+                className="pnr-verification-empty is-limited"
+                style={{ textAlign: "center" }}
+              >
+                <p
+                  style={{
+                    margin: 0,
+                    fontWeight: 500,
+                    color: "var(--warn-fg)",
+                  }}
+                >
                   Too many checks right now. Wait a moment and try again.
                 </p>
               </Card>
             )}
 
             {!loading && errorKind === "network_error" && (
-              <Card soft className="pnr-verification-empty is-error pnr-stack-sm" style={{ textAlign: "center", alignItems: "center" }}>
-                <p style={{ margin: 0, fontWeight: 500, color: "var(--bad-fg)" }}>
+              <Card
+                soft
+                className="pnr-verification-empty is-error pnr-stack-sm"
+                style={{ textAlign: "center", alignItems: "center" }}
+              >
+                <p
+                  style={{ margin: 0, fontWeight: 500, color: "var(--bad-fg)" }}
+                >
                   Could not reach the registry. Check your connection and retry.
                 </p>
                 <Button
@@ -215,7 +264,9 @@ export default function PublicVerify() {
             )}
 
             {!loading && result && (
-              <Card className={`pnr-verification-result is-${result.publicMeta.tone}`}>
+              <Card
+                className={`pnr-verification-result is-${result.publicMeta.tone}`}
+              >
                 <div
                   style={{
                     display: "flex",
@@ -230,7 +281,10 @@ export default function PublicVerify() {
                     labelOverride={result.publicMeta.label}
                     showLiveDot={result.publicMeta.liveDot}
                   />
-                  <span className="pnr-mono" style={{ fontSize: "0.875rem", color: "var(--ink-62)" }}>
+                  <span
+                    className="pnr-mono"
+                    style={{ fontSize: "0.875rem", color: "var(--ink-62)" }}
+                  >
                     {result.nanm_id || lookup.id}
                   </span>
                 </div>
@@ -259,23 +313,74 @@ export default function PublicVerify() {
                     gap: "var(--space-3)",
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-3)" }}>
-                    <dt style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: "0.875rem", color: "var(--ink-62)" }}>
-                      <ShieldCheck size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "var(--space-3)",
+                    }}
+                  >
+                    <dt
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 7,
+                        fontSize: "0.875rem",
+                        color: "var(--ink-62)",
+                      }}
+                    >
+                      <ShieldCheck
+                        size={16}
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
                       Status
                     </dt>
-                    <dd style={{ margin: 0, fontSize: "0.875rem", fontWeight: 500 }}>
+                    <dd
+                      style={{
+                        margin: 0,
+                        fontSize: "0.875rem",
+                        fontWeight: 500,
+                      }}
+                    >
                       {result.publicMeta.label}
                     </dd>
                   </div>
 
                   {result.licence_expiry && (
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-3)" }}>
-                      <dt style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: "0.875rem", color: "var(--ink-62)" }}>
-                        <CalendarDays size={16} strokeWidth={1.75} aria-hidden="true" />
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "var(--space-3)",
+                      }}
+                    >
+                      <dt
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 7,
+                          fontSize: "0.875rem",
+                          color: "var(--ink-62)",
+                        }}
+                      >
+                        <CalendarDays
+                          size={16}
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
                         Valid until
                       </dt>
-                      <dd className="pnr-tabular" style={{ margin: 0, fontSize: "0.875rem", fontWeight: 500 }}>
+                      <dd
+                        className="pnr-tabular"
+                        style={{
+                          margin: 0,
+                          fontSize: "0.875rem",
+                          fontWeight: 500,
+                        }}
+                      >
                         {formatDate(result.licence_expiry)}
                       </dd>
                     </div>

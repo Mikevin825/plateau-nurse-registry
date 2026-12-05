@@ -1,10 +1,17 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Bell, CheckCheck, Clock, FileCheck } from "lucide-react";
 import { getNurseActivity, markNurseNotificationsRead } from "../apiService";
-import { Button, Card, EmptyState, PageSkeleton, StatusBadge } from "../components/ui";
+import {
+  Button,
+  Card,
+  EmptyState,
+  PageSkeleton,
+  StatusBadge,
+} from "../components/ui";
 import { formatDate } from "../lib/format";
 
 const READ_KEY = "pnr_nurse_read_ids_v1";
+const READ_EVENT = "pnr:nurse-notifications-read";
 
 function loadReadSet() {
   try {
@@ -38,14 +45,17 @@ export default function NurseNotifications() {
           actionLabel: "Open licence page",
         }));
         const docs = (activity?.documents || []).map((item) => {
-          const isRejected = String(item.decision || "").toLowerCase() === "rejected";
-          const isApproved = String(item.decision || "").toLowerCase() === "approved";
+          const isRejected =
+            String(item.decision || "").toLowerCase() === "rejected";
+          const isApproved =
+            String(item.decision || "").toLowerCase() === "approved";
           return {
             id: `document-${item.id}-${item.decision}`,
             rawId: item.id,
             type: "licence",
             title: `${item.document_type === "renewal" ? "Renewal" : "Initial licence"} document`,
-            message: item.reason || "Document review status recorded by the registry.",
+            message:
+              item.reason || "Document review status recorded by the registry.",
             date: formatDate(item.uploaded_at),
             status: item.decision,
             actionTo: isApproved
@@ -82,17 +92,31 @@ export default function NurseNotifications() {
     } catch {
       // ignore
     }
+    window.dispatchEvent(new Event(READ_EVENT));
     markNurseNotificationsRead(null, token).catch(() => {});
   }
 
-  const visible = items.filter((item) => filter === "all" || item.type === filter);
+  const visible = items.filter(
+    (item) => filter === "all" || item.type === filter,
+  );
   const unreadCount = items.filter((item) => !readIds.has(item.id)).length;
 
   if (loading) return <PageSkeleton cards={2} />;
 
   return (
-    <div className="pnr-stack-lg" style={{ maxWidth: 720, marginInline: "auto" }}>
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "var(--space-3)" }}>
+    <div
+      className="pnr-stack-lg"
+      style={{ maxWidth: 720, marginInline: "auto" }}
+    >
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "flex-end",
+          justifyContent: "space-between",
+          gap: "var(--space-3)",
+        }}
+      >
         <div className="pnr-stack-sm">
           <span className="pnr-mono-label is-positive">UPDATES</span>
           <h1 className="pnr-title">
@@ -100,7 +124,9 @@ export default function NurseNotifications() {
           </h1>
         </div>
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
+        <div
+          style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}
+        >
           {[
             ["all", "All"],
             ["licence", "Reviews"],
@@ -150,8 +176,22 @@ export default function NurseNotifications() {
                   borderColor: isUnread ? "var(--line-strong)" : "var(--line)",
                 }}
               >
-                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", justifyContent: "space-between", gap: "var(--space-3)" }}>
-                  <div style={{ display: "flex", gap: "var(--space-3)", flex: "1 1 260px" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "flex-start",
+                    justifyContent: "space-between",
+                    gap: "var(--space-3)",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "var(--space-3)",
+                      flex: "1 1 260px",
+                    }}
+                  >
                     <div
                       aria-hidden="true"
                       style={{
@@ -172,15 +212,43 @@ export default function NurseNotifications() {
                       )}
                     </div>
                     <div className="pnr-stack-sm" style={{ gap: 6 }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        {isUnread && <span className="pnr-live-dot" aria-label="Unread" />}
-                        <h2 style={{ margin: 0, fontSize: "1rem", fontWeight: 600 }}>{item.title}</h2>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 8,
+                        }}
+                      >
+                        {isUnread && (
+                          <span className="pnr-live-dot" aria-label="Unread" />
+                        )}
+                        <h2
+                          style={{
+                            margin: 0,
+                            fontSize: "1rem",
+                            fontWeight: 600,
+                          }}
+                        >
+                          {item.title}
+                        </h2>
                       </div>
-                      <p className="pnr-helper" style={{ fontSize: "0.9375rem" }}>
+                      <p
+                        className="pnr-helper"
+                        style={{ fontSize: "0.9375rem" }}
+                      >
                         {item.message}
                       </p>
-                      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-3)" }}>
-                        <span className="pnr-mono-label pnr-tabular">{item.date}</span>
+                      <div
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          alignItems: "center",
+                          gap: "var(--space-3)",
+                        }}
+                      >
+                        <span className="pnr-mono-label pnr-tabular">
+                          {item.date}
+                        </span>
                         <Button
                           to={item.actionTo}
                           variant="ghost"
@@ -190,14 +258,22 @@ export default function NurseNotifications() {
                             next.add(item.id);
                             setReadIds(next);
                             try {
-                              localStorage.setItem(READ_KEY, JSON.stringify([...next]));
+                              localStorage.setItem(
+                                READ_KEY,
+                                JSON.stringify([...next]),
+                              );
                             } catch {
                               // ignore
                             }
+                            window.dispatchEvent(new Event(READ_EVENT));
                           }}
                         >
                           {item.actionLabel}
-                          <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+                          <ArrowRight
+                            size={14}
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
                         </Button>
                       </div>
                     </div>

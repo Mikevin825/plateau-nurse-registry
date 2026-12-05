@@ -11,7 +11,13 @@ import {
   ShieldCheck,
   UserRound,
 } from "lucide-react";
-import { AppHeader, Button, Card, InitialTile, StatusBadge } from "../components/ui";
+import {
+  AppHeader,
+  Button,
+  Card,
+  InitialTile,
+  StatusBadge,
+} from "../components/ui";
 
 export default function WelcomePage() {
   return (
@@ -39,18 +45,22 @@ export default function WelcomePage() {
             paddingTop: "var(--space-6)",
             paddingBottom: "var(--space-12)",
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 330px), 1fr))",
+            gridTemplateColumns:
+              "repeat(auto-fit, minmax(min(100%, 330px), 1fr))",
             alignItems: "center",
             gap: "clamp(24px, 5vw, 64px)",
           }}
         >
           <div className="pnr-stack-md" style={{ alignItems: "flex-start" }}>
             <h1 className="pnr-display" style={{ maxWidth: "15ch" }}>
-              Trusted nursing <span className="pnr-serif-accent">credentials</span> for Plateau State.
+              Trusted nursing{" "}
+              <span className="pnr-serif-accent">credentials</span> for Plateau
+              State.
             </h1>
 
             <p className="pnr-lead" style={{ maxWidth: "46ch" }}>
-              Register your nursing profile, track licence renewals, and let hospitals or the public verify status in seconds.
+              Register your nursing profile, track licence renewals, and let
+              hospitals or the public verify status in seconds.
             </p>
 
             <div
@@ -85,8 +95,17 @@ export default function WelcomePage() {
                 overflow: "hidden",
               }}
             >
-              <div style={{ height: 5, background: "var(--green)" }} aria-hidden="true" />
-              <div style={{ padding: "18px 20px", display: "grid", gap: "var(--space-4)" }}>
+              <div
+                style={{ height: 5, background: "var(--green)" }}
+                aria-hidden="true"
+              />
+              <div
+                style={{
+                  padding: "18px 20px",
+                  display: "grid",
+                  gap: "var(--space-4)",
+                }}
+              >
                 <div
                   style={{
                     display: "flex",
@@ -109,16 +128,42 @@ export default function WelcomePage() {
                     gap: "var(--space-4)",
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", minWidth: 0 }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "var(--space-3)",
+                      minWidth: 0,
+                    }}
+                  >
                     <InitialTile name="Test Nurse One" size={56} />
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: "1.0625rem", fontWeight: 600, letterSpacing: "-0.02em" }}>
+                      <div
+                        style={{
+                          fontSize: "1.0625rem",
+                          fontWeight: 600,
+                          letterSpacing: "-0.02em",
+                        }}
+                      >
                         Test Nurse One
                       </div>
-                      <div className="pnr-mono" style={{ fontSize: "0.8125rem", color: "var(--ink-62)", marginTop: 2 }}>
+                      <div
+                        className="pnr-mono"
+                        style={{
+                          fontSize: "0.8125rem",
+                          color: "var(--ink-62)",
+                          marginTop: 2,
+                        }}
+                      >
                         PLT-NUR-000104
                       </div>
-                      <div style={{ fontSize: "0.8125rem", color: "var(--ink-62)", marginTop: 2 }}>
+                      <div
+                        style={{
+                          fontSize: "0.8125rem",
+                          color: "var(--ink-62)",
+                          marginTop: 2,
+                        }}
+                      >
                         Registered Nurse · Sample Record
                       </div>
                     </div>
@@ -149,7 +194,9 @@ export default function WelcomePage() {
                   }}
                 >
                   <span className="pnr-mono-label">EXPIRES 12 MAR 2027</span>
-                  <span className="pnr-mono-label is-positive">TEST DATA ONLY</span>
+                  <span className="pnr-mono-label is-positive">
+                    TEST DATA ONLY
+                  </span>
                 </div>
               </div>
             </article>
@@ -174,41 +221,105 @@ export default function WelcomePage() {
               paddingBlock: "var(--space-5)",
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: "0.9375rem", fontWeight: 500 }}>
-              <ShieldCheck size={19} strokeWidth={1.75} style={{ color: "var(--green-text)", flexShrink: 0 }} aria-hidden="true" />
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                fontSize: "0.9375rem",
+                fontWeight: 500,
+              }}
+            >
+              <ShieldCheck
+                size={19}
+                strokeWidth={1.75}
+                style={{ color: "var(--green-text)", flexShrink: 0 }}
+                aria-hidden="true"
+              />
               <span>Verified NANNM Plateau records</span>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: "0.9375rem", fontWeight: 500 }}>
-              <LockKeyhole size={19} strokeWidth={1.75} style={{ color: "var(--green-text)", flexShrink: 0 }} aria-hidden="true" />
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                fontSize: "0.9375rem",
+                fontWeight: 500,
+              }}
+            >
+              <LockKeyhole
+                size={19}
+                strokeWidth={1.75}
+                style={{ color: "var(--green-text)", flexShrink: 0 }}
+                aria-hidden="true"
+              />
               <span>Private identifiers stay hidden</span>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: "0.9375rem", fontWeight: 500 }}>
-              <SearchCheck size={19} strokeWidth={1.75} style={{ color: "var(--green-text)", flexShrink: 0 }} aria-hidden="true" />
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                fontSize: "0.9375rem",
+                fontWeight: 500,
+              }}
+            >
+              <SearchCheck
+                size={19}
+                strokeWidth={1.75}
+                style={{ color: "var(--green-text)", flexShrink: 0 }}
+                aria-hidden="true"
+              />
               <span>Public checks in under 5 seconds</span>
             </div>
           </div>
         </section>
 
         {/* Portals */}
-        <section id="portals" className="pnr-shell-list" style={{ paddingTop: "var(--space-12)" }}>
-          <div className="pnr-stack-sm" style={{ maxWidth: 560, marginBottom: "var(--space-6)" }}>
+        <section
+          id="portals"
+          className="pnr-shell-list"
+          style={{ paddingTop: "var(--space-12)" }}
+        >
+          <div
+            className="pnr-stack-sm"
+            style={{ maxWidth: 560, marginBottom: "var(--space-6)" }}
+          >
             <h2 className="pnr-title">Choose the workspace for your role.</h2>
             <p className="pnr-lead">
-              Each portal shows only the tools and records permitted for your responsibilities.
+              Each portal shows only the tools and records permitted for your
+              responsibilities.
             </p>
           </div>
 
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
+              gridTemplateColumns:
+                "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
               gap: "var(--space-6)",
             }}
           >
-            <Card style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "var(--space-6)" }}>
+            <Card
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                gap: "var(--space-6)",
+              }}
+            >
               <div className="pnr-stack-sm">
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-3)" }}>
-                  <span className="pnr-mono-label is-positive">FOR NURSES &amp; MIDWIVES</span>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "var(--space-3)",
+                  }}
+                >
+                  <span className="pnr-mono-label is-positive">
+                    FOR NURSES &amp; MIDWIVES
+                  </span>
                   <div
                     aria-hidden="true"
                     style={{
@@ -224,15 +335,30 @@ export default function WelcomePage() {
                     <UserRound size={20} strokeWidth={1.75} />
                   </div>
                 </div>
-                <h3 style={{ margin: 0, fontSize: "1.375rem", fontWeight: 600, letterSpacing: "-0.025em" }}>
+                <h3
+                  style={{
+                    margin: 0,
+                    fontSize: "1.375rem",
+                    fontWeight: 600,
+                    letterSpacing: "-0.025em",
+                  }}
+                >
                   Nurse portal
                 </h3>
                 <p className="pnr-lead" style={{ fontSize: "0.9375rem" }}>
-                  Submit your application, respond to reviewer notes, upload licence renewals, and open your digital ID card.
+                  Submit your application, respond to reviewer notes, upload
+                  licence renewals, and open your digital ID card.
                 </p>
               </div>
 
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-3)" }}>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  gap: "var(--space-3)",
+                }}
+              >
                 <Button to="/nurse/login" size="compact">
                   Nurse sign in
                   <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -243,10 +369,26 @@ export default function WelcomePage() {
               </div>
             </Card>
 
-            <Card style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "var(--space-6)" }}>
+            <Card
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                gap: "var(--space-6)",
+              }}
+            >
               <div className="pnr-stack-sm">
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-3)" }}>
-                  <span className="pnr-mono-label">FOR HOSPITALS &amp; EMPLOYERS</span>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "var(--space-3)",
+                  }}
+                >
+                  <span className="pnr-mono-label">
+                    FOR HOSPITALS &amp; EMPLOYERS
+                  </span>
                   <div
                     aria-hidden="true"
                     style={{
@@ -262,15 +404,30 @@ export default function WelcomePage() {
                     <Building2 size={20} strokeWidth={1.75} />
                   </div>
                 </div>
-                <h3 style={{ margin: 0, fontSize: "1.375rem", fontWeight: 600, letterSpacing: "-0.025em" }}>
+                <h3
+                  style={{
+                    margin: 0,
+                    fontSize: "1.375rem",
+                    fontWeight: 600,
+                    letterSpacing: "-0.025em",
+                  }}
+                >
                   Hospital HR workspace
                 </h3>
                 <p className="pnr-lead" style={{ fontSize: "0.9375rem" }}>
-                  View nurses linked to your institution, confirm or dispute employment claims, monitor licence expiry, and export reports.
+                  View nurses linked to your institution, confirm or dispute
+                  employment claims, monitor licence expiry, and export reports.
                 </p>
               </div>
 
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-3)" }}>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  gap: "var(--space-3)",
+                }}
+              >
                 <Button to="/hospital/login" variant="secondary" size="compact">
                   Hospital sign in
                   <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -284,7 +441,11 @@ export default function WelcomePage() {
         </section>
 
         {/* How it works */}
-        <section id="how-it-works" className="pnr-shell-list" style={{ paddingTop: "var(--space-12)" }}>
+        <section
+          id="how-it-works"
+          className="pnr-shell-list"
+          style={{ paddingTop: "var(--space-12)" }}
+        >
           <div style={{ maxWidth: 540, marginBottom: "var(--space-6)" }}>
             <h2 className="pnr-title">From application to public check.</h2>
           </div>
@@ -319,11 +480,31 @@ export default function WelcomePage() {
               const Icon = item.icon;
               return (
                 <Card key={item.step} soft className="pnr-stack-sm">
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                    <span className="pnr-mono-label is-positive">STEP {item.step}</span>
-                    <Icon size={20} strokeWidth={1.75} style={{ color: "var(--ink-62)" }} aria-hidden="true" />
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <span className="pnr-mono-label is-positive">
+                      STEP {item.step}
+                    </span>
+                    <Icon
+                      size={20}
+                      strokeWidth={1.75}
+                      style={{ color: "var(--ink-62)" }}
+                      aria-hidden="true"
+                    />
                   </div>
-                  <h3 style={{ margin: 0, fontSize: "1.125rem", fontWeight: 600, letterSpacing: "-0.02em" }}>
+                  <h3
+                    style={{
+                      margin: 0,
+                      fontSize: "1.125rem",
+                      fontWeight: 600,
+                      letterSpacing: "-0.02em",
+                    }}
+                  >
                     {item.title}
                   </h3>
                   <p className="pnr-lead" style={{ fontSize: "0.9375rem" }}>
@@ -354,7 +535,8 @@ export default function WelcomePage() {
               P
             </span>
             <span style={{ fontSize: "0.875rem", color: "var(--ink-62)" }}>
-              © {new Date().getFullYear()} Plateau Nurse Register · NANNM Plateau Chapter
+              © {new Date().getFullYear()} Plateau Nurse Register · NANNM
+              Plateau Chapter
             </span>
           </div>
 
@@ -368,16 +550,44 @@ export default function WelcomePage() {
               color: "var(--ink-62)",
             }}
           >
-            <Link to="/verify" style={{ minHeight: 44, display: "inline-flex", alignItems: "center" }}>
+            <Link
+              to="/verify"
+              style={{
+                minHeight: 44,
+                display: "inline-flex",
+                alignItems: "center",
+              }}
+            >
               Public verification
             </Link>
-            <Link to="/nurse/login" style={{ minHeight: 44, display: "inline-flex", alignItems: "center" }}>
+            <Link
+              to="/nurse/login"
+              style={{
+                minHeight: 44,
+                display: "inline-flex",
+                alignItems: "center",
+              }}
+            >
               Nurse portal
             </Link>
-            <Link to="/hospital/login" style={{ minHeight: 44, display: "inline-flex", alignItems: "center" }}>
+            <Link
+              to="/hospital/login"
+              style={{
+                minHeight: 44,
+                display: "inline-flex",
+                alignItems: "center",
+              }}
+            >
               Hospital HR
             </Link>
-            <Link to="/admin/login" style={{ minHeight: 44, display: "inline-flex", alignItems: "center" }}>
+            <Link
+              to="/admin/login"
+              style={{
+                minHeight: 44,
+                display: "inline-flex",
+                alignItems: "center",
+              }}
+            >
               Registry staff
             </Link>
           </nav>

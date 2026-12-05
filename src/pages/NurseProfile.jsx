@@ -29,7 +29,12 @@ function DetailRow({ label, value, mono = false }) {
       <dt style={{ fontSize: "0.875rem", color: "var(--ink-62)" }}>{label}</dt>
       <dd
         className={mono ? "pnr-mono" : undefined}
-        style={{ margin: 0, fontSize: "0.9375rem", fontWeight: 500, textAlign: "right" }}
+        style={{
+          margin: 0,
+          fontSize: "0.9375rem",
+          fontWeight: 500,
+          textAlign: "right",
+        }}
       >
         {value || "Not provided"}
       </dd>
@@ -56,12 +61,20 @@ export default function NurseProfile() {
     event.preventDefault();
     setBusy(true);
     try {
-      const updated = await updateNurseProfile({ phone: phone.trim(), ward: ward.trim() }, token);
-      setNurse((current) => ({ ...current, ...(updated || { phone: phone.trim(), ward: ward.trim() }) }));
+      const updated = await updateNurseProfile(
+        { phone: phone.trim(), ward: ward.trim() },
+        token,
+      );
+      setNurse((current) => ({
+        ...current,
+        ...(updated || { phone: phone.trim(), ward: ward.trim() }),
+      }));
       setEditOpen(false);
       showToast("Contact details updated.");
     } catch (err) {
-      showToast(err.message || "Could not update contact details.", { tone: "error" });
+      showToast(err.message || "Could not update contact details.", {
+        tone: "error",
+      });
     } finally {
       setBusy(false);
     }
@@ -77,16 +90,30 @@ export default function NurseProfile() {
   }
 
   return (
-    <div className="pnr-stack-lg" style={{ maxWidth: 880, marginInline: "auto" }}>
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "var(--space-3)" }}>
+    <div
+      className="pnr-stack-lg"
+      style={{ maxWidth: 880, marginInline: "auto" }}
+    >
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "flex-end",
+          justifyContent: "space-between",
+          gap: "var(--space-3)",
+        }}
+      >
         <div className="pnr-stack-sm">
           <span className="pnr-mono-label is-positive">NURSE PROFILE</span>
           <h1 className="pnr-title">
-            Personal &amp; <span className="pnr-serif-accent">professional</span> record
+            Personal &amp;{" "}
+            <span className="pnr-serif-accent">professional</span> record
           </h1>
         </div>
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
+        <div
+          style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}
+        >
           <Button variant="secondary" size="compact" onClick={openEdit}>
             <Pencil size={15} strokeWidth={1.75} aria-hidden="true" />
             Edit contact details
@@ -99,8 +126,22 @@ export default function NurseProfile() {
       </div>
 
       <Card>
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "var(--space-4)" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)" }}>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "var(--space-4)",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "var(--space-4)",
+            }}
+          >
             {nurse.photo_url || nurse.photo ? (
               <img
                 src={resolveMediaUrl(nurse.photo_url || nurse.photo)}
@@ -117,17 +158,35 @@ export default function NurseProfile() {
               <InitialTile name={nurse.full_name || "Nurse"} size={72} />
             )}
             <div>
-              <h2 style={{ margin: 0, fontSize: "1.375rem", fontWeight: 600, letterSpacing: "-0.025em" }}>
+              <h2
+                style={{
+                  margin: 0,
+                  fontSize: "1.375rem",
+                  fontWeight: 600,
+                  letterSpacing: "-0.025em",
+                }}
+              >
                 {nurse.full_name}
               </h2>
-              <p className="pnr-mono" style={{ margin: "4px 0 0", fontSize: "0.9375rem", color: "var(--ink-62)" }}>
+              <p
+                className="pnr-mono"
+                style={{
+                  margin: "4px 0 0",
+                  fontSize: "0.9375rem",
+                  color: "var(--ink-62)",
+                }}
+              >
                 {nurse.nanm_id || "NANNM ID pending"}
               </p>
             </div>
           </div>
 
           <StatusBadge
-            status={nurse.record_status === "approved" ? nurse.licence_status || "verified" : nurse.record_status}
+            status={
+              nurse.record_status === "approved"
+                ? nurse.licence_status || "verified"
+                : nurse.record_status
+            }
           />
         </div>
       </Card>
@@ -135,7 +194,8 @@ export default function NurseProfile() {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
+          gridTemplateColumns:
+            "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
           gap: "var(--space-6)",
         }}
       >
@@ -147,7 +207,15 @@ export default function NurseProfile() {
             <DetailRow label="Phone number" value={nurse.phone} mono />
             <DetailRow label="National ID (NIN)" value="Protected" />
           </dl>
-          <p className="pnr-helper" style={{ marginTop: "var(--space-3)", display: "flex", alignItems: "center", gap: 6 }}>
+          <p
+            className="pnr-helper"
+            style={{
+              marginTop: "var(--space-3)",
+              display: "flex",
+              alignItems: "center",
+              gap: 6,
+            }}
+          >
             <ShieldCheck size={15} strokeWidth={1.75} aria-hidden="true" />
             <span>Your NIN is encrypted and never displayed publicly.</span>
           </p>
@@ -157,7 +225,10 @@ export default function NurseProfile() {
           <span className="pnr-mono-label">CREDENTIALS &amp; WORKPLACE</span>
           <dl style={{ margin: "var(--space-3) 0 0" }}>
             <DetailRow label="NMCN licence" value={nurse.licence_number} mono />
-            <DetailRow label="Expiry date" value={formatDate(nurse.licence_expiry, "Pending")} />
+            <DetailRow
+              label="Expiry date"
+              value={formatDate(nurse.licence_expiry, "Pending")}
+            />
             <DetailRow label="Cadre" value={nurse.cadre} />
             <DetailRow label="Specialty" value={nurse.specialty} />
             <DetailRow label="Employer" value={nurse.employer} />
@@ -168,7 +239,8 @@ export default function NurseProfile() {
 
       <Card soft>
         <p className="pnr-helper" style={{ margin: 0, fontSize: "0.875rem" }}>
-          Legal name, NANNM ID, and licence number can only be corrected by a NANNM Plateau registry administrator.
+          Legal name, NANNM ID, and licence number can only be corrected by a
+          NANNM Plateau registry administrator.
         </p>
       </Card>
 
@@ -196,8 +268,19 @@ export default function NurseProfile() {
             value={ward}
             onChange={(e) => setWard(e.target.value)}
           />
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--space-3)" }}>
-            <Button variant="secondary" size="compact" onClick={() => setEditOpen(false)} disabled={busy}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "flex-end",
+              gap: "var(--space-3)",
+            }}
+          >
+            <Button
+              variant="secondary"
+              size="compact"
+              onClick={() => setEditOpen(false)}
+              disabled={busy}
+            >
               Cancel
             </Button>
             <Button type="submit" size="compact" loading={busy} positiveDot>

@@ -2,7 +2,14 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { registerHR } from "../apiService";
-import { AppHeader, Button, Card, Input, Select, StatusBadge } from "../components/ui";
+import {
+  AppHeader,
+  Button,
+  Card,
+  Input,
+  Select,
+  StatusBadge,
+} from "../components/ui";
 
 export default function HRRegistration() {
   const [values, setValues] = useState({
@@ -36,7 +43,10 @@ export default function HRRegistration() {
       await registerHR(payload);
       setSubmitted(true);
     } catch (error) {
-      setMessage(error.message || "We could not submit your request. Check your details and try again.");
+      setMessage(
+        error.message ||
+          "We could not submit your request. Check your details and try again.",
+      );
     } finally {
       setBusy(false);
     }
@@ -60,7 +70,10 @@ export default function HRRegistration() {
 
       <main id="hr-register-main" className="pnr-main pnr-shell-narrow">
         {submitted ? (
-          <Card className="pnr-stack-md" style={{ textAlign: "center", justifyItems: "center" }}>
+          <Card
+            className="pnr-stack-md"
+            style={{ textAlign: "center", justifyItems: "center" }}
+          >
             <div
               style={{
                 width: 56,
@@ -75,10 +88,14 @@ export default function HRRegistration() {
             >
               <CheckCircle2 size={28} strokeWidth={1.75} />
             </div>
-            <StatusBadge status="pending" labelOverride="Waiting for approval" />
+            <StatusBadge
+              status="pending"
+              labelOverride="Waiting for approval"
+            />
             <h1 className="pnr-title">Request sent</h1>
             <p className="pnr-lead">
-              A registry reviewer will check your hospital details. You can sign in once your HR account is approved.
+              A registry reviewer will check your hospital details. You can sign
+              in once your HR account is approved.
             </p>
             <Button to="/hospital/login" variant="secondary">
               Back to hospital sign in
@@ -87,7 +104,9 @@ export default function HRRegistration() {
         ) : (
           <div className="pnr-stack-lg">
             <div className="pnr-stack-sm">
-              <span className="pnr-mono-label is-positive">HOSPITAL PORTAL</span>
+              <span className="pnr-mono-label is-positive">
+                HOSPITAL PORTAL
+              </span>
               <h1 className="pnr-title">
                 Request HR <span className="pnr-serif-accent">access.</span>
               </h1>
@@ -128,7 +147,9 @@ export default function HRRegistration() {
                   required
                 >
                   <option value="hospital">Hospital</option>
-                  <option value="primary_health_centre">Primary health centre</option>
+                  <option value="primary_health_centre">
+                    Primary health centre
+                  </option>
                   <option value="clinic">Clinic</option>
                   <option value="other">Other</option>
                 </Select>
@@ -188,9 +209,15 @@ export default function HRRegistration() {
                 </Button>
               </form>
 
-              <p className="pnr-helper" style={{ marginTop: "var(--space-4)", textAlign: "center" }}>
+              <p
+                className="pnr-helper"
+                style={{ marginTop: "var(--space-4)", textAlign: "center" }}
+              >
                 Already approved?{" "}
-                <Link to="/hospital/login" style={{ fontWeight: 600, color: "var(--green-text)" }}>
+                <Link
+                  to="/hospital/login"
+                  style={{ fontWeight: 600, color: "var(--green-text)" }}
+                >
                   Sign in
                 </Link>
               </p>
@@ -206,7 +233,9 @@ export default function HRRegistration() {
               }}
             >
               <ShieldCheck size={15} strokeWidth={1.75} aria-hidden="true" />
-              <span>Your account remains pending until approved by registry staff.</span>
+              <span>
+                Your account remains pending until approved by registry staff.
+              </span>
             </p>
           </div>
         )}

@@ -17,36 +17,62 @@ function displayLicence(value) {
   return map[value] || value || "Pending";
 }
 
+function normalizeDirectoryRows(payload) {
+  const rows = Array.isArray(payload)
+    ? payload
+    : Array.isArray(payload?.results)
+      ? payload.results
+      : Array.isArray(payload?.nurses)
+        ? payload.nurses
+        : null;
+
+  if (!rows) {
+    throw new Error("The registry returned an unexpected nurse directory response.");
+  }
+
+  return rows.map((row) => {
+    const name =
+      row.full_name ||
+      [row.first_name, row.last_name].filter(Boolean).join(" ") ||
+      "Nurse record";
+    const licenceStatus = displayLicence(row.licence_status);
+
+    return {
+      ...row,
+      name,
+      initials: name
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0])
+        .join("")
+        .toUpperCase(),
+      nannmId: row.nanm_id || `REQ-${row.id}`,
+      licenceStatus,
+      status: licenceStatus,
+      expiry: row.licence_expiry,
+      photoUrl: row.photo_url || row.photo || "",
+      employment: row.employment_confirmed ? "Confirmed" : "Pending",
+    };
+  });
+}
+
 export default function HRDirectoryProvider({ children }) {
   const user = useAuthUser();
   const [nurses, setNurses] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [loaded, setLoaded] = useState(false);
   const [token] = useState(() => localStorage.getItem("token"));
+  const [loading, setLoading] = useState(Boolean(token));
+  const [error, setError] = useState("");
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const employers = user?.employers || [];
 
   useEffect(() => {
-    if (loaded || !token) return undefined;
+    if (!token) return undefined;
     let active = true;
     getHRNurses(token)
-      .then((rows) => {
+      .then((payload) => {
         if (!active) return;
-        setNurses(
-          rows.map((row) => ({
-            ...row,
-            name: row.full_name,
-            initials: row.full_name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase(),
-            nannmId: row.nanm_id || `REQ-${row.id}`,
-            licenceStatus: displayLicence(row.licence_status),
-            status: displayLicence(row.licence_status),
-            expiry: row.licence_expiry,
-            photoUrl: row.photo_url || row.photo || "",
-            employment: row.employment_confirmed ? "Confirmed" : "Pending",
-          })),
-        );
+        setNurses(normalizeDirectoryRows(payload));
         setError("");
-        setLoaded(true);
       })
       .catch((err) => {
         if (active) setError(err.message || "Could not load hospital nurses.");
@@ -57,11 +83,17 @@ export default function HRDirectoryProvider({ children }) {
     return () => {
       active = false;
     };
-  }, [loaded, token]);
+  }, [loadAttempt, token]);
+
+  function retry() {
+    setError("");
+    setLoading(true);
+    setLoadAttempt((attempt) => attempt + 1);
+  }
 
   return (
     <HRDirectoryContext.Provider
-      value={{ nurses, employers, loading, error, setNurses, token }}
+    value={{ nurses, employers, loading, error, setNurses, token, retry }}
     >
       {children}
     </HRDirectoryContext.Provider>

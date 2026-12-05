@@ -8,7 +8,11 @@ export function ForgotPassword() {
   const [searchParams] = useSearchParams();
   const portal = searchParams.get("portal");
   const signInPath =
-    portal === "hr" ? "/hospital/login" : portal === "admin" ? "/admin/login" : "/nurse/login";
+    portal === "hr"
+      ? "/hospital/login"
+      : portal === "admin"
+        ? "/admin/login"
+        : "/nurse/login";
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [deliveryHint, setDeliveryHint] = useState("");
@@ -53,12 +57,24 @@ export function ForgotPassword() {
           <Card>
             {sent ? (
               <div role="status" className="pnr-stack-md">
-                <div style={{ display: "flex", alignItems: "center", gap: 10, color: "var(--ok-fg)" }}>
-                  <CheckCircle2 size={22} strokeWidth={1.75} aria-hidden="true" />
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                    color: "var(--ok-fg)",
+                  }}
+                >
+                  <CheckCircle2
+                    size={22}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                   <strong>Check your email</strong>
                 </div>
                 <p className="pnr-lead" style={{ fontSize: "0.9375rem" }}>
-                  If an active account uses <strong>{email}</strong>, a one-time reset link has been sent.
+                  If an active account uses <strong>{email}</strong>, a one-time
+                  reset link has been sent.
                 </p>
                 {deliveryHint && <p className="pnr-helper">{deliveryHint}</p>}
                 <Button to={signInPath} variant="secondary">
@@ -88,7 +104,10 @@ export function ForgotPassword() {
 
           <p className="pnr-helper" style={{ textAlign: "center" }}>
             Remembered your password?{" "}
-            <Link to={signInPath} style={{ fontWeight: 600, color: "var(--green-text)" }}>
+            <Link
+              to={signInPath}
+              style={{ fontWeight: 600, color: "var(--green-text)" }}
+            >
               Return to sign in
             </Link>
           </p>
@@ -145,13 +164,24 @@ export function ResetPassword() {
             {complete ? (
               <div role="status" className="pnr-stack-md">
                 <p className="pnr-lead" style={{ fontSize: "0.9375rem" }}>
-                  Your password has been changed. Sign in with your new password.
+                  Your password has been changed. Sign in with your new
+                  password.
                 </p>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-3)" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: "var(--space-3)",
+                  }}
+                >
                   <Button to="/nurse/login" size="compact">
                     Nurse sign in
                   </Button>
-                  <Button to="/hospital/login" variant="secondary" size="compact">
+                  <Button
+                    to="/hospital/login"
+                    variant="secondary"
+                    size="compact"
+                  >
                     Hospital sign in
                   </Button>
                 </div>

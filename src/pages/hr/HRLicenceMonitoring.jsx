@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Building2, Eye, FileCheck, Info, Search } from "lucide-react";
 import useHRDirectory from "../../hooks/useHRDirectory";
+import HRDirectoryError from "../../components/hr/HRDirectoryError";
 import HRNurseDetailDialog from "../../components/hr/HRNurseDetailDialog";
 import {
   Button,
@@ -16,7 +17,7 @@ import {
 import { formatDate } from "../../lib/format";
 
 export default function HRLicenceMonitoring() {
-  const { nurses, employers, loading, error, setNurses, token } = useHRDirectory();
+  const { nurses, employers, loading, error, retry, setNurses, token } = useHRDirectory();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [selected, setSelected] = useState(null);
@@ -69,11 +70,7 @@ export default function HRLicenceMonitoring() {
         <span>Licence approvals and regulatory decisions remain with NANNM registry reviewers.</span>
       </div>
 
-      {error && (
-        <div className="pnr-alert tone-bad" role="alert">
-          <span>{error}</span>
-        </div>
-      )}
+      <HRDirectoryError message={error} onRetry={retry} />
 
       <div
         style={{

@@ -108,7 +108,10 @@ export default function NurseRegister() {
         if (active) setEmployers(Array.isArray(rows) ? rows : []);
       })
       .catch((err) => {
-        if (active) setEmployerError(err.message || "Could not load approved institutions.");
+        if (active)
+          setEmployerError(
+            err.message || "Could not load approved institutions.",
+          );
       });
     return () => {
       active = false;
@@ -117,7 +120,8 @@ export default function NurseRegister() {
 
   useEffect(() => {
     try {
-      const { password, password_confirm, licence_scan, selfie, ...safeDraft } = values;
+      const { password, password_confirm, licence_scan, selfie, ...safeDraft } =
+        values;
       void password;
       void password_confirm;
       void licence_scan;
@@ -143,7 +147,8 @@ export default function NurseRegister() {
   function validate(currentStep) {
     const next = {};
     for (const name of STEPS[currentStep].fields) {
-      if (name === "custom_employer_name" && values.employer !== "custom") continue;
+      if (name === "custom_employer_name" && values.employer !== "custom")
+        continue;
       if (name === "employer" && values.employer === "custom") continue;
       if (name === "ward") continue;
       const val = values[name];
@@ -173,7 +178,11 @@ export default function NurseRegister() {
       }
     }
 
-    if (currentStep === 2 && values.licence_expiry && values.licence_expiry < localToday) {
+    if (
+      currentStep === 2 &&
+      values.licence_expiry &&
+      values.licence_expiry < localToday
+    ) {
       next.licence_expiry = "Expiry date must be today or later.";
     }
 
@@ -212,15 +221,23 @@ export default function NurseRegister() {
   function mapServerError(error) {
     if (error?.code === "network_error") {
       setUploadFailed(true);
-      setMessage(error.message || "Upload failed. Check your connection and retry.");
+      setMessage(
+        error.message || "Upload failed. Check your connection and retry.",
+      );
       return;
     }
     const text =
-      error.message || "We could not submit your registration. Check your details and try again.";
+      error.message ||
+      "We could not submit your registration. Check your details and try again.";
 
-    if (error?.code === "duplicate_warning" || /confirm_duplicate|possible duplicate/i.test(text)) {
+    if (
+      error?.code === "duplicate_warning" ||
+      /confirm_duplicate|possible duplicate/i.test(text)
+    ) {
       setDuplicateRequired(true);
-      setMessage("A possible duplicate record matches these details. Confirm below to submit for manual reviewer check.");
+      setMessage(
+        "A possible duplicate record matches these details. Confirm below to submit for manual reviewer check.",
+      );
       requestAnimationFrame(() => summaryRef.current?.focus());
       return;
     }
@@ -230,7 +247,9 @@ export default function NurseRegister() {
       if (INITIAL[match[1]] !== undefined) mapped[match[1]] = match[2];
     }
     if (Object.keys(mapped).length) {
-      const targetStep = STEPS.findIndex((s) => s.fields.some((f) => mapped[f]));
+      const targetStep = STEPS.findIndex((s) =>
+        s.fields.some((f) => mapped[f]),
+      );
       if (targetStep >= 0) {
         hasNavigatedRef.current = true;
         setStep(targetStep);
@@ -256,7 +275,8 @@ export default function NurseRegister() {
     const form = new FormData();
     for (const [name, value] of Object.entries(values)) {
       if (name === "password_confirm") continue;
-      if (name === "confirm_duplicate" && !duplicateRequired && !value) continue;
+      if (name === "confirm_duplicate" && !duplicateRequired && !value)
+        continue;
       if (name === "employer" && value === "custom") {
         form.set("employer", "");
         continue;
@@ -299,7 +319,8 @@ export default function NurseRegister() {
   const employerLabel =
     values.employer === "custom"
       ? values.custom_employer_name || "Custom institution"
-      : employers.find((row) => String(row.id) === String(values.employer))?.name || "Not selected";
+      : employers.find((row) => String(row.id) === String(values.employer))
+          ?.name || "Not selected";
 
   const progressPct = ((step + 1) / STEPS.length) * 100;
 
@@ -321,7 +342,10 @@ export default function NurseRegister() {
 
       <main id="register-main" className="pnr-main pnr-shell-medium">
         {submittedPending ? (
-          <Card className="pnr-stack-md" style={{ textAlign: "center", justifyItems: "center" }}>
+          <Card
+            className="pnr-stack-md"
+            style={{ textAlign: "center", justifyItems: "center" }}
+          >
             <div
               style={{
                 width: 56,
@@ -339,7 +363,8 @@ export default function NurseRegister() {
             <StatusBadge status="pending" />
             <h1 className="pnr-title">Application received</h1>
             <p className="pnr-lead">
-              A reviewer will check your details and documents. Sign in to track your registration status.
+              A reviewer will check your details and documents. Sign in to track
+              your registration status.
             </p>
             <Button to="/nurse/login" positiveDot>
               Sign in to nurse portal
@@ -348,9 +373,12 @@ export default function NurseRegister() {
         ) : (
           <div className="pnr-stack-lg">
             <div className="pnr-stack-sm">
-              <span className="pnr-mono-label is-positive">NURSE REGISTRATION</span>
+              <span className="pnr-mono-label is-positive">
+                NURSE REGISTRATION
+              </span>
               <h1 className="pnr-title">
-                Create your nurse <span className="pnr-serif-accent">account.</span>
+                Create your nurse{" "}
+                <span className="pnr-serif-accent">account.</span>
               </h1>
               <p className="pnr-lead">
                 Text progress stays saved on this device until you submit.
@@ -359,7 +387,14 @@ export default function NurseRegister() {
 
             {/* Slim Stepper Progress Bar */}
             <div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: 8,
+                }}
+              >
                 <span className="pnr-mono-label is-positive">
                   STEP {step + 1} OF {STEPS.length}
                 </span>
@@ -392,24 +427,43 @@ export default function NurseRegister() {
             </div>
 
             <Card>
-              <form onSubmit={handleFormSubmit} noValidate className="pnr-stack-md">
+              <form
+                onSubmit={handleFormSubmit}
+                noValidate
+                className="pnr-stack-md"
+              >
                 <div>
                   <h2
                     ref={titleRef}
                     tabIndex={-1}
-                    style={{ margin: 0, fontSize: "1.25rem", fontWeight: 600, letterSpacing: "-0.025em" }}
+                    style={{
+                      margin: 0,
+                      fontSize: "1.25rem",
+                      fontWeight: 600,
+                      letterSpacing: "-0.025em",
+                    }}
                   >
                     {STEPS[step].title}
                   </h2>
-                  <p className="pnr-helper" style={{ marginTop: 4, fontSize: "0.9375rem" }}>
+                  <p
+                    className="pnr-helper"
+                    style={{ marginTop: 4, fontSize: "0.9375rem" }}
+                  >
                     {STEPS[step].subtitle}
                   </p>
                 </div>
 
                 {(message || Object.values(errors).some(Boolean)) && (
-                  <div ref={summaryRef} tabIndex={-1} className="pnr-alert tone-bad" role="alert">
+                  <div
+                    ref={summaryRef}
+                    tabIndex={-1}
+                    className="pnr-alert tone-bad"
+                    role="alert"
+                  >
                     <div style={{ flex: 1 }}>
-                      <strong>{message || "Check the fields below before continuing."}</strong>
+                      <strong>
+                        {message || "Check the fields below before continuing."}
+                      </strong>
                       {Object.values(errors).some(Boolean) && (
                         <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
                           {Object.entries(errors)
@@ -432,8 +486,16 @@ export default function NurseRegister() {
                       )}
                       {uploadFailed && (
                         <div style={{ marginTop: 10 }}>
-                          <Button variant="secondary" size="compact" onClick={submitApplication}>
-                            <RefreshCw size={15} strokeWidth={1.75} aria-hidden="true" />
+                          <Button
+                            variant="secondary"
+                            size="compact"
+                            onClick={submitApplication}
+                          >
+                            <RefreshCw
+                              size={15}
+                              strokeWidth={1.75}
+                              aria-hidden="true"
+                            />
                             Retry upload
                           </Button>
                         </div>
@@ -480,7 +542,9 @@ export default function NurseRegister() {
                       type="password"
                       autoComplete="new-password"
                       value={values.password_confirm}
-                      onChange={(e) => setField("password_confirm", e.target.value)}
+                      onChange={(e) =>
+                        setField("password_confirm", e.target.value)
+                      }
                       error={errors.password_confirm}
                       required
                     />
@@ -522,7 +586,9 @@ export default function NurseRegister() {
                       id="licence_number"
                       label="NMCN licence number"
                       value={values.licence_number}
-                      onChange={(e) => setField("licence_number", e.target.value)}
+                      onChange={(e) =>
+                        setField("licence_number", e.target.value)
+                      }
                       error={errors.licence_number}
                       inputClassName="pnr-mono"
                       required
@@ -533,7 +599,9 @@ export default function NurseRegister() {
                       type="date"
                       min={localToday}
                       value={values.licence_expiry}
-                      onChange={(e) => setField("licence_expiry", e.target.value)}
+                      onChange={(e) =>
+                        setField("licence_expiry", e.target.value)
+                      }
                       error={errors.licence_expiry}
                       required
                     />
@@ -546,7 +614,12 @@ export default function NurseRegister() {
                       required
                     >
                       <option value="">Select your cadre</option>
-                      {["Registered Nurse", "Registered Midwife", "Nurse and Midwife", "Other"].map((option) => (
+                      {[
+                        "Registered Nurse",
+                        "Registered Midwife",
+                        "Nurse and Midwife",
+                        "Other",
+                      ].map((option) => (
                         <option key={option} value={option}>
                           {option}
                         </option>
@@ -571,7 +644,10 @@ export default function NurseRegister() {
                       label="Hospital or institution"
                       value={values.employer}
                       onChange={(e) => setField("employer", e.target.value)}
-                      helper={employerError || "Choose an approved employer or enter your workplace."}
+                      helper={
+                        employerError ||
+                        "Choose an approved employer or enter your workplace."
+                      }
                       error={errors.employer}
                       required
                     >
@@ -582,7 +658,9 @@ export default function NurseRegister() {
                           {row.lga ? ` · ${row.lga}` : ""}
                         </option>
                       ))}
-                      <option value="custom">My institution is not listed</option>
+                      <option value="custom">
+                        My institution is not listed
+                      </option>
                     </Select>
 
                     {values.employer === "custom" && (
@@ -590,7 +668,9 @@ export default function NurseRegister() {
                         id="custom_employer_name"
                         label="Institution name"
                         value={values.custom_employer_name}
-                        onChange={(e) => setField("custom_employer_name", e.target.value)}
+                        onChange={(e) =>
+                          setField("custom_employer_name", e.target.value)
+                        }
                         error={errors.custom_employer_name}
                         required
                       />
@@ -651,15 +731,21 @@ export default function NurseRegister() {
                     >
                       <span className="pnr-mono-label">SUMMARY</span>
                       <div>
-                        <strong>{values.full_name || "—"}</strong> · {values.email || "—"}
+                        <strong>{values.full_name || "—"}</strong> ·{" "}
+                        {values.email || "—"}
                       </div>
                       <div>
                         Phone {values.phone || "—"} · NIN{" "}
-                        <span className="pnr-mono">{values.nin ? `•••••••${values.nin.slice(-4)}` : "—"}</span>
+                        <span className="pnr-mono">
+                          {values.nin ? `•••••••${values.nin.slice(-4)}` : "—"}
+                        </span>
                       </div>
                       <div>
-                        Licence <span className="pnr-mono">{values.licence_number || "—"}</span> · Expires{" "}
-                        {formatDate(values.licence_expiry, "—")}
+                        Licence{" "}
+                        <span className="pnr-mono">
+                          {values.licence_number || "—"}
+                        </span>{" "}
+                        · Expires {formatDate(values.licence_expiry, "—")}
                       </div>
                       <div>
                         {values.cadre || "—"} · {employerLabel}
@@ -668,17 +754,31 @@ export default function NurseRegister() {
 
                     <label
                       htmlFor="consent"
-                      style={{ display: "flex", alignItems: "flex-start", gap: 10, fontSize: "0.875rem", cursor: "pointer" }}
+                      style={{
+                        display: "flex",
+                        alignItems: "flex-start",
+                        gap: 10,
+                        fontSize: "0.875rem",
+                        cursor: "pointer",
+                      }}
                     >
                       <input
                         id="consent"
                         type="checkbox"
                         checked={values.consent}
                         onChange={(e) => setField("consent", e.target.checked)}
-                        style={{ width: 22, height: 22, marginTop: 2, accentColor: "var(--green)", flexShrink: 0 }}
+                        style={{
+                          width: 22,
+                          height: 22,
+                          marginTop: 2,
+                          accentColor: "var(--green)",
+                          flexShrink: 0,
+                        }}
                       />
                       <span>
-                        I confirm this information is accurate and consent to processing for registry administration and licence verification.
+                        I confirm this information is accurate and consent to
+                        processing for registry administration and licence
+                        verification.
                       </span>
                     </label>
                     {errors.consent && (
@@ -690,16 +790,31 @@ export default function NurseRegister() {
                     {duplicateRequired && (
                       <div className="pnr-alert tone-warn">
                         <label
-                          style={{ display: "flex", alignItems: "flex-start", gap: 10, fontSize: "0.875rem", cursor: "pointer" }}
+                          style={{
+                            display: "flex",
+                            alignItems: "flex-start",
+                            gap: 10,
+                            fontSize: "0.875rem",
+                            cursor: "pointer",
+                          }}
                         >
                           <input
                             type="checkbox"
                             checked={values.confirm_duplicate}
-                            onChange={(e) => setField("confirm_duplicate", e.target.checked)}
-                            style={{ width: 22, height: 22, marginTop: 2, accentColor: "var(--green)", flexShrink: 0 }}
+                            onChange={(e) =>
+                              setField("confirm_duplicate", e.target.checked)
+                            }
+                            style={{
+                              width: 22,
+                              height: 22,
+                              marginTop: 2,
+                              accentColor: "var(--green)",
+                              flexShrink: 0,
+                            }}
                           />
                           <span>
-                            I checked my details and still want a reviewer to check this possible duplicate application.
+                            I checked my details and still want a reviewer to
+                            check this possible duplicate application.
                           </span>
                         </label>
                       </div>
@@ -707,9 +822,24 @@ export default function NurseRegister() {
 
                     {busy && uploadPct > 0 && (
                       <div style={{ display: "grid", gap: 6 }}>
-                        <span className="pnr-mono-label">UPLOADING {uploadPct}%</span>
-                        <div style={{ height: 6, borderRadius: 999, background: "var(--bg-soft)", overflow: "hidden" }}>
-                          <div style={{ width: `${uploadPct}%`, height: "100%", background: "var(--green)" }} />
+                        <span className="pnr-mono-label">
+                          UPLOADING {uploadPct}%
+                        </span>
+                        <div
+                          style={{
+                            height: 6,
+                            borderRadius: 999,
+                            background: "var(--bg-soft)",
+                            overflow: "hidden",
+                          }}
+                        >
+                          <div
+                            style={{
+                              width: `${uploadPct}%`,
+                              height: "100%",
+                              background: "var(--green)",
+                            }}
+                          />
                         </div>
                       </div>
                     )}
@@ -726,8 +856,16 @@ export default function NurseRegister() {
                   }}
                 >
                   {step > 0 ? (
-                    <Button variant="secondary" onClick={handleBack} disabled={busy}>
-                      <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
+                    <Button
+                      variant="secondary"
+                      onClick={handleBack}
+                      disabled={busy}
+                    >
+                      <ArrowLeft
+                        size={16}
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
                       Back
                     </Button>
                   ) : (
@@ -737,7 +875,11 @@ export default function NurseRegister() {
                   {step < STEPS.length - 1 ? (
                     <Button type="submit">
                       Continue
-                      <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
+                      <ArrowRight
+                        size={16}
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
                     </Button>
                   ) : (
                     <Button type="submit" loading={busy} positiveDot>
@@ -750,7 +892,10 @@ export default function NurseRegister() {
 
             <p className="pnr-helper" style={{ textAlign: "center" }}>
               Already registered?{" "}
-              <Link to="/nurse/login" style={{ fontWeight: 600, color: "var(--green-text)" }}>
+              <Link
+                to="/nurse/login"
+                style={{ fontWeight: 600, color: "var(--green-text)" }}
+              >
                 Sign in
               </Link>
             </p>

@@ -12,10 +12,14 @@ const HospitalLogin = lazy(() => import("./pages/HospitalLogin"));
 const NurseRegister = lazy(() => import("./pages/NurseRegister"));
 const HRRegistration = lazy(() => import("./pages/HRRegistration"));
 const ForgotPassword = lazy(() =>
-  import("./pages/PasswordRecovery").then((module) => ({ default: module.ForgotPassword })),
+  import("./pages/PasswordRecovery").then((module) => ({
+    default: module.ForgotPassword,
+  })),
 );
 const ResetPassword = lazy(() =>
-  import("./pages/PasswordRecovery").then((module) => ({ default: module.ResetPassword })),
+  import("./pages/PasswordRecovery").then((module) => ({
+    default: module.ResetPassword,
+  })),
 );
 const NotFound = lazy(() => import("./pages/NotFound"));
 const AccountSecurity = lazy(() => import("./pages/AccountSecurity"));
@@ -30,8 +34,12 @@ const NurseNotifications = lazy(() => import("./pages/NurseNotifications"));
 const HRLayout = lazy(() => import("./components/hr/HRLayout"));
 const HRDashboard = lazy(() => import("./pages/hr/HRDashboard"));
 const HRNurseDirectory = lazy(() => import("./pages/hr/HRNurseDirectory"));
-const HRLicenceMonitoring = lazy(() => import("./pages/hr/HRLicenceMonitoring"));
-const HREmploymentVerification = lazy(() => import("./pages/hr/HREmploymentVerification"));
+const HRLicenceMonitoring = lazy(
+  () => import("./pages/hr/HRLicenceMonitoring"),
+);
+const HREmploymentVerification = lazy(
+  () => import("./pages/hr/HREmploymentVerification"),
+);
 const HRReports = lazy(() => import("./pages/hr/HRReports"));
 const HRSettings = lazy(() => import("./pages/hr/HRSettings"));
 
@@ -57,12 +65,13 @@ function RouteFallback() {
 
 function AccountSettingsRedirect() {
   const user = useAuthUser();
-  const settingsPath = {
-    nurse: "/nurse/settings",
-    hr: "/hr/settings",
-    super_admin: "/admin/settings",
-    supervisor: "/admin/settings",
-  }[user?.role] || "/";
+  const settingsPath =
+    {
+      nurse: "/nurse/settings",
+      hr: "/hr/settings",
+      super_admin: "/admin/settings",
+      supervisor: "/admin/settings",
+    }[user?.role] || "/";
 
   return <Navigate to={settingsPath} replace />;
 }
@@ -81,12 +90,18 @@ export default function App() {
 
         <Route path="/nurse/login" element={<NurseLogin />} />
         <Route path="/nurse/register" element={<NurseRegister />} />
-        <Route path="/register" element={<Navigate to="/nurse/register" replace />} />
+        <Route
+          path="/register"
+          element={<Navigate to="/nurse/register" replace />}
+        />
         <Route path="/hospital/login" element={<HospitalLogin />} />
         <Route path="/hospital/register" element={<HRRegistration />} />
         <Route path="/admin/login" element={<NurseLogin portal="admin" />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/reset-password/:uidb64/:token" element={<ResetPassword />} />
+        <Route
+          path="/reset-password/:uidb64/:token"
+          element={<ResetPassword />}
+        />
 
         {/* Nurse Portal */}
         <Route
@@ -120,7 +135,10 @@ export default function App() {
           <Route path="nurses" element={<HRNurseDirectory />} />
           <Route path="employment" element={<HREmploymentVerification />} />
           <Route path="workforce" element={<HRLicenceMonitoring />} />
-          <Route path="licences" element={<Navigate to="/hr/workforce" replace />} />
+          <Route
+            path="licences"
+            element={<Navigate to="/hr/workforce" replace />}
+          />
           <Route path="reports" element={<HRReports />} />
           <Route path="settings" element={<HRSettings />} />
         </Route>
@@ -129,7 +147,10 @@ export default function App() {
         <Route
           path="/admin"
           element={
-            <RoleGuard roles={["super_admin", "supervisor"]} redirectTo="/admin/login">
+            <RoleGuard
+              roles={["super_admin", "supervisor"]}
+              redirectTo="/admin/login"
+            >
               <AdminLayout />
             </RoleGuard>
           }
@@ -139,7 +160,10 @@ export default function App() {
           <Route path="nurses" element={<AdminNurses />} />
           <Route path="nurses/:nurseId" element={<AdminNurses />} />
           <Route path="renewals" element={<RenewalReview />} />
-          <Route path="hr-registrations" element={<Navigate to="/admin/hr-users?tab=review" replace />} />
+          <Route
+            path="hr-registrations"
+            element={<Navigate to="/admin/hr-users?tab=review" replace />}
+          />
           <Route path="hr-users" element={<AdminHRUsers />} />
           <Route
             path="hospitals"

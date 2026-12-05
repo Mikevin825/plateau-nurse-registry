@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Building2, CheckCircle2, ClipboardCheck, Eye, Search, XCircle } from "lucide-react";
 import { confirmEmployment, rejectEmployment } from "../../apiService";
 import useHRDirectory from "../../hooks/useHRDirectory";
+import HRDirectoryError from "../../components/hr/HRDirectoryError";
 import HRNurseDetailDialog from "../../components/hr/HRNurseDetailDialog";
 import {
   Button,
@@ -17,7 +18,7 @@ import {
 } from "../../components/ui";
 
 export default function HREmploymentVerification() {
-  const { nurses, employers, loading, error, setNurses, token } = useHRDirectory();
+  const { nurses, employers, loading, error, retry, setNurses, token } = useHRDirectory();
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState(null);
   const [pendingAction, setPendingAction] = useState(null); // { nurse, type: "confirm" | "reject" }
@@ -92,11 +93,7 @@ export default function HREmploymentVerification() {
         </div>
       </header>
 
-      {error && (
-        <div className="pnr-alert tone-bad" role="alert">
-          <span>{error}</span>
-        </div>
-      )}
+      <HRDirectoryError message={error} onRetry={retry} />
 
       <div
         style={{

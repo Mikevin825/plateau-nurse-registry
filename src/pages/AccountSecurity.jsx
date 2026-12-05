@@ -14,7 +14,11 @@ export default function AccountSecurity() {
   const user = useAuthUser();
   const token = localStorage.getItem("token");
   const { showToast } = useToast();
-  const [form, setForm] = useState({ current_password: "", new_password: "", confirm: "" });
+  const [form, setForm] = useState({
+    current_password: "",
+    new_password: "",
+    confirm: "",
+  });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -29,7 +33,10 @@ export default function AccountSecurity() {
     setBusy(true);
     try {
       const result = await changePassword(
-        { current_password: form.current_password, new_password: form.new_password },
+        {
+          current_password: form.current_password,
+          new_password: form.new_password,
+        },
         token,
       );
       setForm({ current_password: "", new_password: "", confirm: "" });
@@ -56,7 +63,10 @@ export default function AccountSecurity() {
         <dl className="pnr-account-details">
           <div>
             <dt>Name</dt>
-            <dd>{[user?.first_name, user?.last_name].filter(Boolean).join(" ") || "Not recorded"}</dd>
+            <dd>
+              {[user?.first_name, user?.last_name].filter(Boolean).join(" ") ||
+                "Not recorded"}
+            </dd>
           </div>
           <div>
             <dt>Email</dt>
@@ -69,13 +79,16 @@ export default function AccountSecurity() {
           {(user?.employers || []).map((employer) => (
             <div key={employer.id}>
               <dt>Assigned institution</dt>
-              <dd>{[employer.name, employer.lga].filter(Boolean).join(", ")}</dd>
+              <dd>
+                {[employer.name, employer.lga].filter(Boolean).join(", ")}
+              </dd>
             </div>
           ))}
         </dl>
         {user?.role === "hr" && (
           <p className="pnr-helper">
-            Institution assignments are managed by NANNM registry administrators.
+            Institution assignments are managed by NANNM registry
+            administrators.
           </p>
         )}
       </Card>
@@ -83,7 +96,9 @@ export default function AccountSecurity() {
       <Card className="pnr-stack-md">
         <div>
           <h2 className="pnr-settings-heading">Change password</h2>
-          <p className="pnr-helper">Choose a password you do not use for other accounts.</p>
+          <p className="pnr-helper">
+            Choose a password you do not use for other accounts.
+          </p>
         </div>
         <form onSubmit={submit} className="pnr-stack-md pnr-password-form">
           <Input
@@ -92,7 +107,12 @@ export default function AccountSecurity() {
             type="password"
             autoComplete="current-password"
             value={form.current_password}
-            onChange={(event) => setForm((value) => ({ ...value, current_password: event.target.value }))}
+            onChange={(event) =>
+              setForm((value) => ({
+                ...value,
+                current_password: event.target.value,
+              }))
+            }
             required
           />
           <Input
@@ -103,7 +123,12 @@ export default function AccountSecurity() {
             autoComplete="new-password"
             helper="At least 8 characters."
             value={form.new_password}
-            onChange={(event) => setForm((value) => ({ ...value, new_password: event.target.value }))}
+            onChange={(event) =>
+              setForm((value) => ({
+                ...value,
+                new_password: event.target.value,
+              }))
+            }
             required
           />
           <Input
@@ -113,7 +138,9 @@ export default function AccountSecurity() {
             minLength={8}
             autoComplete="new-password"
             value={form.confirm}
-            onChange={(event) => setForm((value) => ({ ...value, confirm: event.target.value }))}
+            onChange={(event) =>
+              setForm((value) => ({ ...value, confirm: event.target.value }))
+            }
             error={error}
             required
           />

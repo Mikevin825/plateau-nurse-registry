@@ -9,15 +9,24 @@ import useAuthUser from "../hooks/useAuthUser";
 function homeForRole(role) {
   if (role === "nurse") return "/nurse/dashboard";
   if (role === "hr") return "/hr/dashboard";
-  if (role === "supervisor" || role === "super_admin") return "/admin/dashboard";
+  if (role === "supervisor" || role === "super_admin")
+    return "/admin/dashboard";
   return "/";
 }
 
-export default function RoleGuard({ roles, children, redirectTo = "/nurse/login" }) {
+export default function RoleGuard({
+  roles,
+  children,
+  redirectTo = "/nurse/login",
+}) {
   const token = localStorage.getItem("token");
   const location = useLocation();
   const inheritedUser = useAuthUser();
-  const [authState, setAuthState] = useState({ token: null, user: null, invalid: false });
+  const [authState, setAuthState] = useState({
+    token: null,
+    user: null,
+    invalid: false,
+  });
 
   useEffect(() => {
     if (!token || inheritedUser) return undefined;
@@ -51,9 +60,12 @@ export default function RoleGuard({ roles, children, redirectTo = "/nurse/login"
     );
   }
 
-  const user = inheritedUser || (authState.token === token ? authState.user : null);
+  const user =
+    inheritedUser || (authState.token === token ? authState.user : null);
   if (authState.invalid || !user) {
-    const expiredTarget = redirectTo.includes("?") ? `${redirectTo}&expired=1` : `${redirectTo}?expired=1`;
+    const expiredTarget = redirectTo.includes("?")
+      ? `${redirectTo}&expired=1`
+      : `${redirectTo}?expired=1`;
     return <Navigate to={expiredTarget} replace state={{ from: location }} />;
   }
 

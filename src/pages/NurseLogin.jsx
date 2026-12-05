@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 import { Eye, EyeOff, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
 import { getCurrentUser, loginNurse } from "../apiService";
 import { AppHeader, Button, Card, Input } from "../components/ui";
@@ -27,31 +32,42 @@ export default function NurseLogin({ portal = "nurse" }) {
         password,
       });
       const token = result.token || result.access;
-      if (!token) throw new Error("Sign in could not be completed. Please try again.");
+      if (!token)
+        throw new Error("Sign in could not be completed. Please try again.");
       localStorage.setItem("token", token);
       const user = await getCurrentUser(token);
       const returnPath = location.state?.from?.pathname;
 
       if (isStaffPortal && ["super_admin", "supervisor"].includes(user.role)) {
         const target =
-          returnPath && returnPath.startsWith("/admin") ? returnPath : "/admin/dashboard";
+          returnPath && returnPath.startsWith("/admin")
+            ? returnPath
+            : "/admin/dashboard";
         navigate(target, { replace: true });
         return;
       }
       if (!isStaffPortal && user.role === "nurse") {
         const target =
-          returnPath && returnPath.startsWith("/nurse") ? returnPath : "/nurse/dashboard";
+          returnPath && returnPath.startsWith("/nurse")
+            ? returnPath
+            : "/nurse/dashboard";
         navigate(target, { replace: true });
         return;
       }
       localStorage.removeItem("token");
-      throw new Error("This account belongs to another portal. Use the correct sign-in page.");
+      throw new Error(
+        "This account belongs to another portal. Use the correct sign-in page.",
+      );
     } catch (err) {
       localStorage.removeItem("token");
       if (err?.code === "network_error") {
-        setMessage("Cannot reach the server. Check your internet connection and try again.");
+        setMessage(
+          "Cannot reach the server. Check your internet connection and try again.",
+        );
       } else {
-        setMessage(err?.message || "Sign in failed. Check your details and try again.");
+        setMessage(
+          err?.message || "Sign in failed. Check your details and try again.",
+        );
       }
     } finally {
       setBusy(false);
@@ -132,7 +148,9 @@ export default function NurseLogin({ portal = "nurse" }) {
                     type="button"
                     className="pnr-input-action-right"
                     onClick={() => setShowPassword((value) => !value)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
                   >
                     {showPassword ? (
                       <EyeOff size={18} strokeWidth={1.75} aria-hidden="true" />
@@ -146,8 +164,16 @@ export default function NurseLogin({ portal = "nurse" }) {
 
               <div style={{ display: "flex", justifyContent: "flex-end" }}>
                 <Link
-                  to={isStaffPortal ? "/forgot-password?portal=admin" : "/forgot-password?portal=nurse"}
-                  style={{ fontSize: "0.875rem", fontWeight: 500, color: "var(--green-text)" }}
+                  to={
+                    isStaffPortal
+                      ? "/forgot-password?portal=admin"
+                      : "/forgot-password?portal=nurse"
+                  }
+                  style={{
+                    fontSize: "0.875rem",
+                    fontWeight: 500,
+                    color: "var(--green-text)",
+                  }}
                 >
                   Forgot password?
                 </Link>
@@ -182,8 +208,13 @@ export default function NurseLogin({ portal = "nurse" }) {
                   fontSize: "0.875rem",
                 }}
               >
-                <span style={{ color: "var(--ink-62)" }}>New to the registry?</span>
-                <Link to="/nurse/register" style={{ fontWeight: 600, color: "var(--green-text)" }}>
+                <span style={{ color: "var(--ink-62)" }}>
+                  New to the registry?
+                </span>
+                <Link
+                  to="/nurse/register"
+                  style={{ fontWeight: 600, color: "var(--green-text)" }}
+                >
                   Create a nurse account
                 </Link>
               </div>

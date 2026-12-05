@@ -57,9 +57,12 @@ export default function DigitalIDCard() {
       link.click();
       showToast("ID card image downloaded.");
     } catch {
-      showToast("Could not download the ID card image. Try Print / Save PDF instead.", {
-        tone: "error",
-      });
+      showToast(
+        "Could not download the ID card image. Try Print / Save PDF instead.",
+        {
+          tone: "error",
+        },
+      );
     } finally {
       setDownloading(false);
     }
@@ -79,15 +82,32 @@ export default function DigitalIDCard() {
   const available = Boolean(card?.available && nurse);
 
   return (
-    <div className="pnr-stack-lg" style={{ maxWidth: 720, marginInline: "auto" }}>
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "var(--space-3)" }}>
+    <div
+      className="pnr-stack-lg"
+      style={{ maxWidth: 720, marginInline: "auto" }}
+    >
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "flex-end",
+          justifyContent: "space-between",
+          gap: "var(--space-3)",
+        }}
+      >
         <div className="pnr-stack-sm">
           <span className="pnr-mono-label is-positive">DIGITAL CREDENTIAL</span>
           <h1 className="pnr-title">
             Your <span className="pnr-serif-accent">ID card.</span>
           </h1>
         </div>
-        <StatusBadge status={available ? nurse.licence_status || "verified" : card?.record_status || "pending"} />
+        <StatusBadge
+          status={
+            available
+              ? nurse.licence_status || "verified"
+              : card?.record_status || "pending"
+          }
+        />
       </div>
 
       {!available ? (
@@ -114,18 +134,38 @@ export default function DigitalIDCard() {
 
           <div
             className="pnr-no-print"
-            style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "var(--space-3)" }}
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "center",
+              gap: "var(--space-3)",
+            }}
           >
-            <Button variant="secondary" size="compact" onClick={() => window.print()}>
+            <Button
+              variant="secondary"
+              size="compact"
+              onClick={() => window.print()}
+            >
               <Printer size={16} strokeWidth={1.75} aria-hidden="true" />
               Print / Save PDF
             </Button>
-            <Button variant="secondary" size="compact" onClick={downloadCard} loading={downloading}>
+            <Button
+              variant="secondary"
+              size="compact"
+              onClick={downloadCard}
+              loading={downloading}
+            >
               <Download size={16} strokeWidth={1.75} aria-hidden="true" />
               {downloading ? "Preparing PNG…" : "Download card PNG"}
             </Button>
             {card.signed_url && (
-              <Button variant="ghost" size="compact" href={card.signed_url} target="_blank" rel="noreferrer">
+              <Button
+                variant="ghost"
+                size="compact"
+                href={card.signed_url}
+                target="_blank"
+                rel="noreferrer"
+              >
                 <ExternalLink size={16} strokeWidth={1.75} aria-hidden="true" />
                 Open signed card
               </Button>
@@ -133,8 +173,14 @@ export default function DigitalIDCard() {
           </div>
 
           <Card soft className="pnr-no-print">
-            <p className="pnr-helper" style={{ margin: 0, fontSize: "0.875rem" }}>
-              Use <strong>Flip to back</strong> or <strong>Show to verify</strong> when someone needs to scan your QR code. Printed or saved images do not update automatically if status changes.
+            <p
+              className="pnr-helper"
+              style={{ margin: 0, fontSize: "0.875rem" }}
+            >
+              Use <strong>Flip to back</strong> or{" "}
+              <strong>Show to verify</strong> when someone needs to scan your QR
+              code. Printed or saved images do not update automatically if
+              status changes.
             </p>
           </Card>
         </>

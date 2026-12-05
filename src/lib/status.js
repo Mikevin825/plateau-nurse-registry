@@ -136,19 +136,30 @@ export function getStatusMeta(raw) {
  * Pending, rejected, or revoked records must not be disclosed publicly.
  */
 export function getPublicVerifyStatus(rawLicenceStatus, rawRecordStatus) {
-  const recordKey = normalizeStatus(rawRecordStatus);
-  const licenceKey = normalizeStatus(rawLicenceStatus);
+  const hasLicenceStatus =
+    rawLicenceStatus !== undefined &&
+    rawLicenceStatus !== null &&
+    String(rawLicenceStatus).trim() !== "";
+  const hasRecordStatus =
+    rawRecordStatus !== undefined &&
+    rawRecordStatus !== null &&
+    String(rawRecordStatus).trim() !== "";
+  if (!hasLicenceStatus && !hasRecordStatus) return null;
 
-  if (["pending", "rejected", "revoked", "flagged", "corrections_requested"].includes(recordKey)) {
+  const recordKey = hasRecordStatus ? normalizeStatus(rawRecordStatus) : null;
+  const licenceKey = hasLicenceStatus ? normalizeStatus(rawLicenceStatus) : null;
+
+  const nonPublicStatuses = ["pending", "rejected", "revoked", "flagged", "corrections_requested"];
+  if (recordKey && nonPublicStatuses.includes(recordKey)) {
     return null;
   }
-  if (["pending", "rejected", "revoked", "flagged", "corrections_requested"].includes(licenceKey)) {
+  if (licenceKey && nonPublicStatuses.includes(licenceKey)) {
     return null;
   }
   if (licenceKey === "suspended" || recordKey === "suspended") {
     return STATUS_CONFIG.suspended;
   }
-  if (licenceKey === "expired") {
+  if (licenceKey === "expired" || recordKey === "expired") {
     return STATUS_CONFIG.expired;
   }
   if (licenceKey === "verified" || licenceKey === "expiring" || recordKey === "verified") {

@@ -38,7 +38,11 @@ export default function AppHeader({
     <>
       <header className="pnr-header pnr-no-print">
         <div className="pnr-header-inner">
-          <Link to={brandTo} className="pnr-brand" aria-label="Plateau Nurse Register home">
+          <Link
+            to={brandTo}
+            className="pnr-brand"
+            aria-label="Plateau Nurse Register home"
+          >
             <span className="pnr-logo-tile" aria-hidden="true">
               P
             </span>
@@ -50,7 +54,11 @@ export default function AppHeader({
           <nav className="pnr-header-nav" aria-label="Primary navigation">
             {links.map((item) =>
               item.href ? (
-                <a key={item.label} href={item.href} className="pnr-header-link">
+                <a
+                  key={item.label}
+                  href={item.href}
+                  className="pnr-header-link"
+                >
                   <span>{item.label}</span>
                 </a>
               ) : (
@@ -84,7 +92,9 @@ export default function AppHeader({
             {statusLabel && (
               <div className="pnr-header-meta">
                 <span className="pnr-live-dot" aria-hidden="true" />
-                <span className="pnr-mono-label is-positive">{statusLabel}</span>
+                <span className="pnr-mono-label is-positive">
+                  {statusLabel}
+                </span>
               </div>
             )}
 
@@ -124,7 +134,9 @@ export default function AppHeader({
             <button
               type="button"
               className="pnr-menu-btn"
-              aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+              aria-label={
+                open ? "Close navigation menu" : "Open navigation menu"
+              }
               aria-expanded={open}
               aria-controls={drawerId}
               onClick={() => setDrawerState({ open: !open, routeKey })}
@@ -153,13 +165,28 @@ export default function AppHeader({
             aria-label="Mobile navigation menu"
           >
             {statusLabel && (
-              <div style={{ display: "flex", alignItems: "center", gap: 8, paddingInline: "var(--space-4)" }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  paddingInline: "var(--space-4)",
+                }}
+              >
                 <span className="pnr-live-dot" aria-hidden="true" />
-                <span className="pnr-mono-label is-positive">{statusLabel}</span>
+                <span className="pnr-mono-label is-positive">
+                  {statusLabel}
+                </span>
               </div>
             )}
 
-            <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-1)" }}>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "var(--space-1)",
+              }}
+            >
               {links.map((item) =>
                 item.href ? (
                   <a
@@ -210,7 +237,12 @@ export default function AppHeader({
             </div>
 
             {cta && (
-              <div style={{ paddingTop: "var(--space-3)", borderTop: "1px solid var(--line)" }}>
+              <div
+                style={{
+                  paddingTop: "var(--space-3)",
+                  borderTop: "1px solid var(--line)",
+                }}
+              >
                 {cta.onClick ? (
                   <button
                     type="button"

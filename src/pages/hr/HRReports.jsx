@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Download, Eye, FileText, RotateCcw, Search } from "lucide-react";
 import useHRDirectory from "../../hooks/useHRDirectory";
+import HRDirectoryError from "../../components/hr/HRDirectoryError";
 import HRNurseDetailDialog from "../../components/hr/HRNurseDetailDialog";
 import {
   Button,
@@ -19,7 +20,7 @@ import { downloadCsvFile, formatDate } from "../../lib/format";
 const STATUS_OPTIONS = ["All statuses", "Active", "Expiring Soon", "Expired", "Suspended", "Revoked"];
 
 export default function HRReports() {
-  const { nurses, loading, error, setNurses, token } = useHRDirectory();
+  const { nurses, loading, error, retry, setNurses, token } = useHRDirectory();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All statuses");
   const [dateFrom, setDateFrom] = useState("");
@@ -99,11 +100,7 @@ export default function HRReports() {
         </Button>
       </header>
 
-      {error && (
-        <div className="pnr-alert tone-bad" role="alert">
-          <span>{error}</span>
-        </div>
-      )}
+      <HRDirectoryError message={error} onRetry={retry} />
 
       <div
         style={{

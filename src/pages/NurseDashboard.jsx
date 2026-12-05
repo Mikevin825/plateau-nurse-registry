@@ -53,7 +53,8 @@ function headlineFor(nurse) {
   if (rec === "corrections_requested") {
     return (
       <>
-        Your application needs <span className="pnr-serif-accent">corrections.</span>
+        Your application needs{" "}
+        <span className="pnr-serif-accent">corrections.</span>
       </>
     );
   }
@@ -64,7 +65,12 @@ function headlineFor(nurse) {
       </>
     );
   }
-  if (rec === "suspended" || rec === "revoked" || lic === "suspended" || lic === "revoked") {
+  if (
+    rec === "suspended" ||
+    rec === "revoked" ||
+    lic === "suspended" ||
+    lic === "revoked"
+  ) {
     return (
       <>
         Your record is <span className="pnr-serif-accent">restricted.</span>
@@ -74,7 +80,8 @@ function headlineFor(nurse) {
   if (rec !== "verified") {
     return (
       <>
-        Your application is <span className="pnr-serif-accent">under review.</span>
+        Your application is{" "}
+        <span className="pnr-serif-accent">under review.</span>
       </>
     );
   }
@@ -101,11 +108,17 @@ function headlineFor(nurse) {
 
 export default function NurseDashboard() {
   const { nurse, loading, error, setNurse, token } = useNurseProfile();
-  const [activity, setActivity] = useState({ documents: [], notifications: [] });
+  const [activity, setActivity] = useState({
+    documents: [],
+    notifications: [],
+  });
   const [fixOpen, setFixOpen] = useState(false);
   const [employers, setEmployers] = useState([]);
   const [fixValues, setFixValues] = useState({});
-  const [fixFiles, setFixFiles] = useState({ licence_scan: null, selfie: null });
+  const [fixFiles, setFixFiles] = useState({
+    licence_scan: null,
+    selfie: null,
+  });
   const [uploadPct, setUploadPct] = useState(0);
   const [busy, setBusy] = useState(false);
   const { showToast } = useToast();
@@ -164,14 +177,23 @@ export default function NurseDashboard() {
   const recordKey = normalizeStatus(nurse.record_status);
   const licenceKey = normalizeStatus(nurse.licence_status);
   const badgeStatus =
-    recordKey === "verified" ? nurse.licence_status || nurse.record_status : nurse.record_status;
+    recordKey === "verified"
+      ? nurse.licence_status || nurse.record_status
+      : nurse.record_status;
 
-  const flaggedList = Array.isArray(nurse.flagged_fields) ? nurse.flagged_fields : [];
+  const flaggedList = Array.isArray(nurse.flagged_fields)
+    ? nurse.flagged_fields
+    : [];
   const flaggedMap = Object.fromEntries(
-    flaggedList.map((item) => [item.field_name, item.comment || "Correction requested."]),
+    flaggedList.map((item) => [
+      item.field_name,
+      item.comment || "Correction requested.",
+    ]),
   );
 
-  const rejectedDoc = activity.documents.find((doc) => doc.decision === "rejected" && doc.reason);
+  const rejectedDoc = activity.documents.find(
+    (doc) => doc.decision === "rejected" && doc.reason,
+  );
   const statusReason =
     nurse.general_comment ||
     nurse.status_reason ||
@@ -181,9 +203,12 @@ export default function NurseDashboard() {
     "";
 
   const remainingDays = daysUntilExpiry(nurse.licence_expiry);
-  const needsFix = recordKey === "corrections_requested" || recordKey === "rejected";
+  const needsFix =
+    recordKey === "corrections_requested" || recordKey === "rejected";
   const editableFields =
-    flaggedList.length > 0 ? flaggedList.map((f) => f.field_name) : ALL_FIXABLE_FIELDS;
+    flaggedList.length > 0
+      ? flaggedList.map((f) => f.field_name)
+      : ALL_FIXABLE_FIELDS;
 
   async function handleResubmit(event) {
     event.preventDefault();
@@ -218,17 +243,34 @@ export default function NurseDashboard() {
       setFixOpen(false);
       showToast("Updated application submitted for review.");
     } catch (err) {
-      showToast(err.message || "Could not resubmit your application.", { tone: "error" });
+      showToast(err.message || "Could not resubmit your application.", {
+        tone: "error",
+      });
     } finally {
       setBusy(false);
     }
   }
 
-  let primaryAction = { label: "View ID card", to: "/nurse/id-card", icon: CreditCard };
-  if (recordKey === "verified" && (licenceKey === "expiring" || licenceKey === "expired")) {
-    primaryAction = { label: "Upload renewal", to: "/nurse/licence", icon: RefreshCw };
+  let primaryAction = {
+    label: "View ID card",
+    to: "/nurse/id-card",
+    icon: CreditCard,
+  };
+  if (
+    recordKey === "verified" &&
+    (licenceKey === "expiring" || licenceKey === "expired")
+  ) {
+    primaryAction = {
+      label: "Upload renewal",
+      to: "/nurse/licence",
+      icon: RefreshCw,
+    };
   } else if (recordKey !== "verified" && !needsFix) {
-    primaryAction = { label: "View updates", to: "/nurse/notifications", icon: Bell };
+    primaryAction = {
+      label: "View updates",
+      to: "/nurse/notifications",
+      icon: Bell,
+    };
   }
   const ActionIcon = primaryAction.icon;
 
@@ -236,7 +278,13 @@ export default function NurseDashboard() {
     <div className="pnr-stack-lg">
       {/* Welcome & Current State */}
       <section className="pnr-stack-md">
-        <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "var(--space-3)",
+          }}
+        >
           {nurse.photo_url || nurse.photo ? (
             <img
               src={resolveMediaUrl(nurse.photo_url || nurse.photo)}
@@ -252,22 +300,40 @@ export default function NurseDashboard() {
           ) : (
             <InitialTile name={nurse.full_name || "Nurse"} size={48} />
           )}
-          <p className="pnr-intro-line">Welcome back, {nurse.full_name || "Nurse"}</p>
+          <p className="pnr-intro-line">
+            Welcome back, {nurse.full_name || "Nurse"}
+          </p>
         </div>
 
         <h1 className="pnr-title" style={{ maxWidth: "18ch" }}>
           {headlineFor(nurse)}
         </h1>
 
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-3)" }}>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: "var(--space-3)",
+          }}
+        >
           <StatusBadge status={badgeStatus} />
-          <span className="pnr-mono" style={{ fontSize: "0.875rem", color: "var(--ink-62)" }}>
+          <span
+            className="pnr-mono"
+            style={{ fontSize: "0.875rem", color: "var(--ink-62)" }}
+          >
             {nurse.nanm_id || "NANNM ID pending"}
           </span>
           {nurse.licence_expiry && (
-            <span className="pnr-tabular" style={{ fontSize: "0.875rem", color: "var(--ink-62)" }}>
+            <span
+              className="pnr-tabular"
+              style={{ fontSize: "0.875rem", color: "var(--ink-62)" }}
+            >
               · Expires {formatDate(nurse.licence_expiry)}
-              {remainingDays !== null && recordKey === "verified" && remainingDays >= 0 && remainingDays <= 90
+              {remainingDays !== null &&
+              recordKey === "verified" &&
+              remainingDays >= 0 &&
+              remainingDays <= 90
                 ? ` (${remainingDays} days left)`
                 : ""}
             </span>
@@ -275,21 +341,31 @@ export default function NurseDashboard() {
         </div>
 
         {/* Expiry Countdown Banner (#26) */}
-        {recordKey === "verified" && (licenceKey === "expiring" || licenceKey === "expired") && (
-          <div className={`pnr-alert ${licenceKey === "expired" ? "tone-bad" : "tone-warn"}`} role="status">
-            <CalendarDays size={18} strokeWidth={1.75} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
-            <div>
-              <strong>
-                {licenceKey === "expired"
-                  ? "Your licence expiry date has passed"
-                  : `Your licence expires in ${Math.max(0, remainingDays ?? 0)} days`}
-              </strong>
-              <p style={{ margin: "4px 0 0" }}>
-                Upload your renewed NMCN licence document so a reviewer can update your expiry date.
-              </p>
+        {recordKey === "verified" &&
+          (licenceKey === "expiring" || licenceKey === "expired") && (
+            <div
+              className={`pnr-alert ${licenceKey === "expired" ? "tone-bad" : "tone-warn"}`}
+              role="status"
+            >
+              <CalendarDays
+                size={18}
+                strokeWidth={1.75}
+                aria-hidden="true"
+                style={{ flexShrink: 0, marginTop: 2 }}
+              />
+              <div>
+                <strong>
+                  {licenceKey === "expired"
+                    ? "Your licence expiry date has passed"
+                    : `Your licence expires in ${Math.max(0, remainingDays ?? 0)} days`}
+                </strong>
+                <p style={{ margin: "4px 0 0" }}>
+                  Upload your renewed NMCN licence document so a reviewer can
+                  update your expiry date.
+                </p>
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
         {/* Reviewer Notes / Status Reason (#2, #13) */}
         {(statusReason || flaggedList.length > 0) && (
@@ -297,7 +373,12 @@ export default function NurseDashboard() {
             className={`pnr-alert ${recordKey === "corrections_requested" || recordKey === "flagged" ? "tone-warn" : "tone-bad"}`}
             role="status"
           >
-            <AlertCircle size={18} strokeWidth={1.75} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
+            <AlertCircle
+              size={18}
+              strokeWidth={1.75}
+              aria-hidden="true"
+              style={{ flexShrink: 0, marginTop: 2 }}
+            />
             <div style={{ display: "grid", gap: 6 }}>
               <strong>
                 {recordKey === "corrections_requested"
@@ -323,21 +404,29 @@ export default function NurseDashboard() {
               )}
               {(recordKey === "suspended" || recordKey === "revoked") && (
                 <p style={{ margin: 0 }}>
-                  Contact NANNM Plateau Chapter registry staff for guidance on reinstatement or review.
+                  Contact NANNM Plateau Chapter registry staff for guidance on
+                  reinstatement or review.
                 </p>
               )}
             </div>
           </div>
         )}
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-3)" }}>
+        <div
+          style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-3)" }}
+        >
           {needsFix ? (
             <Button onClick={openFixSheet} positiveDot>
               <Wrench size={17} strokeWidth={1.75} aria-hidden="true" />
-              {flaggedList.length > 0 ? "Fix flagged fields & resubmit" : "Fix & resubmit application"}
+              {flaggedList.length > 0
+                ? "Fix flagged fields & resubmit"
+                : "Fix & resubmit application"}
             </Button>
           ) : (
-            <Button to={primaryAction.to} positiveDot={recordKey === "verified"}>
+            <Button
+              to={primaryAction.to}
+              positiveDot={recordKey === "verified"}
+            >
               <ActionIcon size={17} strokeWidth={1.75} aria-hidden="true" />
               {primaryAction.label}
             </Button>
@@ -352,49 +441,134 @@ export default function NurseDashboard() {
       <section
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
+          gridTemplateColumns:
+            "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
           gap: "var(--space-6)",
         }}
       >
         <Card className="pnr-stack-md">
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
             <div>
-              <span className="pnr-mono-label is-positive">CREDENTIAL RECORD</span>
-              <h2 style={{ margin: "4px 0 0", fontSize: "1.25rem", fontWeight: 600, letterSpacing: "-0.025em" }}>
+              <span className="pnr-mono-label is-positive">
+                CREDENTIAL RECORD
+              </span>
+              <h2
+                style={{
+                  margin: "4px 0 0",
+                  fontSize: "1.25rem",
+                  fontWeight: 600,
+                  letterSpacing: "-0.025em",
+                }}
+              >
                 Professional details
               </h2>
             </div>
-            <FileCheck size={20} strokeWidth={1.75} style={{ color: "var(--ink-62)" }} aria-hidden="true" />
+            <FileCheck
+              size={20}
+              strokeWidth={1.75}
+              style={{ color: "var(--ink-62)" }}
+              aria-hidden="true"
+            />
           </div>
 
           <dl style={{ margin: 0, display: "grid", gap: "var(--space-3)" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-3)", paddingBottom: "var(--space-3)", borderBottom: "1px solid var(--line)" }}>
-              <dt style={{ fontSize: "0.875rem", color: "var(--ink-62)" }}>NMCN licence</dt>
-              <dd className="pnr-mono" style={{ margin: 0, fontSize: "0.875rem", fontWeight: 500 }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                gap: "var(--space-3)",
+                paddingBottom: "var(--space-3)",
+                borderBottom: "1px solid var(--line)",
+              }}
+            >
+              <dt style={{ fontSize: "0.875rem", color: "var(--ink-62)" }}>
+                NMCN licence
+              </dt>
+              <dd
+                className="pnr-mono"
+                style={{ margin: 0, fontSize: "0.875rem", fontWeight: 500 }}
+              >
                 {nurse.licence_number || "Pending"}
               </dd>
             </div>
 
-            <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-3)", paddingBottom: "var(--space-3)", borderBottom: "1px solid var(--line)" }}>
-              <dt style={{ fontSize: "0.875rem", color: "var(--ink-62)" }}>Licence expiry</dt>
-              <dd className="pnr-tabular" style={{ margin: 0, fontSize: "0.875rem", fontWeight: 500 }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                gap: "var(--space-3)",
+                paddingBottom: "var(--space-3)",
+                borderBottom: "1px solid var(--line)",
+              }}
+            >
+              <dt style={{ fontSize: "0.875rem", color: "var(--ink-62)" }}>
+                Licence expiry
+              </dt>
+              <dd
+                className="pnr-tabular"
+                style={{ margin: 0, fontSize: "0.875rem", fontWeight: 500 }}
+              >
                 {formatDate(nurse.licence_expiry, "Not confirmed")}
               </dd>
             </div>
 
-            <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-3)", paddingBottom: "var(--space-3)", borderBottom: "1px solid var(--line)" }}>
-              <dt style={{ fontSize: "0.875rem", color: "var(--ink-62)" }}>Cadre</dt>
-              <dd style={{ margin: 0, fontSize: "0.875rem", fontWeight: 500, textAlign: "right" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                gap: "var(--space-3)",
+                paddingBottom: "var(--space-3)",
+                borderBottom: "1px solid var(--line)",
+              }}
+            >
+              <dt style={{ fontSize: "0.875rem", color: "var(--ink-62)" }}>
+                Cadre
+              </dt>
+              <dd
+                style={{
+                  margin: 0,
+                  fontSize: "0.875rem",
+                  fontWeight: 500,
+                  textAlign: "right",
+                }}
+              >
                 {nurse.cadre || "Pending"}
               </dd>
             </div>
 
-            <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-3)" }}>
-              <dt style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.875rem", color: "var(--ink-62)" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                gap: "var(--space-3)",
+              }}
+            >
+              <dt
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  fontSize: "0.875rem",
+                  color: "var(--ink-62)",
+                }}
+              >
                 <Building2 size={15} strokeWidth={1.75} aria-hidden="true" />
                 Employer
               </dt>
-              <dd style={{ margin: 0, fontSize: "0.875rem", fontWeight: 500, textAlign: "right" }}>
+              <dd
+                style={{
+                  margin: 0,
+                  fontSize: "0.875rem",
+                  fontWeight: 500,
+                  textAlign: "right",
+                }}
+              >
                 {nurse.employer || "Not recorded"}
               </dd>
             </div>
@@ -402,10 +576,23 @@ export default function NurseDashboard() {
         </Card>
 
         <Card className="pnr-stack-md">
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
             <div>
               <span className="pnr-mono-label">ACTIVITY</span>
-              <h2 style={{ margin: "4px 0 0", fontSize: "1.25rem", fontWeight: 600, letterSpacing: "-0.025em" }}>
+              <h2
+                style={{
+                  margin: "4px 0 0",
+                  fontSize: "1.25rem",
+                  fontWeight: 600,
+                  letterSpacing: "-0.025em",
+                }}
+              >
                 Recent updates
               </h2>
             </div>
@@ -425,7 +612,8 @@ export default function NurseDashboard() {
             </Link>
           </div>
 
-          {activity.documents.length === 0 && activity.notifications.length === 0 ? (
+          {activity.documents.length === 0 &&
+          activity.notifications.length === 0 ? (
             <p className="pnr-helper" style={{ fontSize: "0.9375rem" }}>
               Document review decisions and expiry updates will appear here.
             </p>
@@ -446,10 +634,23 @@ export default function NurseDashboard() {
                 >
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: "0.9375rem", fontWeight: 500 }}>
-                      {doc.document_type === "renewal" ? "Licence renewal" : "Initial licence"}
+                      {doc.document_type === "renewal"
+                        ? "Licence renewal"
+                        : "Initial licence"}
                     </div>
-                    <div className="pnr-helper pnr-tabular" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-                      <CalendarDays size={13} strokeWidth={1.75} aria-hidden="true" />
+                    <div
+                      className="pnr-helper pnr-tabular"
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 5,
+                      }}
+                    >
+                      <CalendarDays
+                        size={13}
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
                       {formatDate(doc.uploaded_at)}
                     </div>
                   </div>
@@ -466,7 +667,11 @@ export default function NurseDashboard() {
         open={fixOpen}
         onClose={() => setFixOpen(false)}
         eyebrow="APPLICATION CORRECTIONS"
-        title={flaggedList.length > 0 ? "Fix flagged fields" : "Fix and resubmit application"}
+        title={
+          flaggedList.length > 0
+            ? "Fix flagged fields"
+            : "Fix and resubmit application"
+        }
         description={
           flaggedList.length > 0
             ? "Verified fields stay locked. Update only the items highlighted by the reviewer."
@@ -485,7 +690,9 @@ export default function NurseDashboard() {
               label="Full legal name"
               value={fixValues.full_name || ""}
               helper={flaggedMap.full_name}
-              onChange={(e) => setFixValues((v) => ({ ...v, full_name: e.target.value }))}
+              onChange={(e) =>
+                setFixValues((v) => ({ ...v, full_name: e.target.value }))
+              }
               required
             />
           )}
@@ -496,7 +703,9 @@ export default function NurseDashboard() {
               type="tel"
               value={fixValues.phone || ""}
               helper={flaggedMap.phone}
-              onChange={(e) => setFixValues((v) => ({ ...v, phone: e.target.value }))}
+              onChange={(e) =>
+                setFixValues((v) => ({ ...v, phone: e.target.value }))
+              }
               required
             />
           )}
@@ -508,7 +717,9 @@ export default function NurseDashboard() {
               maxLength={11}
               value={fixValues.nin || ""}
               helper={flaggedMap.nin || "Enter 11 digits."}
-              onChange={(e) => setFixValues((v) => ({ ...v, nin: e.target.value }))}
+              onChange={(e) =>
+                setFixValues((v) => ({ ...v, nin: e.target.value }))
+              }
               inputClassName="pnr-mono"
               required
             />
@@ -519,7 +730,9 @@ export default function NurseDashboard() {
               label="NMCN licence number"
               value={fixValues.licence_number || ""}
               helper={flaggedMap.licence_number}
-              onChange={(e) => setFixValues((v) => ({ ...v, licence_number: e.target.value }))}
+              onChange={(e) =>
+                setFixValues((v) => ({ ...v, licence_number: e.target.value }))
+              }
               inputClassName="pnr-mono"
               required
             />
@@ -532,7 +745,9 @@ export default function NurseDashboard() {
               min={todayISO()}
               value={fixValues.licence_expiry || ""}
               helper={flaggedMap.licence_expiry}
-              onChange={(e) => setFixValues((v) => ({ ...v, licence_expiry: e.target.value }))}
+              onChange={(e) =>
+                setFixValues((v) => ({ ...v, licence_expiry: e.target.value }))
+              }
               required
             />
           )}
@@ -542,11 +757,18 @@ export default function NurseDashboard() {
               label="Professional cadre"
               value={fixValues.cadre || ""}
               helper={flaggedMap.cadre}
-              onChange={(e) => setFixValues((v) => ({ ...v, cadre: e.target.value }))}
+              onChange={(e) =>
+                setFixValues((v) => ({ ...v, cadre: e.target.value }))
+              }
               required
             >
               <option value="">Select cadre</option>
-              {["Registered Nurse", "Registered Midwife", "Nurse and Midwife", "Other"].map((opt) => (
+              {[
+                "Registered Nurse",
+                "Registered Midwife",
+                "Nurse and Midwife",
+                "Other",
+              ].map((opt) => (
                 <option key={opt} value={opt}>
                   {opt}
                 </option>
@@ -559,7 +781,9 @@ export default function NurseDashboard() {
               label="Specialty"
               value={fixValues.specialty || ""}
               helper={flaggedMap.specialty}
-              onChange={(e) => setFixValues((v) => ({ ...v, specialty: e.target.value }))}
+              onChange={(e) =>
+                setFixValues((v) => ({ ...v, specialty: e.target.value }))
+              }
             />
           )}
 
@@ -569,7 +793,9 @@ export default function NurseDashboard() {
                 label="Hospital or institution"
                 value={fixValues.employer || ""}
                 helper={flaggedMap.employer}
-                onChange={(e) => setFixValues((v) => ({ ...v, employer: e.target.value }))}
+                onChange={(e) =>
+                  setFixValues((v) => ({ ...v, employer: e.target.value }))
+                }
               >
                 <option value="">Select institution</option>
                 {employers.map((emp) => (
@@ -583,7 +809,12 @@ export default function NurseDashboard() {
                 <Input
                   label="Institution name"
                   value={fixValues.custom_employer_name || ""}
-                  onChange={(e) => setFixValues((v) => ({ ...v, custom_employer_name: e.target.value }))}
+                  onChange={(e) =>
+                    setFixValues((v) => ({
+                      ...v,
+                      custom_employer_name: e.target.value,
+                    }))
+                  }
                   required
                 />
               )}
@@ -595,7 +826,9 @@ export default function NurseDashboard() {
               label="Ward or unit"
               value={fixValues.ward || ""}
               helper={flaggedMap.ward}
-              onChange={(e) => setFixValues((v) => ({ ...v, ward: e.target.value }))}
+              onChange={(e) =>
+                setFixValues((v) => ({ ...v, ward: e.target.value }))
+              }
             />
           )}
 
@@ -606,7 +839,9 @@ export default function NurseDashboard() {
               showCameraOption
               file={fixFiles.licence_scan}
               helper={flaggedMap.licence_scan || "PDF, JPG or PNG up to 10 MB"}
-              onChange={(file) => setFixFiles((f) => ({ ...f, licence_scan: file }))}
+              onChange={(file) =>
+                setFixFiles((f) => ({ ...f, licence_scan: file }))
+              }
             />
           )}
 
@@ -626,14 +861,38 @@ export default function NurseDashboard() {
           {busy && uploadPct > 0 && (
             <div style={{ display: "grid", gap: 6 }}>
               <span className="pnr-mono-label">UPLOADING {uploadPct}%</span>
-              <div style={{ height: 6, borderRadius: 999, background: "var(--bg-soft)", overflow: "hidden" }}>
-                <div style={{ width: `${uploadPct}%`, height: "100%", background: "var(--green)" }} />
+              <div
+                style={{
+                  height: 6,
+                  borderRadius: 999,
+                  background: "var(--bg-soft)",
+                  overflow: "hidden",
+                }}
+              >
+                <div
+                  style={{
+                    width: `${uploadPct}%`,
+                    height: "100%",
+                    background: "var(--green)",
+                  }}
+                />
               </div>
             </div>
           )}
 
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--space-3)" }}>
-            <Button variant="secondary" size="compact" onClick={() => setFixOpen(false)} disabled={busy}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "flex-end",
+              gap: "var(--space-3)",
+            }}
+          >
+            <Button
+              variant="secondary"
+              size="compact"
+              onClick={() => setFixOpen(false)}
+              disabled={busy}
+            >
               Cancel
             </Button>
             <Button type="submit" size="compact" loading={busy} positiveDot>

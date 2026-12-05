@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Building2, Eye, Search, Users } from "lucide-react";
 import useHRDirectory from "../../hooks/useHRDirectory";
+import HRDirectoryError from "../../components/hr/HRDirectoryError";
 import { resolveMediaUrl } from "../../apiService";
 import HRNurseDetailDialog from "../../components/hr/HRNurseDetailDialog";
 import {
@@ -28,7 +29,7 @@ const STATUS_FILTERS = [
 ];
 
 export default function HRNurseDirectory() {
-  const { nurses, employers, loading, error, setNurses, token } = useHRDirectory();
+  const { nurses, employers, loading, error, retry, setNurses, token } = useHRDirectory();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [selected, setSelected] = useState(null);
@@ -76,11 +77,7 @@ export default function HRNurseDirectory() {
         </div>
       </header>
 
-      {error && (
-        <div className="pnr-alert tone-bad" role="alert">
-          <span>{error}</span>
-        </div>
-      )}
+      <HRDirectoryError message={error} onRetry={retry} />
 
       <div
         style={{
