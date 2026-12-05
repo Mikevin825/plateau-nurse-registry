@@ -78,6 +78,7 @@ export default function App() {
         <Route path="/card/:token" element={<PublicCard />} />
 
         {/* Authentication & Registration */}
+
         <Route path="/nurse/login" element={<NurseLogin />} />
         <Route path="/nurse/register" element={<NurseRegister />} />
         <Route path="/register" element={<Navigate to="/nurse/register" replace />} />

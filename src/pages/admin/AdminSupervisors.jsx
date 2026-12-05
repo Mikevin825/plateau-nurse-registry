@@ -1,5 +1,16 @@
 import { useEffect, useState } from "react";
-import { Copy, Eye, Pencil, Search, ShieldPlus, Trash2, UserRoundPlus } from "lucide-react";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Copy,
+  Eye,
+  EyeOff,
+  Pencil,
+  Search,
+  ShieldPlus,
+  Trash2,
+  UserRoundPlus,
+} from "lucide-react";
 import {
   createAdminSupervisor,
   deleteAdminSupervisor,
@@ -35,6 +46,9 @@ export default function AdminSupervisors() {
   const [createdCredentials, setCreatedCredentials] = useState(null);
   const [search, setSearch] = useState("");
   const [formError, setFormError] = useState("");
+  const [isCreating, setIsCreating] = useState(false);
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const visibleRows = rows.filter((row) =>
     `${row.first_name} ${row.last_name} ${row.email}`
@@ -95,7 +109,9 @@ export default function AdminSupervisors() {
       await refresh();
       showToast(`Supervisor account created for ${values.email}.`);
     } catch (err) {
-      showToast(err.message || "Could not create supervisor.", { tone: "error" });
+      const message = err.message || "Could not create supervisor.";
+      setFormError(message);
+      showToast(message, { tone: "error" });
     } finally {
       setBusy(false);
     }
@@ -146,18 +162,48 @@ export default function AdminSupervisors() {
     }
   }
 
+  function generatePassword() {
+    const characters = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%";
+    const randomValues = new Uint32Array(16);
+    window.crypto.getRandomValues(randomValues);
+    setPassword(Array.from(randomValues, (value) => characters[value % characters.length]).join(""));
+    setShowPassword(false);
+    setFormError("");
+  }
+
+  function closeCreateFlow() {
+    setIsCreating(false);
+    setCreatedCredentials(null);
+    setPassword("");
+    setShowPassword(false);
+    setFormError("");
+  }
+
   if (loading) return <PageSkeleton cards={2} />;
 
   return (
     <div className="pnr-stack-lg">
-      <header className="pnr-stack-sm">
-        <h1 className="pnr-title">
-          Staff <span className="pnr-serif-accent">supervisors.</span>
-        </h1>
-        <p className="pnr-lead">
-          Create and manage registry reviewers. Supervisors can review applications and suspend or revoke licences.
-        </p>
-      </header>
+      {!isCreating && (
+        <header className="pnr-supervisor-page-heading">
+          <div className="pnr-stack-sm">
+            <h1 className="pnr-title">Staff supervisors</h1>
+            <p className="pnr-lead">
+              Create and manage registry reviewers who can review applications and licence decisions.
+            </p>
+          </div>
+          <Button
+            onClick={() => {
+              setFormError("");
+              setCreatedCredentials(null);
+              setIsCreating(true);
+            }}
+            positiveDot
+          >
+            <UserRoundPlus size={16} strokeWidth={1.75} aria-hidden="true" />
+            Add supervisor
+          </Button>
+        </header>
+      )}
 
       {error && (
         <div className="pnr-alert tone-bad" role="alert">
@@ -166,53 +212,118 @@ export default function AdminSupervisors() {
       )}
 
       <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
-          gap: "var(--space-6)",
-          alignItems: "start",
-        }}
+        style={isCreating
+          ? { width: "100%", maxWidth: 560, marginInline: "auto" }
+          : { display: "grid", gap: "var(--space-4)" }}
       >
-        <Card className="pnr-stack-md">
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <UserRoundPlus size={20} strokeWidth={1.75} style={{ color: "var(--green-text)" }} aria-hidden="true" />
-            <h2 style={{ margin: 0, fontSize: "1.25rem", fontWeight: 600 }}>Add a supervisor</h2>
-          </div>
+        {isCreating ? (
+          <div className="pnr-supervisor-create-flow">
+            <Button
+              variant="ghost"
+              size="compact"
+              onClick={closeCreateFlow}
+              className="pnr-supervisor-back"
+            >
+              <ArrowLeft size={15} strokeWidth={1.8} aria-hidden="true" />
+              Back to supervisors
+            </Button>
 
-          <p className="pnr-helper">
-            Set up a reviewer account. The selected role is limited to supervisor permissions.
-          </p>
+            {createdCredentials ? (
+              <Card className="pnr-supervisor-success">
+                <div className="pnr-supervisor-success-icon" aria-hidden="true">
+                  <CheckCircle2 size={22} strokeWidth={1.8} />
+                </div>
+                <div>
+                  <h2>Supervisor account created</h2>
+                  <p>
+                    Share these sign-in details with {createdCredentials.name}. The temporary password is shown only once.
+                  </p>
+                </div>
+                <dl className="pnr-supervisor-credentials">
+                  <div>
+                    <dt>Work email</dt>
+                    <dd>{createdCredentials.email}</dd>
+                  </div>
+                  <div>
+                    <dt>Temporary password</dt>
+                    <dd>{createdCredentials.password}</dd>
+                  </div>
+                </dl>
+                <div className="pnr-supervisor-success-actions">
+                  <Button variant="secondary" onClick={copyCredentials}>
+                    <Copy size={15} strokeWidth={1.75} aria-hidden="true" />
+                    Copy sign-in details
+                  </Button>
+                  <Button onClick={closeCreateFlow}>Done</Button>
+                </div>
+              </Card>
+            ) : (
+              <Card className="pnr-supervisor-create-card">
+                <div className="pnr-supervisor-create-title">
+                  <span className="pnr-supervisor-create-icon" aria-hidden="true">
+                    <UserRoundPlus size={19} strokeWidth={1.8} />
+                  </span>
+                  <div>
+                    <h2>New supervisor</h2>
+                    <p>Create an account for a registry reviewer.</p>
+                  </div>
+                </div>
 
-          <form onSubmit={createSupervisor} className="pnr-stack-sm pnr-supervisor-form">
-            <div className="pnr-supervisor-name-fields">
-              <Input label="First name" name="first_name" autoComplete="given-name" required />
-              <Input label="Last name" name="last_name" autoComplete="family-name" required />
-            </div>
-            <Input label="Work email" name="email" type="email" autoComplete="email" required />
-            <Input
-              label="Temporary password"
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              minLength={12}
-              helper="At least 12 characters. Share through a secure channel."
-              required
-            />
-            {formError && (
-              <div className="pnr-alert tone-bad" role="alert">
-                {formError}
-              </div>
+                <form onSubmit={createSupervisor} className="pnr-supervisor-create-form">
+                  <div className="pnr-supervisor-name-fields">
+                    <Input label="First name" name="first_name" autoComplete="given-name" required />
+                    <Input label="Last name" name="last_name" autoComplete="family-name" required />
+                  </div>
+                  <Input label="Work email" name="email" type="email" autoComplete="email" required />
+                  <Input
+                    label="Temporary password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    minLength={12}
+                    value={password}
+                    onChange={(event) => {
+                      setPassword(event.target.value);
+                      setFormError("");
+                    }}
+                    helper="Use at least 12 characters. Share it through a secure channel."
+                    trailingAction={
+                      <div className="pnr-supervisor-password-actions">
+                        <button type="button" onClick={generatePassword}>
+                          Generate
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={showPassword ? "Hide password" : "Show password"}
+                          onClick={() => setShowPassword((visible) => !visible)}
+                        >
+                          {showPassword
+                            ? <EyeOff size={16} strokeWidth={1.8} aria-hidden="true" />
+                            : <Eye size={16} strokeWidth={1.8} aria-hidden="true" />}
+                        </button>
+                      </div>
+                    }
+                    inputClassName="pnr-supervisor-password-control"
+                    required
+                  />
+                  <p className="pnr-supervisor-role-note">
+                    New accounts are created with the Supervisor role and its existing permissions.
+                  </p>
+                  {formError && (
+                    <div className="pnr-alert tone-bad" role="alert">
+                      {formError}
+                    </div>
+                  )}
+                  <Button type="submit" loading={busy} positiveDot fullWidth>
+                    <ShieldPlus size={16} strokeWidth={1.75} aria-hidden="true" />
+                    {busy ? "Creating account…" : "Create supervisor"}
+                  </Button>
+                </form>
+              </Card>
             )}
-            <div style={{ paddingTop: "var(--space-1)" }}>
-              <Button type="submit" loading={busy} positiveDot>
-                <ShieldPlus size={16} strokeWidth={1.75} aria-hidden="true" />
-                {busy ? "Creating…" : "Create supervisor"}
-              </Button>
-            </div>
-          </form>
-        </Card>
-
-        <div className="pnr-stack-md">
+          </div>
+        ) : (
+          <div className="pnr-stack-md">
           <Input
             id="sup-search"
             label="Search supervisors"
@@ -306,7 +417,8 @@ export default function AdminSupervisors() {
               },
             ]}
           />
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Read-only Supervisor Detail Sheet (#9) */}
@@ -354,47 +466,6 @@ export default function AdminSupervisors() {
               <Button variant="danger" size="compact" onClick={() => setDeleteTarget(detailRow)}>
                 <Trash2 size={14} strokeWidth={1.75} aria-hidden="true" />
                 Remove
-              </Button>
-            </div>
-          </div>
-        )}
-      </Dialog>
-
-      {/* One-time Copyable Credentials Confirmation Sheet (#9) */}
-      <Dialog
-        open={Boolean(createdCredentials)}
-        onClose={() => setCreatedCredentials(null)}
-        eyebrow="CREDENTIALS CREATED"
-        title={`Share sign-in details with ${createdCredentials?.name || "supervisor"}`}
-        description="Save or copy this temporary password now. It will not be shown again."
-      >
-        {createdCredentials && (
-          <div className="pnr-stack-md">
-            <div
-              style={{
-                padding: "var(--space-4)",
-                borderRadius: "var(--radius-input)",
-                background: "var(--bg-soft)",
-                display: "grid",
-                gap: 8,
-              }}
-            >
-              <div>
-                <span className="pnr-mono-label">WORK EMAIL</span>
-                <div className="pnr-mono" style={{ fontWeight: 500 }}>{createdCredentials.email}</div>
-              </div>
-              <div>
-                <span className="pnr-mono-label">TEMPORARY PASSWORD</span>
-                <div className="pnr-mono" style={{ fontWeight: 600 }}>{createdCredentials.password}</div>
-              </div>
-            </div>
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--space-2)" }}>
-              <Button variant="secondary" size="compact" onClick={copyCredentials}>
-                <Copy size={15} strokeWidth={1.75} aria-hidden="true" />
-                Copy details
-              </Button>
-              <Button size="compact" onClick={() => setCreatedCredentials(null)}>
-                Done
               </Button>
             </div>
           </div>
