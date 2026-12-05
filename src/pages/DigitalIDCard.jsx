@@ -43,11 +43,12 @@ export default function DigitalIDCard() {
     setDownloading(true);
     try {
       if (document.fonts?.ready) await document.fonts.ready;
+      const cardImages = [...cardRef.current.querySelectorAll("img")];
+      await Promise.allSettled(cardImages.map((image) => image.decode()));
       const dataUrl = await toPng(cardRef.current, {
         pixelRatio: 3,
         backgroundColor: "#FFFFFF",
         cacheBust: true,
-        skipFonts: true,
         style: { boxShadow: "none", margin: "0" },
       });
       const link = document.createElement("a");
@@ -99,11 +100,17 @@ export default function DigitalIDCard() {
         />
       ) : (
         <>
-          <DigitalCredentialCard
-            nurse={nurse}
-            qrUrl={card.qr_url}
-            cardRef={cardRef}
-          />
+          <DigitalCredentialCard nurse={nurse} qrUrl={card.qr_url} />
+
+          <div className="pnr-id-export-source" aria-hidden="true">
+            <DigitalCredentialCard
+              nurse={nurse}
+              qrUrl={card.qr_url}
+              cardRef={cardRef}
+              exportMode
+              showVerifyButton={false}
+            />
+          </div>
 
           <div
             className="pnr-no-print"

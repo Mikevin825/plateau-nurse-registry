@@ -1,14 +1,15 @@
-import { Outlet, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { ClipboardCheck, FileBarChart2, LayoutDashboard, Users, BriefcaseBusiness } from "lucide-react";
 import { logout } from "../../apiService";
-import { AppHeader } from "../ui";
+import PortalShell from "../PortalShell";
+import HRDirectoryProvider from "../../hooks/HRDirectoryProvider";
 
 const LINKS = [
-  { label: "Overview", to: "/hr/dashboard", end: true },
-  { label: "Nurses", to: "/hr/nurses" },
-  { label: "Employment", to: "/hr/employment" },
-  { label: "Licences", to: "/hr/licences" },
-  { label: "Reports", to: "/hr/reports" },
-  { label: "Settings", to: "/hr/settings" },
+  { label: "Dashboard", to: "/hr/dashboard", end: true, Icon: LayoutDashboard },
+  { label: "My Workers", to: "/hr/nurses", Icon: Users },
+  { label: "Employment Requests", to: "/hr/employment", Icon: ClipboardCheck },
+  { label: "Workforce Management", to: "/hr/workforce", Icon: BriefcaseBusiness },
+  { label: "Reports", to: "/hr/reports", Icon: FileBarChart2 },
 ];
 
 export default function HRLayout() {
@@ -25,22 +26,15 @@ export default function HRLayout() {
   }
 
   return (
-    <div className="pnr-plain-page">
-      <a className="skip-link" href="#hr-main">
-        Skip to content
-      </a>
-
-      <AppHeader
+    <HRDirectoryProvider>
+      <PortalShell
         brandTo="/hr/dashboard"
-        links={LINKS}
-        statusLabel="HOSPITAL HR"
-        secondaryLinks={[{ label: "Password", to: "/account/security" }]}
-        cta={{ label: "Sign out", onClick: handleSignOut }}
+        roleLabel="Hospital HR"
+        navItems={LINKS}
+        settingsTo="/hr/settings"
+        notificationsTo="/hr/dashboard"
+        onSignOut={handleSignOut}
       />
-
-      <main id="hr-main" className="pnr-main pnr-shell-list" tabIndex={-1}>
-        <Outlet />
-      </main>
-    </div>
+    </HRDirectoryProvider>
   );
 }

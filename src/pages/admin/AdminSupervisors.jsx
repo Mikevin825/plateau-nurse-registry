@@ -34,6 +34,7 @@ export default function AdminSupervisors() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [createdCredentials, setCreatedCredentials] = useState(null);
   const [search, setSearch] = useState("");
+  const [formError, setFormError] = useState("");
 
   const visibleRows = rows.filter((row) =>
     `${row.first_name} ${row.last_name} ${row.email}`
@@ -70,10 +71,19 @@ export default function AdminSupervisors() {
 
   async function createSupervisor(event) {
     event.preventDefault();
-    setBusy(true);
-    setError("");
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form));
+    values.first_name = String(values.first_name || "").trim();
+    values.last_name = String(values.last_name || "").trim();
+    values.email = String(values.email || "").trim().toLowerCase();
+    if (!values.first_name || !values.last_name || !values.email) {
+      setFormError("Enter the supervisor’s first name, last name, and work email.");
+      return;
+    }
+
+    setBusy(true);
+    setFormError("");
+    setError("");
     try {
       await createAdminSupervisor(values, token);
       setCreatedCredentials({
@@ -169,9 +179,15 @@ export default function AdminSupervisors() {
             <h2 style={{ margin: 0, fontSize: "1.25rem", fontWeight: 600 }}>Add a supervisor</h2>
           </div>
 
-          <form onSubmit={createSupervisor} className="pnr-stack-sm">
-            <Input label="First name" name="first_name" autoComplete="given-name" required />
-            <Input label="Last name" name="last_name" autoComplete="family-name" required />
+          <p className="pnr-helper">
+            Set up a reviewer account. The selected role is limited to supervisor permissions.
+          </p>
+
+          <form onSubmit={createSupervisor} className="pnr-stack-sm pnr-supervisor-form">
+            <div className="pnr-supervisor-name-fields">
+              <Input label="First name" name="first_name" autoComplete="given-name" required />
+              <Input label="Last name" name="last_name" autoComplete="family-name" required />
+            </div>
             <Input label="Work email" name="email" type="email" autoComplete="email" required />
             <Input
               label="Temporary password"
@@ -182,6 +198,11 @@ export default function AdminSupervisors() {
               helper="At least 12 characters. Share through a secure channel."
               required
             />
+            {formError && (
+              <div className="pnr-alert tone-bad" role="alert">
+                {formError}
+              </div>
+            )}
             <div style={{ paddingTop: "var(--space-1)" }}>
               <Button type="submit" loading={busy} positiveDot>
                 <ShieldPlus size={16} strokeWidth={1.75} aria-hidden="true" />

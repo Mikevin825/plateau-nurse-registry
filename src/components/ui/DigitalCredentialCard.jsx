@@ -35,7 +35,7 @@ function FieldBlock({ label, value, mono = false }) {
           whiteSpace: "nowrap",
         }}
       >
-        {value || "—"}
+        {value || "Not listed"}
       </div>
     </div>
   );
@@ -47,6 +47,7 @@ export default function DigitalCredentialCard({
   cardRef,
   showVerifyButton = true,
   initialSide = "front",
+  exportMode = false,
 }) {
   const [side, setSide] = useState(initialSide);
   const [qrExpanded, setQrExpanded] = useState(false);
@@ -59,20 +60,20 @@ export default function DigitalCredentialCard({
 
   return (
     <div style={{ display: "grid", gap: "var(--space-4)", justifyItems: "center" }}>
-      {/* Front / Back Toggle */}
-      <div
-        className="pnr-no-print"
-        role="group"
-        aria-label="ID card side"
-        style={{
-          display: "inline-flex",
-          padding: 4,
-          borderRadius: "var(--radius-pill)",
-          background: "var(--bg-soft)",
-          border: "1px solid var(--line)",
-          gap: 4,
-        }}
-      >
+      {!exportMode && (
+        <div
+          className="pnr-no-print"
+          role="group"
+          aria-label="ID card side"
+          style={{
+            display: "inline-flex",
+            padding: 4,
+            borderRadius: "var(--radius-pill)",
+            background: "var(--bg-soft)",
+            border: "1px solid var(--line)",
+            gap: 4,
+          }}
+        >
         <button
           type="button"
           aria-pressed={side === "front"}
@@ -107,11 +108,12 @@ export default function DigitalCredentialCard({
         >
           Back (QR)
         </button>
-      </div>
+        </div>
+      )}
 
-      {/* ID-1 Card Stage (1.586:1 ratio) */}
-      <div className="pnr-id-stage" ref={cardRef}>
-        <div className={`pnr-id-card-flipper ${side === "back" ? "is-back" : ""}`}>
+      {/* ID-1 card stage (1.586:1 ratio) */}
+      <div className={`pnr-id-stage${exportMode ? " pnr-id-export" : ""}`} ref={cardRef}>
+        <div className={`pnr-id-card-flipper${!exportMode && side === "back" ? " is-back" : ""}${exportMode ? " is-export" : ""}`}>
           {/* FRONT FACE */}
           <article
             className="pnr-id-face pnr-id-face-front"
@@ -121,8 +123,8 @@ export default function DigitalCredentialCard({
             <div>
               <div style={{ height: 5, background: "var(--green)" }} aria-hidden="true" />
               <div
+                className="pnr-id-front-header"
                 style={{
-                  padding: "10px 14px 8px",
                   borderBottom: "1px solid var(--line)",
                   display: "flex",
                   alignItems: "center",
@@ -151,20 +153,16 @@ export default function DigitalCredentialCard({
             </div>
 
             <div
+              className="pnr-id-front-body"
               style={{
-                padding: "10px 14px",
                 display: "grid",
-                gridTemplateColumns: "82px minmax(0, 1fr)",
-                gap: 12,
                 alignItems: "center",
                 flex: 1,
               }}
             >
               <div
+                className="pnr-id-front-photo"
                 style={{
-                  width: 82,
-                  height: 102,
-                  borderRadius: 12,
                   overflow: "hidden",
                   border: "1px solid var(--line)",
                   background: "var(--bg-soft)",
@@ -184,29 +182,34 @@ export default function DigitalCredentialCard({
               </div>
 
               <div
+                className="pnr-id-front-fields"
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-                  gap: "7px 10px",
                   minWidth: 0,
                 }}
               >
-                <FieldBlock label="Surname" value={surname.toUpperCase()} />
+                <FieldBlock label="Surname" value={surname === "—" ? "" : surname.toUpperCase()} />
                 <FieldBlock label="Other names" value={otherNames} />
                 <FieldBlock label="Cadre" value={nurse.cadre || "Registered Nurse"} />
-                <FieldBlock label="NMCN Licence" value={nurse.licence_number} mono />
-                <FieldBlock label="Issue date" value={formatDate(nurse.issued_at || nurse.approved_at || nurse.created_at, "Issued")} />
                 <FieldBlock label="Expiry date" value={formatDate(nurse.licence_expiry)} />
-                <div style={{ gridColumn: "1 / -1", minWidth: 0 }}>
-                  <FieldBlock label="Employer" value={nurse.employer || nurse.employer_name || "Not disclosed"} />
-                </div>
+                <FieldBlock label="Issue date" value={formatDate(nurse.issued_at || nurse.approved_at || nurse.created_at, "Issued")} />
+              </div>
+
+              <div className="pnr-id-front-qr">
+                {qrUrl ? (
+                  <img
+                    src={resolveMediaUrl(qrUrl)}
+                    alt={`QR code for NANNM ID ${nurse.nanm_id}`}
+                  />
+                ) : (
+                  <QrCode size={48} strokeWidth={1.4} aria-hidden="true" />
+                )}
               </div>
             </div>
 
             <div
+              className="pnr-id-front-footer"
               style={{
-                padding: "8px 14px",
-                background: "var(--bg-soft)",
                 borderTop: "1px solid var(--line)",
                 display: "flex",
                 alignItems: "center",
@@ -215,15 +218,15 @@ export default function DigitalCredentialCard({
               }}
             >
               <div>
-                <span className="pnr-mono" style={{ fontSize: "0.5625rem", color: "var(--ink-62)", letterSpacing: "0.08em" }}>
-                  NANNM ID{" "}
+                <span className="pnr-mono pnr-id-front-id-label">
+                  PLT-LIC
                 </span>
-                <strong className="pnr-mono" style={{ fontSize: "0.9375rem", letterSpacing: "0.04em" }}>
+                <strong className="pnr-mono pnr-id-front-id-value">
                   {nurse.nanm_id}
                 </strong>
               </div>
-              <span className="pnr-mono" style={{ fontSize: "0.5625rem", color: "var(--green-text)" }}>
-                SCAN QR ON BACK
+              <span className="pnr-mono pnr-id-front-scan-label">
+                SCAN TO VERIFY
               </span>
             </div>
           </article>
@@ -313,15 +316,15 @@ export default function DigitalCredentialCard({
                 NANNM PLATEAU CHAPTER
               </span>
               <span className="pnr-mono" style={{ fontSize: "0.5625rem", color: "var(--green-text)" }}>
-                TEST DATA ONLY
+                VERIFY ONLINE
               </span>
             </div>
           </article>
         </div>
       </div>
 
-      {/* Card Controls */}
-      <div className="pnr-no-print" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "var(--space-2)" }}>
+      {!exportMode && (
+        <div className="pnr-no-print" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "var(--space-2)" }}>
         <Button
           variant="secondary"
           size="compact"
@@ -336,10 +339,11 @@ export default function DigitalCredentialCard({
             Show to verify
           </Button>
         )}
-      </div>
+        </div>
+      )}
 
       {/* Full-screen Show to Verify sheet */}
-      <Dialog
+      {!exportMode && <Dialog
         open={qrExpanded}
         onClose={() => setQrExpanded(false)}
         eyebrow="LIVE QR VERIFICATION"
@@ -373,7 +377,7 @@ export default function DigitalCredentialCard({
             Scanning opens the public verification page for live credential confirmation.
           </p>
         </div>
-      </Dialog>
+      </Dialog>}
     </div>
   );
 }

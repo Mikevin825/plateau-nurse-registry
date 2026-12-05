@@ -1,17 +1,23 @@
 import { Suspense, lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import RoleGuard from "./components/RoleGuard";
+import useAuthUser from "./hooks/useAuthUser";
 import { AppHeader, PageSkeleton } from "./components/ui";
 import WelcomePage from "./pages/WelcomePage";
-import PublicVerify from "./pages/PublicVerify";
-import PublicCard from "./pages/PublicCard";
-import NurseLogin from "./pages/NurseLogin";
-import HospitalLogin from "./pages/HospitalLogin";
-import NurseRegister from "./pages/NurseRegister";
-import HRRegistration from "./pages/HRRegistration";
-import { ForgotPassword, ResetPassword } from "./pages/PasswordRecovery";
-import NotFound from "./pages/NotFound";
 
+const PublicVerify = lazy(() => import("./pages/PublicVerify"));
+const PublicCard = lazy(() => import("./pages/PublicCard"));
+const NurseLogin = lazy(() => import("./pages/NurseLogin"));
+const HospitalLogin = lazy(() => import("./pages/HospitalLogin"));
+const NurseRegister = lazy(() => import("./pages/NurseRegister"));
+const HRRegistration = lazy(() => import("./pages/HRRegistration"));
+const ForgotPassword = lazy(() =>
+  import("./pages/PasswordRecovery").then((module) => ({ default: module.ForgotPassword })),
+);
+const ResetPassword = lazy(() =>
+  import("./pages/PasswordRecovery").then((module) => ({ default: module.ResetPassword })),
+);
+const NotFound = lazy(() => import("./pages/NotFound"));
 const AccountSecurity = lazy(() => import("./pages/AccountSecurity"));
 
 const NurseLayout = lazy(() => import("./components/nurse/NurseLayout"));
@@ -49,6 +55,18 @@ function RouteFallback() {
   );
 }
 
+function AccountSettingsRedirect() {
+  const user = useAuthUser();
+  const settingsPath = {
+    nurse: "/nurse/settings",
+    hr: "/hr/settings",
+    super_admin: "/admin/settings",
+    supervisor: "/admin/settings",
+  }[user?.role] || "/";
+
+  return <Navigate to={settingsPath} replace />;
+}
+
 export default function App() {
   return (
     <Suspense fallback={<RouteFallback />}>
@@ -84,6 +102,7 @@ export default function App() {
           <Route path="licence" element={<LicenceManagement />} />
           <Route path="id-card" element={<DigitalIDCard />} />
           <Route path="notifications" element={<NurseNotifications />} />
+          <Route path="settings" element={<AccountSecurity />} />
         </Route>
 
         {/* Hospital HR Portal */}
@@ -98,8 +117,9 @@ export default function App() {
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<HRDashboard />} />
           <Route path="nurses" element={<HRNurseDirectory />} />
-          <Route path="licences" element={<HRLicenceMonitoring />} />
           <Route path="employment" element={<HREmploymentVerification />} />
+          <Route path="workforce" element={<HRLicenceMonitoring />} />
+          <Route path="licences" element={<Navigate to="/hr/workforce" replace />} />
           <Route path="reports" element={<HRReports />} />
           <Route path="settings" element={<HRSettings />} />
         </Route>
@@ -116,6 +136,7 @@ export default function App() {
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="nurses" element={<AdminNurses />} />
+          <Route path="nurses/:nurseId" element={<AdminNurses />} />
           <Route path="renewals" element={<RenewalReview />} />
           <Route path="hr-registrations" element={<Navigate to="/admin/hr-users?tab=review" replace />} />
           <Route path="hr-users" element={<AdminHRUsers />} />
@@ -143,6 +164,7 @@ export default function App() {
               </RoleGuard>
             }
           />
+          <Route path="settings" element={<AccountSecurity />} />
         </Route>
 
         {/* Shared Account Security */}
@@ -150,7 +172,7 @@ export default function App() {
           path="/account/security"
           element={
             <RoleGuard roles={["nurse", "hr", "super_admin", "supervisor"]}>
-              <AccountSecurity />
+              <AccountSettingsRedirect />
             </RoleGuard>
           }
         />

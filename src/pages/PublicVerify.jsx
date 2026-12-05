@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
-import { Building2, CalendarDays, LockKeyhole, RefreshCw, Search, ShieldCheck } from "lucide-react";
+import { CalendarDays, LockKeyhole, RefreshCw, Search, ShieldCheck } from "lucide-react";
 import { verifyNursePublic } from "../apiService";
 import {
   AppHeader,
@@ -173,7 +173,7 @@ export default function PublicVerify() {
             )}
 
             {!loading && errorKind === "not_found" && (
-              <Card soft style={{ textAlign: "center" }}>
+              <Card soft className="pnr-verification-empty is-unverified" style={{ textAlign: "center" }}>
                 <p style={{ margin: 0, fontWeight: 500, color: "var(--ink)" }}>
                   No nurse found with this ID.
                 </p>
@@ -184,7 +184,7 @@ export default function PublicVerify() {
             )}
 
             {!loading && errorKind === "rate_limited" && (
-              <Card soft style={{ textAlign: "center" }}>
+              <Card soft className="pnr-verification-empty is-limited" style={{ textAlign: "center" }}>
                 <p style={{ margin: 0, fontWeight: 500, color: "var(--warn-fg)" }}>
                   Too many checks right now. Wait a moment and try again.
                 </p>
@@ -192,7 +192,7 @@ export default function PublicVerify() {
             )}
 
             {!loading && errorKind === "network_error" && (
-              <Card soft className="pnr-stack-sm" style={{ textAlign: "center", alignItems: "center" }}>
+              <Card soft className="pnr-verification-empty is-error pnr-stack-sm" style={{ textAlign: "center", alignItems: "center" }}>
                 <p style={{ margin: 0, fontWeight: 500, color: "var(--bad-fg)" }}>
                   Could not reach the registry. Check your connection and retry.
                 </p>
@@ -215,7 +215,7 @@ export default function PublicVerify() {
             )}
 
             {!loading && result && (
-              <Card>
+              <Card className={`pnr-verification-result is-${result.publicMeta.tone}`}>
                 <div
                   style={{
                     display: "flex",
@@ -268,18 +268,6 @@ export default function PublicVerify() {
                       {result.publicMeta.label}
                     </dd>
                   </div>
-
-                  {(result.employer || result.employer_name) && (
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-3)" }}>
-                      <dt style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: "0.875rem", color: "var(--ink-62)" }}>
-                        <Building2 size={16} strokeWidth={1.75} aria-hidden="true" />
-                        Employer
-                      </dt>
-                      <dd style={{ margin: 0, fontSize: "0.875rem", fontWeight: 500, textAlign: "right" }}>
-                        {result.employer || result.employer_name}
-                      </dd>
-                    </div>
-                  )}
 
                   {result.licence_expiry && (
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-3)" }}>

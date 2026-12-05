@@ -1,15 +1,6 @@
 import { useEffect, useState } from "react";
-import { createClient } from "@supabase/supabase-js";
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(/\/$/, "");
-
-const supabaseUrl = import.meta.env.VITE_SUPABASE_PROJECT_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-export const supabase =
-  supabaseUrl && supabaseAnonKey && /^https?:\/\//i.test(supabaseUrl)
-    ? createClient(supabaseUrl, supabaseAnonKey)
-    : null;
 
 export const resolveMediaUrl = (url) => {
   if (!url) return "";
@@ -142,10 +133,34 @@ export const resubmitNurseApplication = (formData, token, onProgress) => {
   return request("/nurse/resubmit/", { token, method: "PATCH", body: formData });
 };
 export const getNurseDocument = async (id, token) => {
-  const response = await fetch(`${API_BASE}/nurse/documents/${id}/content/`, {
-    headers: { Authorization: `Token ${token}` },
+  if (!id) throw new Error("This history entry does not include a document ID.");
+  const response = await fetch(`${API_BASE}/nurse/documents/${encodeURIComponent(id)}/content/`, {
+    headers: {
+      Authorization: `Token ${token}`,
+      Accept: "application/pdf, image/*, */*",
+    },
   });
-  if (!response.ok) throw buildApiError(response.status, null, "Could not open this document.");
+  if (!response.ok) {
+    const contentType = response.headers.get("content-type") || "";
+    let payload = null;
+    if (contentType.includes("application/json")) {
+      try {
+        payload = await response.json();
+      } catch {
+        payload = null;
+      }
+    }
+
+    const fallback =
+      response.status === 401
+        ? "Your session has expired. Sign in again to view this document."
+        : response.status === 403
+          ? "You do not have permission to view this document."
+          : response.status === 404
+            ? "This document is no longer available."
+            : `The registry could not open this document (HTTP ${response.status}).`;
+    throw buildApiError(response.status, payload, fallback);
+  }
   return response.blob();
 };
 export const markNurseNotificationsRead = (ids, token) =>

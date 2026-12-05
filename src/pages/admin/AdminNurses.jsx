@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
   Check,
@@ -21,7 +21,6 @@ import {
   getAdminDocument,
   getAdminNurseDetail,
   getAdminNurses,
-  getCurrentUser,
   getEmployerOptions,
   resolveMediaUrl,
   reviewAdminNurse,
@@ -42,6 +41,7 @@ import {
   Textarea,
   useToast,
 } from "../../components/ui";
+import useAuthUser from "../../hooks/useAuthUser";
 import { downloadCsvFile, formatDate } from "../../lib/format";
 
 const getToken = () => localStorage.getItem("token");
@@ -85,7 +85,10 @@ function buildInitialFieldReviews(nurse) {
 }
 
 export default function AdminNurses() {
+  const navigate = useNavigate();
+  const { nurseId: routeNurseId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
+  const user = useAuthUser();
   const status = searchParams.get("status") || "";
 
   const [employers, setEmployers] = useState([]);
@@ -108,6 +111,7 @@ export default function AdminNurses() {
   // Read-only detail & field-level review sheet (#1, #2, #3, #4)
   const [detailRow, setDetailRow] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState("");
   const [fieldReviews, setFieldReviews] = useState({});
   const [generalComment, setGeneralComment] = useState("");
   const [autoAdvance, setAutoAdvance] = useState(true);
@@ -117,7 +121,7 @@ export default function AdminNurses() {
   const [isCreating, setIsCreating] = useState(false);
 
   const [busy, setBusy] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const isAdmin = user?.role === "super_admin";
   const [confirmAction, setConfirmAction] = useState(null); // { row, action }
   const [deleteTarget, setDeleteTarget] = useState(null);
   const { showToast } = useToast();
@@ -182,12 +186,22 @@ export default function AdminNurses() {
   }, [search, status, employerFilter, ordering, page, queryKey, applyResponse]);
 
   useEffect(() => {
+    let active = true;
     getEmployerOptions()
-      .then((list) => setEmployers(Array.isArray(list) ? list : []))
-      .catch(() => setEmployers([]));
-    getCurrentUser(getToken())
-      .then((user) => setIsAdmin(user.role === "super_admin"))
-      .catch(() => {});
+      .then((list) => {
+        if (active) setEmployers(Array.isArray(list) ? list : []);
+      })
+      .catch((err) => {
+        if (active) {
+          setFetchState((prev) => ({
+            ...prev,
+            error: prev.error || err.message || "Could not load hospital filters.",
+          }));
+        }
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const loading = fetchState.key !== queryKey;
@@ -206,35 +220,57 @@ export default function AdminNurses() {
     return copy;
   }, [rows, ordering]);
 
-  async function openDetail(row) {
-    setDetailRow(row);
-    setFieldReviews(buildInitialFieldReviews(row));
-    setGeneralComment(row.general_comment || "");
+  function openDetail(row) {
+    navigate(`/admin/nurses/${row.id}`);
+  }
+
+  useEffect(() => {
+    if (!routeNurseId) {
+      setDetailRow(null);
+      setDetailError("");
+      setDetailLoading(false);
+      return undefined;
+    }
+
+    let active = true;
     setDetailLoading(true);
-    try {
-      const full = await getAdminNurseDetail(row.id, getToken());
-      if (full && full.id) {
+    setDetailError("");
+    getAdminNurseDetail(routeNurseId, getToken())
+      .then((full) => {
+        if (!active) return;
         setDetailRow(full);
         setFieldReviews(buildInitialFieldReviews(full));
         setGeneralComment(full.general_comment || "");
-      }
-    } catch {
-      // Fallback gracefully to row data if detail endpoint isn't deployed yet
-    } finally {
-      setDetailLoading(false);
-    }
-  }
+      })
+      .catch((err) => {
+        if (!active) return;
+        setDetailRow(null);
+        setDetailError(err.message || "Could not load this nurse application.");
+      })
+      .finally(() => {
+        if (active) setDetailLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [routeNurseId]);
+
+  const closeDetails = useCallback(() => {
+    const query = searchParams.toString();
+    navigate(`/admin/nurses${query ? `?${query}` : ""}`);
+  }, [navigate, searchParams]);
 
   function advanceToNextPending(currentId) {
     if (!autoAdvance) {
-      setDetailRow(null);
+      closeDetails();
       return;
     }
     const next = sortedRows.find((r) => r.id !== currentId && r.record_status === "pending");
     if (next) {
-      openDetail(next);
+      navigate(`/admin/nurses/${next.id}`);
     } else {
-      setDetailRow(null);
+      closeDetails();
     }
   }
 
@@ -314,6 +350,7 @@ export default function AdminNurses() {
       setDetailRow(null);
       setEditTarget(null);
       await refresh();
+      if (routeNurseId) closeDetails();
       showToast(`Deleted ${deletedName} permanently.`);
     } catch (err) {
       showToast(err.message || "Could not delete nurse.", { tone: "error" });
@@ -375,7 +412,8 @@ export default function AdminNurses() {
     (detailRow?.documents || []).find((d) => d.document_type === "selfie")?.id;
 
   return (
-    <div className="pnr-stack-lg">
+    <div className={`pnr-stack-lg pnr-admin-nurses${routeNurseId ? " is-detail-route" : ""}`}>
+      <div className="pnr-admin-nurse-list pnr-stack-lg">
       <header style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "var(--space-4)" }}>
         <div className="pnr-stack-sm">
           <h1 className="pnr-title">
@@ -670,11 +708,13 @@ export default function AdminNurses() {
           ]}
         />
       )}
+      </div>
 
       {/* DEDICATED READ-ONLY NURSE RECORD DETAIL VIEW + PER-FIELD REVIEW (#1, #2, #3, #4) */}
       <Dialog
-        open={Boolean(detailRow)}
-        onClose={() => setDetailRow(null)}
+        open={Boolean(routeNurseId) || Boolean(detailRow)}
+        onClose={closeDetails}
+        page={Boolean(routeNurseId)}
         wide
         eyebrow="NURSE RECORD DETAIL"
         title={detailRow?.full_name || ""}
@@ -684,6 +724,12 @@ export default function AdminNurses() {
             : ""
         }
       >
+        {detailLoading && !detailRow && <PageSkeleton cards={2} />}
+        {detailError && (
+          <div className="pnr-alert tone-bad" role="alert">
+            {detailError}
+          </div>
+        )}
         {detailRow && (
           <div className="pnr-stack-lg">
             {/* Top Status + Separate Admin Edit Action */}
@@ -710,9 +756,9 @@ export default function AdminNurses() {
                     size="compact"
                     onClick={() => {
                       const target = detailRow;
-                      setDetailRow(null);
                       setEditTarget(target);
                       setIsCreating(false);
+                      closeDetails();
                     }}
                   >
                     <Pencil size={14} strokeWidth={1.75} aria-hidden="true" />

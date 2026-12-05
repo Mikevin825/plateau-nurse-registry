@@ -3,6 +3,8 @@ import { Navigate, useLocation } from "react-router-dom";
 import { ShieldAlert } from "lucide-react";
 import { getCurrentUser } from "../apiService";
 import { AppHeader, Button, EmptyState, PageSkeleton } from "./ui";
+import AuthUserProvider from "./AuthUserProvider";
+import useAuthUser from "../hooks/useAuthUser";
 
 function homeForRole(role) {
   if (role === "nurse") return "/nurse/dashboard";
@@ -14,10 +16,11 @@ function homeForRole(role) {
 export default function RoleGuard({ roles, children, redirectTo = "/nurse/login" }) {
   const token = localStorage.getItem("token");
   const location = useLocation();
+  const inheritedUser = useAuthUser();
   const [authState, setAuthState] = useState({ token: null, user: null, invalid: false });
 
   useEffect(() => {
-    if (!token) return undefined;
+    if (!token || inheritedUser) return undefined;
     let active = true;
     getCurrentUser(token)
       .then((result) => {
@@ -30,13 +33,13 @@ export default function RoleGuard({ roles, children, redirectTo = "/nurse/login"
     return () => {
       active = false;
     };
-  }, [token]);
+  }, [token, inheritedUser]);
 
   if (!token) {
     return <Navigate to={redirectTo} replace state={{ from: location }} />;
   }
 
-  const loading = authState.token !== token;
+  const loading = !inheritedUser && authState.token !== token;
   if (loading) {
     return (
       <div className="pnr-plain-page">
@@ -48,12 +51,12 @@ export default function RoleGuard({ roles, children, redirectTo = "/nurse/login"
     );
   }
 
-  if (authState.invalid || !authState.user) {
+  const user = inheritedUser || (authState.token === token ? authState.user : null);
+  if (authState.invalid || !user) {
     const expiredTarget = redirectTo.includes("?") ? `${redirectTo}&expired=1` : `${redirectTo}?expired=1`;
     return <Navigate to={expiredTarget} replace state={{ from: location }} />;
   }
 
-  const user = authState.user;
   if (!roles.includes(user.role)) {
     return (
       <div className="pnr-plain-page">
@@ -80,5 +83,5 @@ export default function RoleGuard({ roles, children, redirectTo = "/nurse/login"
     );
   }
 
-  return children;
+  return <AuthUserProvider user={user}>{children}</AuthUserProvider>;
 }

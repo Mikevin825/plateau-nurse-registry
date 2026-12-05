@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { ExternalLink, FileText, ZoomIn, ZoomOut } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ExternalLink, FileText, RotateCw, ZoomIn, ZoomOut } from "lucide-react";
 import Button from "./Button";
 import Skeleton from "./Skeleton";
 
@@ -11,18 +11,25 @@ export default function DocumentPreview({
   title = "Document",
   fetchBlob,
   directUrl,
+  previewKey,
   alt = "Uploaded document preview",
 }) {
   const [state, setState] = useState({ key: null, url: "", mime: "", error: "" });
   const [zoom, setZoom] = useState(1);
-  const sourceKey = directUrl || (fetchBlob ? "blob" : "none");
+  const [attempt, setAttempt] = useState(0);
+  const fetchBlobRef = useRef(fetchBlob);
+  const sourceKey = directUrl || previewKey || (fetchBlob ? "blob" : "none");
 
   useEffect(() => {
-    if (directUrl || !fetchBlob) return undefined;
+    fetchBlobRef.current = fetchBlob;
+  }, [fetchBlob]);
+
+  useEffect(() => {
+    if (directUrl || !fetchBlobRef.current) return undefined;
     let active = true;
     let objectUrl = "";
 
-    fetchBlob()
+    fetchBlobRef.current()
       .then((blob) => {
         if (!active) return;
         objectUrl = URL.createObjectURL(blob);
@@ -48,7 +55,7 @@ export default function DocumentPreview({
       active = false;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [directUrl, fetchBlob, sourceKey]);
+  }, [attempt, directUrl, sourceKey]);
 
   const url = directUrl || (state.key === sourceKey ? state.url : "");
   const loading = !directUrl && Boolean(fetchBlob) && state.key !== sourceKey;
@@ -61,8 +68,21 @@ export default function DocumentPreview({
 
   if (error) {
     return (
-      <div className="pnr-alert tone-bad" role="alert">
+      <div className="pnr-alert tone-bad" role="alert" style={{ justifyContent: "space-between", alignItems: "center" }}>
         <span>{error}</span>
+        {fetchBlob && (
+          <Button
+            variant="secondary"
+            size="compact"
+            onClick={() => {
+              setState({ key: null, url: "", mime: "", error: "" });
+              setAttempt((value) => value + 1);
+            }}
+          >
+            <RotateCw size={15} strokeWidth={1.75} aria-hidden="true" />
+            Retry
+          </Button>
+        )}
       </div>
     );
   }
@@ -116,30 +136,22 @@ export default function DocumentPreview({
       </div>
 
       {isPdf ? (
-        <div
-          style={{
-            border: "1px solid var(--line)",
-            borderRadius: "var(--radius-input)",
-            background: "var(--bg-soft)",
-            padding: "var(--space-4)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "var(--space-3)",
-          }}
-        >
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: "0.875rem", fontWeight: 500 }}>
-            <FileText size={18} strokeWidth={1.75} aria-hidden="true" />
-            PDF Document
-          </span>
-          <a
-            href={url}
-            target="_blank"
-            rel="noreferrer"
-            style={{ fontSize: "0.875rem", fontWeight: 600, color: "var(--green-text)" }}
-          >
-            View PDF
-          </a>
+        <div className="pnr-pdf-preview">
+          <div className="pnr-pdf-preview-toolbar">
+            <span>
+              <FileText size={17} strokeWidth={1.75} aria-hidden="true" />
+              PDF document
+            </span>
+            <a href={url} target="_blank" rel="noreferrer">
+              Open in new tab
+            </a>
+          </div>
+          <iframe
+            title={`${title} PDF preview`}
+            src={url}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+          />
         </div>
       ) : (
         <div

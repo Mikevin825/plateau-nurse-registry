@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Bell, CreditCard, FileCheck2, LayoutDashboard, UserRound } from "lucide-react";
 import { getNurseActivity, logout } from "../../apiService";
-import { AppHeader } from "../ui";
+import PortalShell from "../PortalShell";
 
 const READ_KEY = "pnr_nurse_read_ids_v1";
 
 function countUnread(activity) {
+  if (Number.isFinite(activity?.unread_count)) return activity.unread_count;
   try {
     const read = new Set(JSON.parse(localStorage.getItem(READ_KEY) || "[]"));
     const allIds = [
-      ...(activity?.documents || []).map((d) => `document-${d.id}-${d.decision}`),
-      ...(activity?.notifications || []).map((n) => `notification-${n.id}-${n.status}`),
+      ...(activity?.documents || []).map((document) => `document-${document.id}-${document.decision}`),
+      ...(activity?.notifications || []).map((notification) => `notification-${notification.id}-${notification.status}`),
     ];
     return allIds.filter((id) => !read.has(id)).length;
   } catch {
@@ -21,7 +23,7 @@ function countUnread(activity) {
 export default function NurseLayout() {
   const navigate = useNavigate();
   const location = useLocation();
-  const isHome = location.pathname === "/nurse/dashboard";
+  const isNotificationsPage = location.pathname === "/nurse/notifications";
   const [unread, setUnread] = useState(0);
   const token = localStorage.getItem("token");
 
@@ -36,7 +38,7 @@ export default function NurseLayout() {
     return () => {
       active = false;
     };
-  }, [token, location.pathname]);
+  }, [token, isNotificationsPage]);
 
   function handleSignOut() {
     logout(token)
@@ -48,30 +50,22 @@ export default function NurseLayout() {
   }
 
   const links = [
-    { label: "Home", to: "/nurse/dashboard", end: true },
-    { label: "ID card", to: "/nurse/id-card" },
-    { label: "Licence", to: "/nurse/licence" },
-    { label: "Profile", to: "/nurse/profile" },
-    { label: "Updates", to: "/nurse/notifications", badge: unread },
+    { label: "Dashboard", to: "/nurse/dashboard", end: true, Icon: LayoutDashboard },
+    { label: "ID card", to: "/nurse/id-card", Icon: CreditCard },
+    { label: "Licence", to: "/nurse/licence", Icon: FileCheck2 },
+    { label: "Profile", to: "/nurse/profile", Icon: UserRound },
+    { label: "Notifications", to: "/nurse/notifications", Icon: Bell, badge: unread },
   ];
 
   return (
-    <div className={isHome ? "pnr-ambient-page" : "pnr-plain-page"}>
-      <a className="skip-link" href="#nurse-main">
-        Skip to content
-      </a>
-
-      <AppHeader
-        brandTo="/nurse/dashboard"
-        links={links}
-        statusLabel="NURSE PORTAL"
-        secondaryLinks={[{ label: "Password", to: "/account/security" }]}
-        cta={{ label: "Sign out", onClick: handleSignOut }}
-      />
-
-      <main id="nurse-main" className="pnr-main pnr-shell-list" tabIndex={-1}>
-        <Outlet />
-      </main>
-    </div>
+    <PortalShell
+      brandTo="/nurse/dashboard"
+      roleLabel="Nurse Portal"
+      navItems={links}
+      settingsTo="/nurse/settings"
+      notificationsTo="/nurse/notifications"
+      notificationCount={unread}
+      onSignOut={handleSignOut}
+    />
   );
 }

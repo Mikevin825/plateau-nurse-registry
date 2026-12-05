@@ -1,43 +1,38 @@
-import { useEffect, useState } from "react";
-import { Outlet, useNavigate } from "react-router-dom";
-import { getCurrentUser, logout } from "../../apiService";
-import { AppHeader } from "../ui";
+import { useNavigate } from "react-router-dom";
+import { logout } from "../../apiService";
+import {
+  FileCheck2,
+  LayoutDashboard,
+  Users,
+  UserRoundCog,
+  Building2,
+  ScrollText,
+} from "lucide-react";
+import PortalShell from "../PortalShell";
+import useAuthUser from "../../hooks/useAuthUser";
 
 const BASE_LINKS = [
-  { label: "Overview", to: "/admin/dashboard", end: true },
-  { label: "Nurses", to: "/admin/nurses" },
-  { label: "Renewals", to: "/admin/renewals" },
-  { label: "Hospital HR", to: "/admin/hr-users" },
+  { label: "Overview", to: "/admin/dashboard", end: true, Icon: LayoutDashboard },
+  { label: "Nurses", to: "/admin/nurses", Icon: Users },
+  { label: "Renewals", to: "/admin/renewals", Icon: FileCheck2 },
+  { label: "Hospital HR", to: "/admin/hr-users", Icon: Building2 },
 ];
 
 export default function AdminLayout() {
   const navigate = useNavigate();
-  const [role, setRole] = useState("");
+  const user = useAuthUser();
+  const role = user?.role || "";
   const token = localStorage.getItem("token");
-
-  useEffect(() => {
-    let active = true;
-    getCurrentUser(token)
-      .then((user) => {
-        if (active) setRole(user.role);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [token]);
 
   const links =
     role === "super_admin"
       ? [
           ...BASE_LINKS,
-          { label: "Hospitals", to: "/admin/hospitals" },
-          { label: "Supervisors", to: "/admin/supervisors" },
-          { label: "Audit log", to: "/admin/audit-log" },
+          { label: "Hospitals", to: "/admin/hospitals", Icon: Building2 },
+          { label: "Supervisors", to: "/admin/supervisors", Icon: UserRoundCog },
+          { label: "Audit log", to: "/admin/audit-log", Icon: ScrollText },
         ]
       : BASE_LINKS;
-
-  const statusLabel = role === "super_admin" ? "SUPER ADMIN" : "SUPERVISOR";
 
   function handleSignOut() {
     logout(token)
@@ -49,22 +44,13 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="pnr-plain-page">
-      <a className="skip-link" href="#admin-main">
-        Skip to content
-      </a>
-
-      <AppHeader
-        brandTo="/admin/dashboard"
-        links={links}
-        statusLabel={statusLabel}
-        secondaryLinks={[{ label: "Password", to: "/account/security" }]}
-        cta={{ label: "Sign out", onClick: handleSignOut }}
-      />
-
-      <main id="admin-main" className="pnr-main pnr-shell-list" tabIndex={-1}>
-        <Outlet />
-      </main>
-    </div>
+    <PortalShell
+      brandTo="/admin/dashboard"
+      roleLabel={role === "super_admin" ? "Super Admin" : "Supervisor"}
+      navItems={links}
+      settingsTo="/admin/settings"
+      notificationsTo="/admin/dashboard"
+      onSignOut={handleSignOut}
+    />
   );
 }

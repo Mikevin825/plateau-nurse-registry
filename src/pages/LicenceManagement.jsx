@@ -348,7 +348,8 @@ export default function LicenceManagement() {
 
             <DocumentPreview
               title="Uploaded file"
-              fetchBlob={() => getNurseDocument(selectedDoc.id, token)}
+              fetchBlob={() => getNurseDocument(selectedDoc.document_id || selectedDoc.id, token)}
+              previewKey={selectedDoc.document_id || selectedDoc.id}
               alt="Submitted licence document"
             />
           </div>

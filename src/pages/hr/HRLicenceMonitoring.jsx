@@ -39,12 +39,10 @@ export default function HRLicenceMonitoring() {
     <div className="pnr-stack-lg">
       <header style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "var(--space-4)" }}>
         <div className="pnr-stack-sm">
-          <span className="pnr-mono-label is-positive">COMPLIANCE</span>
-          <h1 className="pnr-title">
-            Licence <span className="pnr-serif-accent">monitoring.</span>
-          </h1>
+          <span className="pnr-mono-label is-positive">WORKFORCE</span>
+          <h1 className="pnr-title">Workforce management</h1>
           <p className="pnr-lead">
-            Track active, expiring, and expired licences across your institution.
+            Review workers associated with your institution and monitor their licence status.
           </p>
         </div>
 

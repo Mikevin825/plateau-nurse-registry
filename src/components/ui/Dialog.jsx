@@ -10,13 +10,14 @@ export function Dialog({
   eyebrow,
   description,
   wide = false,
+  page = false,
   children,
 }) {
   const titleId = useId();
   const panelRef = useRef(null);
 
   useEffect(() => {
-    if (!open) return undefined;
+    if (!open || page) return undefined;
     const prevFocus = document.activeElement;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -36,9 +37,31 @@ export function Dialog({
         prevFocus.focus();
       }
     };
-  }, [open, onClose]);
+  }, [open, onClose, page]);
 
   if (!open) return null;
+
+  if (page) {
+    return (
+      <section className="pnr-detail-page" aria-labelledby={titleId}>
+        <div className="pnr-detail-page-heading">
+          <div>
+            {eyebrow && (
+              <div className="pnr-mono-label is-positive" style={{ marginBottom: 6 }}>
+                {eyebrow}
+              </div>
+            )}
+            <h2 id={titleId}>{title}</h2>
+            {description && <p className="pnr-helper">{description}</p>}
+          </div>
+          <Button variant="secondary" size="compact" onClick={onClose}>
+            Back to records
+          </Button>
+        </div>
+        {children}
+      </section>
+    );
+  }
 
   return (
     <div
