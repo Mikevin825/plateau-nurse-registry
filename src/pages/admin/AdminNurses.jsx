@@ -414,7 +414,7 @@ export default function AdminNurses() {
   return (
     <div className={`pnr-stack-lg pnr-admin-nurses${routeNurseId ? " is-detail-route" : ""}`}>
       <div className="pnr-admin-nurse-list pnr-stack-lg">
-      <header style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "var(--space-4)" }}>
+      <header className="pnr-page-heading">
         <div className="pnr-stack-sm">
           <h1 className="pnr-title">
             Nurse <span className="pnr-serif-accent">registry.</span>

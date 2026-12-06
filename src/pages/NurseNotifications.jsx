@@ -108,15 +108,7 @@ export default function NurseNotifications() {
       className="pnr-stack-lg"
       style={{ maxWidth: 720, marginInline: "auto" }}
     >
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "flex-end",
-          justifyContent: "space-between",
-          gap: "var(--space-3)",
-        }}
-      >
+      <header className="pnr-page-heading">
         <div className="pnr-stack-sm">
           <span className="pnr-mono-label is-positive">UPDATES</span>
           <h1 className="pnr-title">
@@ -148,7 +140,7 @@ export default function NurseNotifications() {
             </Button>
           )}
         </div>
-      </div>
+      </header>
 
       {error && (
         <div className="pnr-alert tone-bad" role="alert">

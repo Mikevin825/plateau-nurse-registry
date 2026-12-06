@@ -80,6 +80,7 @@ export function Dialog({
         tabIndex={-1}
       >
         <div
+          className="pnr-dialog-heading"
           style={{
             display: "flex",
             alignItems: "flex-start",
@@ -190,6 +191,7 @@ function ConfirmFormBody({
       )}
 
       <div
+        className="pnr-dialog-actions"
         style={{
           display: "flex",
           flexWrap: "wrap",

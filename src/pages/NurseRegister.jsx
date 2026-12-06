@@ -846,15 +846,7 @@ export default function NurseRegister() {
                   </div>
                 )}
 
-                <div
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    justifyContent: "space-between",
-                    gap: "var(--space-3)",
-                    paddingTop: "var(--space-2)",
-                  }}
-                >
+                <div className="pnr-registration-actions">
                   {step > 0 ? (
                     <Button
                       variant="secondary"

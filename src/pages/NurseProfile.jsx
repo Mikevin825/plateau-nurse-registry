@@ -94,15 +94,7 @@ export default function NurseProfile() {
       className="pnr-stack-lg"
       style={{ maxWidth: 880, marginInline: "auto" }}
     >
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "flex-end",
-          justifyContent: "space-between",
-          gap: "var(--space-3)",
-        }}
-      >
+      <header className="pnr-page-heading">
         <div className="pnr-stack-sm">
           <span className="pnr-mono-label is-positive">NURSE PROFILE</span>
           <h1 className="pnr-title">
@@ -123,7 +115,7 @@ export default function NurseProfile() {
             Change password
           </Button>
         </div>
-      </div>
+      </header>
 
       <Card>
         <div

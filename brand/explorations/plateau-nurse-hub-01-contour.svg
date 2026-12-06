@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1080" role="img" aria-labelledby="title desc">
+  <title id="title">Plateau Nurse Hub — Direction 01: Contour</title>
+  <desc id="desc">A plateau-inspired contour mark in a green tile, shown as a logo lockup, at three sizes, in monochrome and reversed, and in an app header and ID card mockup.</desc>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#35b969"/>
+      <stop offset="1" stop-color="#0e7a2c"/>
+    </linearGradient>
+    <linearGradient id="tileSmall" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#35b969"/>
+      <stop offset="1" stop-color="#0e7a2c"/>
+    </linearGradient>
+    <linearGradient id="dark" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#17251d"/>
+      <stop offset="1" stop-color="#0c1410"/>
+    </linearGradient>
+    <g id="contour" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M25 67h15V53h14V42h17v12h14v13h15"/>
+      <path d="M32 79h18m8 0h26m8 0h11"/>
+    </g>
+    <g id="tile-mark">
+      <rect width="128" height="128" rx="36" fill="url(#tile)"/>
+      <path d="M8 35C34 15 92 14 120 31" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="8" stroke-linecap="round"/>
+      <use href="#contour" transform="translate(0 0)" color="#fff" stroke-width="7"/>
+    </g>
+    <g id="mini-mark">
+      <rect width="128" height="128" rx="36" fill="url(#tileSmall)"/>
+      <use href="#contour" color="#fff" stroke-width="7"/>
+    </g>
+    <g id="mono-mark">
+      <rect width="128" height="128" rx="36" fill="#0f0f10"/>
+      <use href="#contour" color="#fff" stroke-width="7"/>
+    </g>
+    <g id="reverse-mark">
+      <rect width="128" height="128" rx="36" fill="#fff"/>
+      <use href="#contour" color="#0e7a2c" stroke-width="7"/>
+    </g>
+    <style>
+      .ui { font-family: "Inter Tight", Inter, Arial, sans-serif; }
+      .round { font-family: Fredoka, "Trebuchet MS", sans-serif; }
+      .ink { fill: #132019; }
+      .muted { fill: #607066; }
+      .label { font-size: 13px; font-weight: 700; letter-spacing: 1.7px; }
+      .brand { font-size: 43px; font-weight: 700; letter-spacing: -1.7px; }
+      .tiny { font-size: 12px; font-weight: 600; letter-spacing: .5px; }
+    </style>
+  </defs>
+  <rect width="1440" height="1080" fill="#f3f6f3"/>
+  <text x="64" y="58" class="ui label" fill="#177a2e">PLATEAU NURSE HUB · IDENTITY EXPLORATION</text>
+  <text x="1376" y="58" text-anchor="end" class="ui tiny muted">01 / CONTOUR</text>
+  <text x="64" y="125" class="ui ink" font-size="38" font-weight="700" letter-spacing="-1">A steady point of reference.</text>
+  <text x="64" y="160" class="ui muted" font-size="17">Reference pattern: bold rounded wordmark, green dot accent and compact app tile. Plateau contour supplies the metaphor.</text>
+
+  <rect x="64" y="196" width="1312" height="250" rx="24" fill="#fff"/>
+  <text x="96" y="234" class="ui label" fill="#607066">PRIMARY LOCKUP</text>
+  <g transform="translate(108 266) scale(1.02)">
+    <use href="#tile-mark"/>
+  </g>
+  <text x="262" y="355" class="ui brand ink">Plateau Nurse Hub<tspan fill="#1f9a3a">.</tspan></text>
+  <text x="96" y="420" class="ui tiny muted">Rounded-square tile · green gradient · contour glyph · one green accent</text>
+  <line x1="760" y1="226" x2="760" y2="416" stroke="#e5ebe6"/>
+  <text x="808" y="254" class="ui label" fill="#607066">TILE SIZE SYSTEM</text>
+  <g transform="translate(814 278) scale(1)">
+    <use href="#mini-mark"/>
+  </g>
+  <text x="878" y="428" class="ui tiny muted">128 px</text>
+  <g transform="translate(1010 326) scale(.25)">
+    <use href="#mini-mark"/>
+  </g>
+  <text x="1008" y="428" class="ui tiny muted">32 px</text>
+  <g transform="translate(1164 334) scale(.125)">
+    <use href="#mini-mark"/>
+  </g>
+  <text x="1148" y="428" class="ui tiny muted">16 px</text>
+  <text x="1230" y="340" class="ui muted" font-size="13">Clear at 16 px.</text>
+
+  <text x="64" y="500" class="ui label" fill="#607066">SINGLE-COLOUR</text>
+  <rect x="64" y="520" width="390" height="142" rx="20" fill="#fff"/>
+  <g transform="translate(94 542) scale(.75)">
+    <use href="#mono-mark"/>
+  </g>
+  <text x="208" y="610" class="ui" font-size="24" font-weight="700" fill="#0f0f10">Plateau Nurse Hub<tspan fill="#0e7a2c">.</tspan></text>
+  <text x="482" y="500" class="ui label" fill="#607066">REVERSED ON DARK</text>
+  <rect x="482" y="520" width="390" height="142" rx="20" fill="url(#dark)"/>
+  <g transform="translate(512 542) scale(.75)">
+    <use href="#reverse-mark"/>
+  </g>
+  <text x="626" y="610" class="ui" font-size="24" font-weight="700" fill="#fff">Plateau Nurse Hub<tspan fill="#65d887">.</tspan></text>
+
+  <text x="900" y="500" class="ui label" fill="#607066">APP HEADER</text>
+  <rect x="900" y="520" width="476" height="142" rx="20" fill="#fff" stroke="#e2e9e3"/>
+  <g transform="translate(926 554) scale(.38)">
+    <use href="#mini-mark"/>
+  </g>
+  <text x="986" y="600" class="ui" font-size="19" font-weight="700" fill="#132019">Plateau Nurse Hub<tspan fill="#1f9a3a">.</tspan></text>
+  <text x="986" y="625" class="ui tiny muted">Dashboard   Applications   Reports</text>
+
+  <text x="64" y="714" class="ui label" fill="#607066">ID CARD APPLICATION</text>
+  <rect x="64" y="736" width="1312" height="274" rx="24" fill="#fff" stroke="#e3e9e4"/>
+  <rect x="64" y="736" width="1312" height="9" rx="4" fill="#1f9a3a"/>
+  <g transform="translate(96 770) scale(.44)">
+    <use href="#mini-mark"/>
+  </g>
+  <text x="164" y="800" class="ui" font-size="19" font-weight="700" fill="#132019">Plateau Nurse Hub<tspan fill="#1f9a3a">.</tspan></text>
+  <text x="164" y="824" class="ui tiny muted">NURSE IDENTITY</text>
+  <rect x="98" y="864" width="92" height="92" rx="20" fill="#eef5ef"/>
+  <text x="144" y="918" text-anchor="middle" class="ui" font-size="14" font-weight="700" fill="#607066">PHOTO</text>
+  <text x="220" y="882" class="ui tiny muted">NAME</text>
+  <text x="220" y="910" class="ui" font-size="21" font-weight="700" fill="#132019">Nurse name</text>
+  <text x="220" y="942" class="ui tiny muted">PLT-LIC  ·  VERIFIED PROFESSIONAL</text>
+  <rect x="1220" y="790" width="106" height="106" rx="12" fill="#f6f8f6" stroke="#dfe7df"/>
+  <path d="M1240 810h18v18h-18zm32 0h18v18h-18zm-32 32h18v18h-18zm38-2h10v10h-10zm-4 22h18v18h-18z" fill="#173c25"/>
+  <text x="1273" y="922" text-anchor="middle" class="ui tiny muted">QR VERIFY</text>
+  <text x="64" y="1050" class="ui tiny muted">Not an association seal · leave a separate clear area for NANNM’s official mark.</text>
+  <text x="1376" y="1050" text-anchor="end" class="ui tiny" fill="#177a2e">CONCEPT — NOT FINAL ART</text>
+</svg>

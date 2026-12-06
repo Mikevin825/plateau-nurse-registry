@@ -126,7 +126,7 @@ export default function AdminHospitals() {
 
   return (
     <div className="pnr-stack-lg">
-      <header style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "var(--space-4)" }}>
+      <header className="pnr-page-heading">
         <div className="pnr-stack-sm">
           <h1 className="pnr-title">
             Approved <span className="pnr-serif-accent">hospitals.</span>

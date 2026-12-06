@@ -6,7 +6,6 @@ import {
   ClipboardCheck,
   FileCheck2,
   LockKeyhole,
-  QrCode,
   SearchCheck,
   ShieldCheck,
   UserRound,
@@ -15,9 +14,18 @@ import {
   AppHeader,
   Button,
   Card,
-  InitialTile,
-  StatusBadge,
+  DigitalCredentialCard,
 } from "../components/ui";
+
+const SAMPLE_NURSE = {
+  full_name: "Test Nurse One",
+  nanm_id: "PLT-NUR-000104",
+  cadre: "Registered Nurse",
+  licence_status: "verified",
+  record_status: "verified",
+  licence_expiry: "2027-03-12",
+  issued_at: "2026-03-14",
+};
 
 export default function WelcomePage() {
   return (
@@ -39,40 +47,19 @@ export default function WelcomePage() {
 
       <main id="main-content" className="pnr-main">
         {/* Hero */}
-        <section
-          className="pnr-shell-wide"
-          style={{
-            paddingTop: "var(--space-6)",
-            paddingBottom: "var(--space-12)",
-            display: "grid",
-            gridTemplateColumns:
-              "repeat(auto-fit, minmax(min(100%, 330px), 1fr))",
-            alignItems: "center",
-            gap: "clamp(24px, 5vw, 64px)",
-          }}
-        >
-          <div className="pnr-stack-md" style={{ alignItems: "flex-start" }}>
+        <section className="pnr-shell-wide pnr-welcome-hero">
+          <div className="pnr-stack-md pnr-welcome-hero-copy">
             <h1 className="pnr-display" style={{ maxWidth: "15ch" }}>
-              Trusted nursing{" "}
-              <span className="pnr-serif-accent">credentials</span> for Plateau
-              State.
+              Nurse <span className="pnr-serif-accent">credentials,</span>{" "}
+              verified.
             </h1>
 
-            <p className="pnr-lead" style={{ maxWidth: "46ch" }}>
-              Register your nursing profile, track licence renewals, and let
-              hospitals or the public verify status in seconds.
+            <p className="pnr-lead">
+              Register in Plateau State, manage licence renewals, and let
+              hospitals or the public check your status.
             </p>
 
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                alignItems: "center",
-                gap: "var(--space-3)",
-                width: "100%",
-                paddingTop: "var(--space-2)",
-              }}
-            >
+            <div className="pnr-welcome-hero-actions">
               <Button to="/verify" positiveDot>
                 <SearchCheck size={17} strokeWidth={1.75} aria-hidden="true" />
                 Verify a nurse
@@ -84,122 +71,17 @@ export default function WelcomePage() {
           </div>
 
           {/* Sample Credential Preview */}
-          <div style={{ width: "100%", maxWidth: 440, justifySelf: "center" }}>
-            <article
-              aria-label="Sample digital ID card preview"
-              style={{
-                background: "var(--surface)",
-                border: "1px solid var(--line-strong)",
-                borderRadius: 18,
-                boxShadow: "var(--shadow-card)",
-                overflow: "hidden",
-              }}
-            >
-              <div
-                style={{ height: 5, background: "var(--green)" }}
-                aria-hidden="true"
-              />
-              <div
-                style={{
-                  padding: "18px 20px",
-                  display: "grid",
-                  gap: "var(--space-4)",
-                }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: "var(--space-3)",
-                    paddingBottom: "var(--space-3)",
-                    borderBottom: "1px solid var(--line)",
-                  }}
-                >
-                  <span className="pnr-mono-label">NANNM PLATEAU CHAPTER</span>
-                  <StatusBadge status="verified" />
-                </div>
-
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: "var(--space-4)",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "var(--space-3)",
-                      minWidth: 0,
-                    }}
-                  >
-                    <InitialTile name="Test Nurse One" size={56} />
-                    <div style={{ minWidth: 0 }}>
-                      <div
-                        style={{
-                          fontSize: "1.0625rem",
-                          fontWeight: 600,
-                          letterSpacing: "-0.02em",
-                        }}
-                      >
-                        Test Nurse One
-                      </div>
-                      <div
-                        className="pnr-mono"
-                        style={{
-                          fontSize: "0.8125rem",
-                          color: "var(--ink-62)",
-                          marginTop: 2,
-                        }}
-                      >
-                        PLT-NUR-000104
-                      </div>
-                      <div
-                        style={{
-                          fontSize: "0.8125rem",
-                          color: "var(--ink-62)",
-                          marginTop: 2,
-                        }}
-                      >
-                        Registered Nurse · Sample Record
-                      </div>
-                    </div>
-                  </div>
-
-                  <div
-                    aria-hidden="true"
-                    style={{
-                      padding: 8,
-                      borderRadius: 12,
-                      background: "#FFFFFF",
-                      border: "1px solid var(--line)",
-                      flexShrink: 0,
-                    }}
-                  >
-                    <QrCode size={46} strokeWidth={1.5} />
-                  </div>
-                </div>
-
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: "var(--space-3)",
-                    paddingTop: "var(--space-3)",
-                    borderTop: "1px solid var(--line)",
-                  }}
-                >
-                  <span className="pnr-mono-label">EXPIRES 12 MAR 2027</span>
-                  <span className="pnr-mono-label is-positive">
-                    TEST DATA ONLY
-                  </span>
-                </div>
-              </div>
-            </article>
+          <div
+            className="pnr-welcome-hero-visual"
+            role="group"
+            aria-label="Sample digital credential using test data"
+          >
+            <DigitalCredentialCard
+              nurse={SAMPLE_NURSE}
+              showVerifyButton={false}
+              showControls={false}
+              samplePreview
+            />
           </div>
         </section>
 

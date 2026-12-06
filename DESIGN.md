@@ -187,6 +187,12 @@ Build these once in `src/components/ui/` and reuse them. Do not restyle them per
 - Loading: spinner replaces the label, width stays the same, button is disabled.
 - Focus: 2px `--green` outline, 3px offset, never removed.
 
+**Page headings and section guidance**
+- Use the shared `.pnr-page-heading` layout for portal pages with a title, short explanation, and optional primary action. Keep the title and supporting copy together; let the action wrap below on narrow screens.
+- Use sentence-case titles and plain, task-focused descriptions. Keep the action clear and avoid repeating it in nearby sections.
+- Dashboard stats link to the relevant work queue and include a short caption explaining what the number represents. Empty states say what will appear and give the next useful action when one exists.
+- Keep the portal content column aligned to a 1280px maximum width; constrain dense lists separately when their content benefits from a narrower reading measure.
+
 **Eyebrow pill**
 - White pill with `--shadow-soft`, padding 6px 14px 6px 6px, containing a 24px rounded-square avatar tile and a mono uppercase label (for example "NURSE PORTAL" or "PUBLIC VERIFICATION"). Sits above page headlines on the verify page and nurse home. Not used on dense admin pages.
 
@@ -207,6 +213,8 @@ Build these once in `src/components/ui/` and reuse them. Do not restyle them per
 - Show progress. On failure show a retry button, never a blank state.
 
 **Card**: `--surface`, 1px `--line` border, `--radius-card`, `--shadow-card`, padding 20px on phones and 28px on desktop. Cards are for grouping content, not decoration. Do not nest cards inside cards.
+
+**Digital credential card**: Keep the 800:505 horizontal format at every viewport. Use a cool blue security pattern, portrait and nurse details on the left, live QR and issue status on the right, and the registry number along the bottom. Scale the full composition down on small screens instead of rearranging its fields. Mark preview data with a visible "SAMPLE / NOT VALID ID" watermark; only display a scannable QR when a real verification URL is available.
 
 **Stat tile** (dashboards)
 - Taken from the portfolio's live bar: a mono uppercase `--green-text` label ("PENDING APPLICATIONS") above a large number in Inter Tight 600, 32 to 40px, tabular numbers, with a small muted unit or caption. A tile is a link to the filtered list. No charts unless the owner asks for them.

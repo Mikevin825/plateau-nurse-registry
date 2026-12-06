@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img"><title>Plateau Nurse Hub — green tile</title><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#35B969"/><stop offset="1" stop-color="#0E7A2C"/></linearGradient></defs><rect width="128" height="128" rx="36" fill="url(#g)"/><ellipse cx="64" cy="28.16" rx="48.64" ry="7.68" fill="#fff" opacity=".10"/><g transform="scale(1)" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="7">
+    <path d="M25 67h15V53h14V42h17v12h14v13h15"/>
+    <path d="M32 79h18m8 0h26m8 0h11"/>
+  </g></svg>

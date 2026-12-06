@@ -38,7 +38,7 @@ export default function HRLicenceMonitoring() {
 
   return (
     <div className="pnr-stack-lg">
-      <header style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "var(--space-4)" }}>
+      <header className="pnr-page-heading">
         <div className="pnr-stack-sm">
           <span className="pnr-mono-label is-positive">WORKFORCE</span>
           <h1 className="pnr-title">Workforce management</h1>
