@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { ShieldAlert } from "lucide-react";
 import { getCurrentUser } from "../apiService";
 import { AppHeader, Button, EmptyState, PageSkeleton } from "./ui";
 import AuthUserProvider from "./AuthUserProvider";
+import AuthRefreshContext from "./AuthRefreshContext";
 import useAuthUser from "../hooks/useAuthUser";
 
 function homeForRole(role) {
@@ -43,6 +44,13 @@ export default function RoleGuard({
       active = false;
     };
   }, [token, inheritedUser]);
+
+  const refreshUser = useCallback(async () => {
+    if (!token) return null;
+    const result = await getCurrentUser(token);
+    setAuthState({ token, user: result, invalid: false });
+    return result;
+  }, [token]);
 
   if (!token) {
     return <Navigate to={redirectTo} replace state={{ from: location }} />;
@@ -95,5 +103,11 @@ export default function RoleGuard({
     );
   }
 
-  return <AuthUserProvider user={user}>{children}</AuthUserProvider>;
+  return (
+    <AuthUserProvider user={user}>
+      <AuthRefreshContext.Provider value={refreshUser}>
+        {children}
+      </AuthRefreshContext.Provider>
+    </AuthUserProvider>
+  );
 }

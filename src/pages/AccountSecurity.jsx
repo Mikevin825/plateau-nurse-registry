@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { changePassword } from "../apiService";
+import { changePassword, updateCurrentUser } from "../apiService";
 import useAuthUser from "../hooks/useAuthUser";
+import useAuthRefresh from "../hooks/useAuthRefresh";
 import { Button, Card, Input, useToast } from "../components/ui";
 
 const ROLE_LABELS = {
@@ -12,8 +13,18 @@ const ROLE_LABELS = {
 
 export default function AccountSecurity({ embedded = false }) {
   const user = useAuthUser();
+  const refreshUser = useAuthRefresh();
   const token = localStorage.getItem("token");
   const { showToast } = useToast();
+
+  const [profile, setProfile] = useState({
+    first_name: "",
+    last_name: "",
+    email: "",
+  });
+  const [profileError, setProfileError] = useState("");
+  const [profileBusy, setProfileBusy] = useState(false);
+
   const [form, setForm] = useState({
     current_password: "",
     new_password: "",
@@ -21,6 +32,42 @@ export default function AccountSecurity({ embedded = false }) {
   });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const canEditProfile = ["super_admin", "supervisor", "hr"].includes(user?.role);
+
+  const userKey = `${user?.id || ""}|${user?.email || ""}|${user?.first_name || ""}|${user?.last_name || ""}`;
+  const [syncedKey, setSyncedKey] = useState("");
+  if (user && userKey !== syncedKey) {
+    setSyncedKey(userKey);
+    setProfile({
+      first_name: user.first_name || "",
+      last_name: user.last_name || "",
+      email: user.email || "",
+    });
+  }
+
+  async function saveProfile(event) {
+    event.preventDefault();
+    if (!canEditProfile) return;
+    setProfileError("");
+    setProfileBusy(true);
+    try {
+      await updateCurrentUser(
+        {
+          first_name: profile.first_name.trim(),
+          last_name: profile.last_name.trim(),
+          email: profile.email.trim(),
+        },
+        token,
+      );
+      if (typeof refreshUser === "function") await refreshUser();
+      showToast("Account details updated.");
+    } catch (err) {
+      setProfileError(err.message || "Could not update account details.");
+    } finally {
+      setProfileBusy(false);
+    }
+  }
 
   async function submit(event) {
     event.preventDefault();
@@ -61,38 +108,108 @@ export default function AccountSecurity({ embedded = false }) {
         <Card className="pnr-stack-md">
           <div>
             <h2 className="pnr-settings-heading">Account information</h2>
-            <p className="pnr-helper">Your registry account details.</p>
-          </div>
-          <dl className="pnr-account-details">
-            <div>
-              <dt>Name</dt>
-              <dd>
-                {[user?.first_name, user?.last_name].filter(Boolean).join(" ") ||
-                  "Not recorded"}
-              </dd>
-            </div>
-            <div>
-              <dt>Email</dt>
-              <dd>{user?.email || "Not recorded"}</dd>
-            </div>
-            <div>
-              <dt>Role</dt>
-              <dd>{ROLE_LABELS[user?.role] || "Registry user"}</dd>
-            </div>
-            {(user?.employers || []).map((employer) => (
-              <div key={employer.id}>
-                <dt>Assigned institution</dt>
-                <dd>
-                  {[employer.name, employer.lga].filter(Boolean).join(", ")}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          {user?.role === "hr" && (
             <p className="pnr-helper">
-              Institution assignments are managed by NANNM registry
-              administrators.
+              {canEditProfile
+                ? "Update your name and sign-in email."
+                : "Your registry account details."}
             </p>
+          </div>
+
+          {canEditProfile ? (
+            <form onSubmit={saveProfile} className="pnr-stack-md">
+              <div className="pnr-form-grid">
+                <Input
+                  id="settings-first-name"
+                  label="First name"
+                  value={profile.first_name}
+                  onChange={(event) =>
+                    setProfile((value) => ({
+                      ...value,
+                      first_name: event.target.value,
+                    }))
+                  }
+                />
+                <Input
+                  id="settings-last-name"
+                  label="Last name"
+                  value={profile.last_name}
+                  onChange={(event) =>
+                    setProfile((value) => ({
+                      ...value,
+                      last_name: event.target.value,
+                    }))
+                  }
+                />
+              </div>
+              <Input
+                id="settings-email"
+                label="Email address"
+                type="email"
+                autoComplete="email"
+                value={profile.email}
+                onChange={(event) =>
+                  setProfile((value) => ({ ...value, email: event.target.value }))
+                }
+                error={profileError}
+                required
+              />
+              <dl className="pnr-account-details" style={{ marginTop: 0 }}>
+                <div>
+                  <dt>Role</dt>
+                  <dd>{ROLE_LABELS[user?.role] || "Registry user"}</dd>
+                </div>
+                {(user?.employers || []).map((employer) => (
+                  <div key={employer.id}>
+                    <dt>Assigned institution</dt>
+                    <dd>{[employer.name, employer.lga].filter(Boolean).join(", ")}</dd>
+                  </div>
+                ))}
+              </dl>
+              {user?.role === "hr" && (
+                <p className="pnr-helper">
+                  Institution assignments are managed by NANNM registry administrators.
+                </p>
+              )}
+              <div>
+                <Button type="submit" loading={profileBusy}>
+                  {profileBusy ? "Saving…" : "Save account details"}
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <>
+              <dl className="pnr-account-details">
+                <div>
+                  <dt>Name</dt>
+                  <dd>
+                    {[user?.first_name, user?.last_name].filter(Boolean).join(" ") ||
+                      "Not recorded"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Email</dt>
+                  <dd>{user?.email || "Not recorded"}</dd>
+                </div>
+                <div>
+                  <dt>Role</dt>
+                  <dd>{ROLE_LABELS[user?.role] || "Registry user"}</dd>
+                </div>
+                {(user?.employers || []).map((employer) => (
+                  <div key={employer.id}>
+                    <dt>Assigned institution</dt>
+                    <dd>
+                      {[employer.name, employer.lga].filter(Boolean).join(", ")}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              {user?.role === "hr" && (
+                <p className="pnr-helper">
+                  Institution assignments are managed by NANNM registry
+                  administrators.
+                </p>
+              )}
+            </>
           )}
         </Card>
       )}

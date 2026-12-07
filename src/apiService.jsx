@@ -141,6 +141,12 @@ export const getPublicCard = (cardToken) =>
   request(`/cards/${encodeURIComponent(cardToken)}/`);
 
 export const getCurrentUser = (token) => request("/me/", { token });
+export const updateCurrentUser = (values, token) =>
+  request("/me/", {
+    token,
+    method: "PATCH",
+    body: JSON.stringify(values),
+  });
 export const getNurseProfile = (token) => request("/nurse/profile/", { token });
 export const updateNurseProfile = (values, token) =>
   request("/nurse/profile/", {
