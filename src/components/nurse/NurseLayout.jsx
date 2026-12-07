@@ -19,19 +19,19 @@ const READ_KEY = "pnr_nurse_read_ids_v1";
 const READ_EVENT = "pnr:nurse-notifications-read";
 
 function countUnread(activity) {
-  if (Number.isFinite(activity?.unread_count)) return activity.unread_count;
   try {
     const read = new Set(JSON.parse(localStorage.getItem(READ_KEY) || "[]"));
-    const allIds = [
-      ...(activity?.documents || []).map(
-        (document) => `document-${document.id}-${document.decision}`,
-      ),
-      ...(activity?.notifications || []).map(
-        (notification) =>
-          `notification-${notification.id}-${notification.status}`,
-      ),
+    const items = [
+      ...(activity?.documents || []).map((document) => [
+        `document-${document.id}-${document.decision}`,
+        document.read_at,
+      ]),
+      ...(activity?.notifications || []).map((notification) => [
+        `notification-${notification.id}-${notification.status}`,
+        notification.read_at,
+      ]),
     ];
-    return allIds.filter((id) => !read.has(id)).length;
+    return items.filter(([id, readAt]) => !readAt && !read.has(id)).length;
   } catch {
     return 0;
   }
@@ -90,7 +90,7 @@ export default function NurseLayout() {
       const id = `document-${document.id}-${document.decision}`;
       return {
         id,
-        unread: !readNotificationIds.has(id),
+        unread: !document.read_at && !readNotificationIds.has(id),
         title: `${document.document_type === "renewal" ? "Renewal" : "Licence"} review`,
         description:
           document.reason ||
@@ -103,20 +103,20 @@ export default function NurseLayout() {
             ? "/nurse/dashboard"
             : "/nurse/licence",
         onSelect: () =>
-          markNotificationRead(`document-${document.id}-${document.decision}`),
+          markNotificationRead(id, "document", document.id),
       };
     }),
     ...(activity?.notifications || []).map((item) => {
       const id = `notification-${item.id}-${item.status}`;
       return {
         id,
-        unread: !readNotificationIds.has(id),
+        unread: !item.read_at && !readNotificationIds.has(id),
         title: "Licence expiry update",
         description: `Expiry date: ${formatDate(item.licence_expiry)}. Status: ${item.status}.`,
         date: item.sent_at ? formatDate(item.sent_at) : "Recorded",
         status: item.status,
         to: "/nurse/licence",
-        onSelect: () => markNotificationRead(id),
+        onSelect: () => markNotificationRead(id, "notification", item.id),
       };
     }),
   ];
@@ -142,10 +142,20 @@ export default function NurseLayout() {
     return true;
   }
 
-  function markNotificationRead(id) {
+  function markNotificationRead(id, type, rawId) {
     const readIds = getStoredReadIds();
     readIds.add(id);
-    if (saveReadIds(readIds)) setUnread(countUnread(activity));
+    if (!saveReadIds(readIds)) return;
+    setUnread(countUnread(activity));
+    const update =
+      type === "document"
+        ? { document_ids: [rawId] }
+        : { notification_ids: [rawId] };
+    markNurseNotificationsRead(update, token).catch((err) => {
+      setNotificationError(
+        err.message || "Could not sync notification read status.",
+      );
+    });
   }
 
   function markAllNotificationsRead() {
@@ -153,7 +163,7 @@ export default function NurseLayout() {
     allNotificationItems.forEach((item) => readIds.add(item.id));
     if (!saveReadIds(readIds)) return;
     setUnread(0);
-    markNurseNotificationsRead(null, token).catch((err) => {
+    markNurseNotificationsRead({}, token).catch((err) => {
       setNotificationError(
         err.message || "Could not sync notification read status.",
       );

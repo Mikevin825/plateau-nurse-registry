@@ -22,6 +22,7 @@ export default function HRDashboard() {
   const expiring = nurses.filter((n) => n.licenceStatus === "Expiring Soon").length;
   const expired = nurses.filter((n) => n.licenceStatus === "Expired").length;
   const pending = nurses.filter((n) => n.employment === "Pending").length;
+  const disputed = nurses.filter((n) => n.employment === "Rejected").length;
   const employerNames = employers.map((e) => e.name).join(", ") || "Employer workspace";
 
   if (loading) return <PageSkeleton cards={4} />;
@@ -70,6 +71,7 @@ export default function HRDashboard() {
         <StatTile label="ACTIVE LICENCES" value={active} caption="Currently valid" to="/hr/licences" />
         <StatTile label="EXPIRING SOON" value={expiring} caption="Follow up recommended" to="/hr/licences" positive={false} />
         <StatTile label="EMPLOYMENT CLAIMS" value={pending} caption="Awaiting HR confirmation" to="/hr/employment" positive={pending > 0} />
+        <StatTile label="DISPUTED CLAIMS" value={disputed} caption="Employment needs review" to="/hr/employment" positive={false} />
       </section>
 
       <section className="pnr-stack-md">

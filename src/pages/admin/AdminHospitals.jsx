@@ -3,7 +3,6 @@ import { Building2, Eye, Pencil, Plus, Search } from "lucide-react";
 import {
   createAdminEmployer,
   getAdminEmployers,
-  getEmployerOptions,
   updateAdminEmployer,
 } from "../../apiService";
 import {
@@ -37,18 +36,7 @@ export default function AdminHospitals() {
         setRows(Array.isArray(data) ? data : []);
         setError("");
       } catch (err) {
-        if (err?.status === 404) {
-          // Graceful fallback to public approved employers list until /admin/employers/ is live
-          try {
-            const fallback = await getEmployerOptions();
-            setRows(Array.isArray(fallback) ? fallback : []);
-            setError("Showing approved employers. Full employer management requires the /admin/employers/ backend endpoint.");
-          } catch {
-            setError(err.message);
-          }
-        } else {
-          setError(err.message || "Could not load hospitals.");
-        }
+        setError(err.message || "Could not load hospitals.");
       }
     },
     [token, search],
@@ -63,21 +51,9 @@ export default function AdminHospitals() {
           setError("");
         }
       })
-      .catch(async (err) => {
+      .catch((err) => {
         if (!active) return;
-        if (err?.status === 404) {
-          try {
-            const fallback = await getEmployerOptions();
-            if (active) {
-              setRows(Array.isArray(fallback) ? fallback : []);
-              setError("Showing approved employers. Full employer management requires the /admin/employers/ backend endpoint.");
-            }
-          } catch {
-            if (active) setError(err.message);
-          }
-        } else {
-          setError(err.message || "Could not load hospitals.");
-        }
+        setError(err.message || "Could not load hospitals.");
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -150,8 +126,15 @@ export default function AdminHospitals() {
       </header>
 
       {error && (
-        <div className="pnr-alert tone-info" role="status">
+        <div className="pnr-alert tone-bad" role="alert">
           <span>{error}</span>
+          <Button
+            variant="secondary"
+            size="compact"
+            onClick={() => loadEmployers(search)}
+          >
+            Retry
+          </Button>
         </div>
       )}
 
@@ -310,7 +293,7 @@ export default function AdminHospitals() {
               <option value="clinic">Clinic</option>
               <option value="other">Other</option>
             </Select>
-            <Input label="LGA" name="lga" defaultValue={editTarget.lga || ""} />
+            <Input label="LGA" name="lga" defaultValue={editTarget.lga || ""} required />
             <Input label="Contact email" optional name="contact_email" type="email" defaultValue={editTarget.contact_email || ""} />
             <Select label="Approval status" name="approved" defaultValue={String(editTarget.approved !== false)}>
               <option value="true">Approved</option>

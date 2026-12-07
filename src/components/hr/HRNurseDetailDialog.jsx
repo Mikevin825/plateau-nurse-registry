@@ -83,6 +83,18 @@ export default function HRNurseDetailDialog({
               </div>
             </div>
 
+            {nurse.employment === "Rejected" &&
+              nurse.employmentRejectionReason && (
+                <div className="pnr-alert tone-warn" role="status">
+                  <div>
+                    <strong>Employment claim disputed</strong>
+                    <p style={{ margin: "4px 0 0" }}>
+                      {nurse.employmentRejectionReason}
+                    </p>
+                  </div>
+                </div>
+              )}
+
             <dl style={{ margin: 0, display: "grid", gap: "var(--space-3)", fontSize: "0.9375rem" }}>
               <div style={{ display: "flex", justifyContent: "space-between", paddingBottom: 10, borderBottom: "1px solid var(--line)" }}>
                 <dt style={{ color: "var(--ink-62)" }}>Employer</dt>

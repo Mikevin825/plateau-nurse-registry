@@ -198,11 +198,11 @@ export const getNurseDocument = async (id, token) => {
   }
   return response.blob();
 };
-export const markNurseNotificationsRead = (ids, token) =>
+export const markNurseNotificationsRead = (updates, token) =>
   request("/nurse/notifications/read/", {
     token,
     method: "POST",
-    body: JSON.stringify(ids ? { ids } : {}),
+    body: JSON.stringify(updates || {}),
   });
 
 export const logout = (token) =>

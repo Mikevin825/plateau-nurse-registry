@@ -7,6 +7,7 @@ import {
   EmptyState,
   PageSkeleton,
   StatusBadge,
+  useToast,
 } from "../components/ui";
 import { formatDate } from "../lib/format";
 
@@ -27,7 +28,9 @@ export default function NurseNotifications() {
   const [readIds, setReadIds] = useState(loadReadSet);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [syncingRead, setSyncingRead] = useState(false);
   const token = localStorage.getItem("token");
+  const { showToast } = useToast();
 
   useEffect(() => {
     let active = true;
@@ -37,6 +40,7 @@ export default function NurseNotifications() {
           id: `notification-${item.id}-${item.status}`,
           rawId: item.id,
           type: "reminder",
+          isRead: Boolean(item.read_at),
           title: "Licence expiry status",
           message: `Licence expiry date: ${formatDate(item.licence_expiry)}. Recorded status: ${item.status}.`,
           date: item.sent_at ? formatDate(item.sent_at) : "Recorded",
@@ -53,6 +57,7 @@ export default function NurseNotifications() {
             id: `document-${item.id}-${item.decision}`,
             rawId: item.id,
             type: "licence",
+            isRead: Boolean(item.read_at),
             title: `${item.document_type === "renewal" ? "Renewal" : "Initial licence"} document`,
             message:
               item.reason || "Document review status recorded by the registry.",
@@ -83,23 +88,59 @@ export default function NurseNotifications() {
     };
   }, [token]);
 
-  function markAllRead() {
+  async function markAllRead() {
     const next = new Set(readIds);
     items.forEach((item) => next.add(item.id));
     setReadIds(next);
     try {
       localStorage.setItem(READ_KEY, JSON.stringify([...next]));
     } catch {
-      // ignore
+      showToast("Could not save your read status on this device.", {
+        tone: "error",
+      });
     }
     window.dispatchEvent(new Event(READ_EVENT));
-    markNurseNotificationsRead(null, token).catch(() => {});
+    setSyncingRead(true);
+    try {
+      await markNurseNotificationsRead({}, token);
+    } catch (err) {
+      showToast(err.message || "Could not sync your read status.", {
+        tone: "error",
+      });
+    } finally {
+      setSyncingRead(false);
+    }
+  }
+
+  function markItemRead(item) {
+    const next = new Set(readIds);
+    next.add(item.id);
+    setReadIds(next);
+    try {
+      localStorage.setItem(READ_KEY, JSON.stringify([...next]));
+    } catch {
+      showToast("Could not save your read status on this device.", {
+        tone: "error",
+      });
+    }
+    window.dispatchEvent(new Event(READ_EVENT));
+    const update =
+      item.type === "licence"
+        ? { document_ids: [item.rawId] }
+        : { notification_ids: [item.rawId] };
+    markNurseNotificationsRead(update, token).catch((err) => {
+      showToast(err.message || "Could not sync your read status.", {
+        tone: "error",
+      });
+    });
   }
 
   const visible = items.filter(
     (item) => filter === "all" || item.type === filter,
   );
-  const unreadCount = items.filter((item) => !readIds.has(item.id)).length;
+  const unreadCount = items.filter(
+    (item) => !item.isRead && !readIds.has(item.id),
+  ).length;
 
   if (loading) return <PageSkeleton cards={2} />;
 
@@ -134,9 +175,14 @@ export default function NurseNotifications() {
             </Button>
           ))}
           {unreadCount > 0 && (
-            <Button variant="ghost" size="compact" onClick={markAllRead}>
+            <Button
+              variant="ghost"
+              size="compact"
+              disabled={syncingRead}
+              onClick={markAllRead}
+            >
               <CheckCheck size={15} strokeWidth={1.75} aria-hidden="true" />
-              Mark read ({unreadCount})
+              {syncingRead ? "Saving…" : `Mark read (${unreadCount})`}
             </Button>
           )}
         </div>
@@ -159,7 +205,7 @@ export default function NurseNotifications() {
       ) : (
         <div className="pnr-stack-sm">
           {visible.map((item) => {
-            const isUnread = !readIds.has(item.id);
+            const isUnread = !item.isRead && !readIds.has(item.id);
             return (
               <Card
                 key={item.id}
@@ -245,20 +291,7 @@ export default function NurseNotifications() {
                           to={item.actionTo}
                           variant="ghost"
                           size="compact"
-                          onClick={() => {
-                            const next = new Set(readIds);
-                            next.add(item.id);
-                            setReadIds(next);
-                            try {
-                              localStorage.setItem(
-                                READ_KEY,
-                                JSON.stringify([...next]),
-                              );
-                            } catch {
-                              // ignore
-                            }
-                            window.dispatchEvent(new Event(READ_EVENT));
-                          }}
+                          onClick={() => markItemRead(item)}
                         >
                           {item.actionLabel}
                           <ArrowRight

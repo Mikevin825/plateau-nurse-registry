@@ -159,8 +159,21 @@ export default function NurseDashboard() {
     setUploadPct(0);
     setFixOpen(true);
     getEmployerOptions()
-      .then((rows) => setEmployers(Array.isArray(rows) ? rows : []))
-      .catch(() => {});
+      .then((rows) => {
+        const options = Array.isArray(rows) ? rows : [];
+        const currentEmployer =
+          nurse.employer_id &&
+          nurse.employer &&
+          !options.some((employer) => employer.id === nurse.employer_id)
+            ? [{ id: nurse.employer_id, name: nurse.employer }]
+            : [];
+        setEmployers([...currentEmployer, ...options]);
+      })
+      .catch((err) => {
+        showToast(err.message || "Could not load employer choices.", {
+          tone: "error",
+        });
+      });
   }
 
   if (loading) return <PageSkeleton cards={3} />;
@@ -212,6 +225,19 @@ export default function NurseDashboard() {
 
   async function handleResubmit(event) {
     event.preventDefault();
+    const missingFiles = flaggedList
+      .filter(
+        (item) =>
+          ["licence_scan", "selfie"].includes(item.field_name) &&
+          !fixFiles[item.field_name],
+      )
+      .map((item) => item.field_name.replaceAll("_", " "));
+    if (missingFiles.length > 0) {
+      showToast(`Upload the requested ${missingFiles.join(" and ")} before submitting.`, {
+        tone: "error",
+      });
+      return;
+    }
     setBusy(true);
     setUploadPct(0);
     const form = new FormData();
@@ -793,6 +819,9 @@ export default function NurseDashboard() {
                 label="Hospital or institution"
                 value={fixValues.employer || ""}
                 helper={flaggedMap.employer}
+                required={flaggedList.some(
+                  (item) => item.field_name === "employer",
+                )}
                 onChange={(e) =>
                   setFixValues((v) => ({ ...v, employer: e.target.value }))
                 }

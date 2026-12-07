@@ -51,7 +51,14 @@ function normalizeDirectoryRows(payload) {
       status: licenceStatus,
       expiry: row.licence_expiry,
       photoUrl: row.photo_url || row.photo || "",
-      employment: row.employment_confirmed ? "Confirmed" : "Pending",
+      employment:
+        row.employment_status ||
+        (row.employment_confirmed
+          ? "Confirmed"
+          : row.employer_rejected_at
+            ? "Rejected"
+            : "Pending"),
+      employmentRejectionReason: row.employer_rejection_reason || "",
     };
   });
 }

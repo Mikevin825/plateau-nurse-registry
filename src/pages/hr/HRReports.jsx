@@ -18,11 +18,13 @@ import {
 import { downloadCsvFile, formatDate } from "../../lib/format";
 
 const STATUS_OPTIONS = ["All statuses", "Active", "Expiring Soon", "Expired", "Suspended", "Revoked"];
+const EMPLOYMENT_OPTIONS = ["All claims", "Pending", "Confirmed", "Rejected"];
 
 export default function HRReports() {
   const { nurses, loading, error, retry, setNurses, token } = useHRDirectory();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All statuses");
+  const [employmentFilter, setEmploymentFilter] = useState("All claims");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [selected, setSelected] = useState(null);
@@ -38,6 +40,7 @@ export default function HRReports() {
         ward: nurse.ward || "—",
         cadre: nurse.cadre || "—",
         status: nurse.licenceStatus,
+        employment: nurse.employment,
         expiry: nurse.expiry,
         registered: nurse.created_at ? nurse.created_at.slice(0, 10) : "",
       })),
@@ -52,11 +55,20 @@ export default function HRReports() {
         record.name.toLowerCase().includes(query) ||
         record.nannmId.toLowerCase().includes(query);
       const matchesStatus = statusFilter === "All statuses" || record.status === statusFilter;
+      const matchesEmployment =
+        employmentFilter === "All claims" ||
+        record.employment === employmentFilter;
       const matchesStart = !dateFrom || record.registered >= dateFrom;
       const matchesEnd = !dateTo || record.registered <= dateTo;
-      return matchesSearch && matchesStatus && matchesStart && matchesEnd;
+      return (
+        matchesSearch &&
+        matchesStatus &&
+        matchesEmployment &&
+        matchesStart &&
+        matchesEnd
+      );
     });
-  }, [records, search, statusFilter, dateFrom, dateTo]);
+  }, [records, search, statusFilter, employmentFilter, dateFrom, dateTo]);
 
   const summary = useMemo(
     () => ({
@@ -64,6 +76,7 @@ export default function HRReports() {
       active: filteredRecords.filter((r) => r.status === "Active").length,
       expiring: filteredRecords.filter((r) => r.status === "Expiring Soon").length,
       expired: filteredRecords.filter((r) => r.status === "Expired").length,
+      disputed: filteredRecords.filter((r) => r.employment === "Rejected").length,
     }),
     [filteredRecords],
   );
@@ -71,13 +84,19 @@ export default function HRReports() {
   function exportCsv() {
     downloadCsvFile(
       "hospital-nurse-registry-report.csv",
-      ["Nurse Name", "NANNM ID", "Ward", "Cadre", "Licence Status", "Licence Expiry", "Registration Date"],
-      filteredRecords.map((r) => [r.name, r.nannmId, r.ward, r.cadre, r.status, r.expiry, r.registered]),
+      ["Nurse Name", "NANNM ID", "Ward", "Cadre", "Licence Status", "Employment Status", "Licence Expiry", "Registration Date"],
+      filteredRecords.map((r) => [r.name, r.nannmId, r.ward, r.cadre, r.status, r.employment, r.expiry, r.registered]),
     );
     showToast(`Exported ${filteredRecords.length} records to CSV.`);
   }
 
-  const hasFilters = Boolean(search || statusFilter !== "All statuses" || dateFrom || dateTo);
+  const hasFilters = Boolean(
+    search ||
+      statusFilter !== "All statuses" ||
+      employmentFilter !== "All claims" ||
+      dateFrom ||
+      dateTo,
+  );
 
   if (loading) return <PageSkeleton cards={4} />;
 
@@ -113,6 +132,7 @@ export default function HRReports() {
         <StatTile label="ACTIVE" value={summary.active} />
         <StatTile label="EXPIRING SOON" value={summary.expiring} positive={false} />
         <StatTile label="EXPIRED" value={summary.expired} positive={false} />
+        <StatTile label="DISPUTED EMPLOYMENT" value={summary.disputed} positive={false} />
       </div>
 
       <Card>
@@ -148,6 +168,19 @@ export default function HRReports() {
             ))}
           </Select>
 
+          <Select
+            id="hr-rep-employment"
+            label="Employment claim"
+            value={employmentFilter}
+            onChange={(e) => setEmploymentFilter(e.target.value)}
+          >
+            {EMPLOYMENT_OPTIONS.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </Select>
+
           <Input
             id="hr-rep-from"
             label="Registered from"
@@ -174,6 +207,7 @@ export default function HRReports() {
                 onClick={() => {
                   setSearch("");
                   setStatusFilter("All statuses");
+                  setEmploymentFilter("All claims");
                   setDateFrom("");
                   setDateTo("");
                 }}
@@ -206,6 +240,9 @@ export default function HRReports() {
               </div>
               <StatusBadge status={r.status} />
             </div>
+            <div className="pnr-helper">
+              Employment: <StatusBadge status={r.employment} />
+            </div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--space-2)" }}>
               <span className="pnr-helper pnr-tabular">
                 {r.ward} · Expiry {formatDate(r.expiry, "—")}
@@ -223,6 +260,7 @@ export default function HRReports() {
           { key: "ward", label: "Ward", render: (r) => r.ward },
           { key: "cadre", label: "Cadre", render: (r) => r.cadre },
           { key: "status", label: "Licence", render: (r) => <StatusBadge status={r.status} /> },
+          { key: "employment", label: "Employment", render: (r) => <StatusBadge status={r.employment} /> },
           { key: "expiry", label: "Expiry", render: (r) => <span className="pnr-tabular">{formatDate(r.expiry, "—")}</span> },
           { key: "reg", label: "Registered", render: (r) => <span className="pnr-tabular">{formatDate(r.registered, "—")}</span> },
           {

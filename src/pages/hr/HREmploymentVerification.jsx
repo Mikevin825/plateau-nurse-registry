@@ -29,6 +29,7 @@ export default function HREmploymentVerification() {
     (n) => !search || `${n.name} ${n.nannmId}`.toLowerCase().includes(search.trim().toLowerCase()),
   );
   const confirmedCount = nurses.filter((n) => n.employment === "Confirmed").length;
+  const rejectedCount = nurses.filter((n) => n.employment === "Rejected").length;
 
   async function handleAction(reason = "") {
     if (!pendingAction) return;
@@ -71,7 +72,7 @@ export default function HREmploymentVerification() {
             Employment <span className="pnr-serif-accent">verification.</span>
           </h1>
           <p className="pnr-lead">
-            Inspect a nurse&apos;s details, then confirm or dispute whether she works at your hospital.
+            Inspect a nurse&apos;s details, then confirm or dispute whether they work at your hospital.
           </p>
         </div>
 
@@ -104,7 +105,8 @@ export default function HREmploymentVerification() {
       >
         <StatTile label="TOTAL LINKED" value={nurses.length} />
         <StatTile label="CONFIRMED" value={confirmedCount} />
-        <StatTile label="PENDING CONFIRMATION" value={nurses.length - confirmedCount} positive={false} />
+        <StatTile label="PENDING CONFIRMATION" value={nurses.length - confirmedCount - rejectedCount} positive={false} />
+        <StatTile label="DISPUTED" value={rejectedCount} positive={false} />
       </div>
 
       <div style={{ maxWidth: 420 }}>

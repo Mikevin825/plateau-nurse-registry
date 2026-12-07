@@ -42,7 +42,7 @@ import {
   useToast,
 } from "../../components/ui";
 import useAuthUser from "../../hooks/useAuthUser";
-import { downloadCsvFile, formatDate } from "../../lib/format";
+import { formatDate } from "../../lib/format";
 
 const getToken = () => localStorage.getItem("token");
 
@@ -375,24 +375,10 @@ export default function AdminNurses() {
       link.remove();
       URL.revokeObjectURL(url);
       showToast("CSV exported.");
-    } catch {
-      downloadCsvFile(
-        "plateau-nurse-registry.csv",
-        ["Full Name", "NANNM ID", "Email", "Phone", "Employer", "Ward", "Licence Number", "Licence Expiry", "Record Status", "Licence Status"],
-        sortedRows.map((r) => [
-          r.full_name,
-          r.nanm_id || "",
-          r.email || "",
-          r.phone || "",
-          r.employer || "",
-          r.ward || "",
-          r.licence_number || "",
-          r.licence_expiry || "",
-          r.record_status || "",
-          r.licence_status || "",
-        ]),
-      );
-      showToast("CSV exported from loaded records.");
+    } catch (err) {
+      showToast(err.message || "Could not export nurse records.", {
+        tone: "error",
+      });
     }
   }
 
