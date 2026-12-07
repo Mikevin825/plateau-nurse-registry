@@ -477,9 +477,49 @@ button:disabled {
 }
 
 .pnr-header-desktop-actions {
+  position: relative;
   display: none;
   align-items: center;
   gap: var(--space-2);
+}
+
+.pnr-header-icon-btn {
+  position: relative;
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink-62);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.pnr-header-icon-btn:hover,
+.pnr-header-icon-btn.is-active {
+  border-color: var(--line-strong);
+  background: var(--bg-soft);
+  color: var(--ink);
+}
+
+.pnr-header-inner.is-dense-nav .pnr-header-link {
+  padding-inline: 10px;
+}
+
+.pnr-header-inner.is-dense-nav .pnr-header-meta {
+  display: none;
+}
+
+@media (min-width: 1360px) {
+  .pnr-header-inner.is-dense-nav .pnr-header-meta {
+    display: inline-flex;
+  }
 }
 
 .pnr-live-dot {
@@ -530,6 +570,7 @@ button:disabled {
 }
 
 .pnr-menu-btn {
+  position: relative;
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -634,7 +675,7 @@ button:disabled {
 .pnr-roll-copy {
   display: inline-flex;
   align-items: center;
-  gap: inherit;
+  gap: 8px;
   white-space: nowrap;
 }
 

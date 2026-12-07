@@ -8,9 +8,9 @@ import usePortalNotificationState from "../../hooks/usePortalNotificationState";
 
 const LINKS = [
   { label: "Dashboard", to: "/hr/dashboard", end: true, Icon: LayoutDashboard },
-  { label: "My Workers", to: "/hr/nurses", Icon: Users },
-  { label: "Employment Requests", to: "/hr/employment", Icon: ClipboardCheck },
-  { label: "Workforce Management", to: "/hr/workforce", Icon: BriefcaseBusiness },
+  { label: "Nurses", to: "/hr/nurses", Icon: Users },
+  { label: "Employment", to: "/hr/employment", Icon: ClipboardCheck },
+  { label: "Licences", to: "/hr/workforce", Icon: BriefcaseBusiness },
   { label: "Reports", to: "/hr/reports", Icon: FileBarChart2 },
 ];
 
