@@ -539,8 +539,15 @@ export const initiateBackup = (token) =>
 export const checkBackupStatus = (backupId, token) =>
   request(`/admin/backup/status/${backupId}/`, { token });
 
-export const downloadBackup = (backupId, token) =>
-  request(`/admin/backup/download/${backupId}/`, { token });
+export const downloadBackup = async (backupId, token) => {
+  const response = await fetch(
+    `${API_BASE}/admin/backup/download/${encodeURIComponent(backupId)}/`,
+    { headers: { Authorization: `Token ${token}` } },
+  );
+  if (!response.ok)
+    throw buildApiError(response.status, null, "Backup download failed.");
+  return response.blob();
+};
 
 export default {
   loginNurse,
