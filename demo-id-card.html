@@ -1,194 +1,400 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Demo Citizen Card</title>
-<style>
-  :root {
-    --primary: #0B6E8A;
-    --secondary: #2FA7B8;
-    --light: #D6ECF0;
-    --bg: #F2F8F9;
-    --text: #080808;
-    --muted: #8A9499;
-    --border: #BFD8DE;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    background: var(--bg);
-    font-family: Arial, Helvetica, sans-serif;
-  }
-  #wrap { width: 100%; max-width: 800px; }
-  #frame { position: relative; }
-  #card {
-    position: absolute; top: 0; left: 0;
-    width: 800px; height: 505px;
-    border-radius: 30px;
-    overflow: hidden;
-    background: #fff;
-    box-shadow: 0 1px 4px rgba(0,0,0,.08);
-    transition: box-shadow .2s ease;
-    transform-origin: top left;
-  }
-  #card:hover { box-shadow: 0 4px 14px rgba(0,0,0,.14); }
-  #card > svg.bg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .abs { position: absolute; }
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Demo id Card</title>
+    <style>
+      :root {
+        --primary: #0b6e8a;
+        --secondary: #2fa7b8;
+        --light: #d6ecf0;
+        --bg: #f2f8f9;
+        --text: #080808;
+        --muted: #8a9499;
+        --border: #bfd8de;
+      }
+      * {
+        box-sizing:border-box;
+        margin:0;
+        padding: 0;
+      }
+      body {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: var(--bg);
+        font-family: Arial, Helvetica, sans-serif;
+      }
+      #wrap {
+        width: 100%;
+        max-width: 800px;
+      }
+      #frame {
+        position: relative;
+      }
+      #card {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 800px;
+        height: 505px;
+        border-radius: 30px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        transition: box-shadow 0.2s ease;
+        transform-origin: top left;
+      }
+      #card:hover {
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+      }
+      #card > svg.bg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .abs {
+        position: absolute;
+      }
 
-  .watermark {
-    position: absolute; left: 50%; top: 44%;
-    transform: translate(-50%, -50%) rotate(-14deg);
-    white-space: nowrap; font-size: 44px; font-weight: 800;
-    letter-spacing: 4px; color: var(--primary); opacity: .12;
-    pointer-events: none; user-select: none;
-  }
-  h1 { font-size: 34px; font-weight: 800; color: var(--primary); text-transform: uppercase; line-height: 1; }
-  h2 { font-size: 26px; font-weight: 700; color: var(--text); text-transform: uppercase; line-height: 1; margin-top: 12px; }
+      .watermark {
+        position: absolute;
+        left: 50%;
+        top: 44%;
+        transform: translate(-50%, -50%) rotate(-14deg);
+        white-space: nowrap;
+        font-size: 44px;
+        font-weight: 800;
+        letter-spacing: 4px;
+        color: var(--primary);
+        opacity: 0.12;
+        pointer-events: none;
+        user-select: none;
+      }
+      h1 {
+        font-size: 34px;
+        font-weight: 800;
+        color: var(--primary);
+        text-transform: uppercase;
+        line-height: 1;
+      }
+      h2 {
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--text);
+        text-transform: uppercase;
+        line-height: 1;
+        margin-top: 12px;
+      }
 
-  .label { font-size: 19px; font-weight: 700; color: var(--muted); text-transform: uppercase; line-height: 1; }
-  .value { font-size: 19px; font-weight: 400; color: var(--text); text-transform: uppercase; letter-spacing: 3px; line-height: 1; margin-top: 4px; }
-  .field + .field { margin-top: 20px; }
-  .row { display: flex; gap: 36px; margin-top: 20px; }
+      .label {
+        font-size: 19px;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        line-height: 1;
+      }
+      .value {
+        font-size: 19px;
+        font-weight: 400;
+        color: var(--text);
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        line-height: 1;
+        margin-top: 4px;
+      }
+      .field + .field {
+        margin-top: 20px;
+      }
+      .row {
+        display: flex;
+        gap: 36px;
+        margin-top: 20px;
+      }
 
-  .demo { font-size: 36px; font-weight: 800; line-height: 1; color: var(--text); }
-  .issue-h { font-size: 16px; font-weight: 700; margin-top: 24px; line-height: 1; }
-  .issue-v { font-size: 17px; letter-spacing: 4px; margin-top: 8px; line-height: 1; }
+      .demo {
+        font-size: 36px;
+        font-weight: 800;
+        line-height: 1;
+        color: var(--text);
+      }
+      .issue-h {
+        font-size: 16px;
+        font-weight: 700;
+        margin-top: 24px;
+        line-height: 1;
+      }
+      .issue-v {
+        font-size: 17px;
+        letter-spacing: 4px;
+        margin-top: 8px;
+        line-height: 1;
+      }
 
-  .nin-h { font-size: 18px; font-weight: 700; color: var(--text); }
-  .nin-v { font-size: 58px; letter-spacing: 7px; margin-top: 8px; line-height: 1; color: var(--text); }
+      .nin-h {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .nin-v {
+        font-size: 58px;
+        letter-spacing: 7px;
+        margin-top: 8px;
+        line-height: 1;
+        color: var(--text);
+      }
 
-  .badge {
-    position: absolute; left: 30px; bottom: 14px;
-    font-size: 11px; font-weight: 500; color: var(--primary);
-    border: 1px solid var(--border); border-radius: 999px;
-    padding: 2px 10px; background: rgba(255,255,255,.7);
-  }
-</style>
-</head>
-<body>
-<main id="wrap">
-  <div id="frame">
-    <article id="card" aria-label="Fictional demonstration identity card, not a valid document">
+      .badge {
+        position: absolute;
+        left: 30px;
+        bottom: 14px;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--primary);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 2px 10px;
+        background: rgba(255, 255, 255, 0.7);
+      }
+    </style>
+  </head>
+  <body>
+    <main id="wrap">
+      <div id="frame">
+        <article
+          id="card"
+          aria-label="Fictional demonstration identity card, not a valid document"
+        >
+          <svg
+            class="bg"
+            id="bg"
+            viewBox="0 0 800 505"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          ></svg>
 
-      <svg class="bg" id="bg" viewBox="0 0 800 505" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="watermark" aria-hidden="true">SAMPLE / NOT VALID ID</div>
 
-      <div class="watermark" aria-hidden="true">SAMPLE / NOT VALID ID</div>
+          <header class="abs" style="left: 30px; top: 28px">
+            <h1>Republic of Valdoria</h1>
+            <h2>Demo Citizen Card</h2>
+          </header>
 
-      <header class="abs" style="left:30px; top:28px;">
-        <h1>Republic of Valdoria</h1>
-        <h2>Demo Citizen Card</h2>
-      </header>
+          <svg
+            class="abs"
+            role="img"
+            aria-label="Portrait placeholder silhouette"
+            style="left: 28px; top: 126px; width: 190px; height: 232px"
+            viewBox="0 0 190 232"
+          >
+            <path
+              fill="#B5B5B5"
+              d="M95 6 C60 6 44 32 46 62 C47 80 54 92 60 100 C40 108 10 122 4 160 C0 190 6 214 14 226 L176 226 C184 214 190 190 186 160 C180 122 150 108 130 100 C136 92 143 80 144 62 C146 32 130 6 95 6 Z"
+            />
+          </svg>
 
-      <svg class="abs" role="img" aria-label="Portrait placeholder silhouette"
-           style="left:28px; top:126px; width:190px; height:232px;" viewBox="0 0 190 232">
-        <path fill="#B5B5B5" d="M95 6 C60 6 44 32 46 62 C47 80 54 92 60 100 C40 108 10 122 4 160 C0 190 6 214 14 226 L176 226 C184 214 190 190 186 160 C180 122 150 108 130 100 C136 92 143 80 144 62 C146 32 130 6 95 6 Z"/>
-      </svg>
+          <section class="abs" style="left: 248px; top: 150px">
+            <div class="field">
+              <div class="label">Surname</div>
+              <div class="value">Sample</div>
+            </div>
+            <div class="field">
+              <div class="label">Given Names</div>
+              <div class="value">Jordan, Demo</div>
+            </div>
+            <div class="row">
+              <div>
+                <div class="label">Date of Birth</div>
+                <div class="value">01 OCT 1990</div>
+              </div>
+              <div>
+                <div class="label">Sex</div>
+                <div class="value">F</div>
+              </div>
+            </div>
+          </section>
 
-      <section class="abs" style="left:248px; top:150px;">
-        <div class="field"><div class="label">Surname</div><div class="value">Sample</div></div>
-        <div class="field"><div class="label">Given Names</div><div class="value">Jordan, Demo</div></div>
-        <div class="row">
-          <div><div class="label">Date of Birth</div><div class="value">01 OCT 1990</div></div>
-          <div><div class="label">Sex</div><div class="value">F</div></div>
-        </div>
-      </section>
+          <svg
+            class="abs"
+            id="qr"
+            role="img"
+            aria-label="Decorative pattern, not a scannable code"
+            style="left: 584px; top: 34px; width: 190px; height: 190px"
+            viewBox="0 0 25 25"
+            shape-rendering="crispEdges"
+          ></svg>
 
-      <svg class="abs" id="qr" role="img" aria-label="Decorative pattern, not a scannable code"
-           style="left:584px; top:34px; width:190px; height:190px;" viewBox="0 0 25 25" shape-rendering="crispEdges"></svg>
+          <section
+            class="abs"
+            style="left: 584px; top: 232px; width: 190px; text-align: center"
+          >
+            <div class="demo">DEMO</div>
+            <div class="issue-h">ISSUE DATE</div>
+            <div class="issue-v">01 JAN 2021</div>
+          </section>
 
-      <section class="abs" style="left:584px; top:232px; width:190px; text-align:center;">
-        <div class="demo">DEMO</div>
-        <div class="issue-h">ISSUE DATE</div>
-        <div class="issue-v">01 JAN 2021</div>
-      </section>
+          <section
+            class="abs"
+            style="left: 0; right: 0; top: 392px; text-align: center"
+          >
+            <div class="nin-h">Demo Identification Number (DIN)</div>
+            <div class="nin-v">0000 000 0000</div>
+          </section>
+        </article>
+      </div>
+    </main>
 
-      <section class="abs" style="left:0; right:0; top:392px; text-align:center;">
-        <div class="nin-h">Demo Identification Number (DIN)</div>
-        <div class="nin-v">0000 000 0000</div>
-      </section>
-    </article>
-  </div>
-</main>
+    <script>
+      (function () {
+        var NS = "http://www.w3.org/2000/svg";
+        var P = "#0B6E8A",
+          S = "#2FA7B8";
 
-<script>
-(function () {
-  var NS = "http://www.w3.org/2000/svg";
-  var P = "#0B6E8A", S = "#2FA7B8";
+        /* ---------- security background ---------- */
+        var h = "";
+        h +=
+          "<defs>" +
+          '<linearGradient id="bgFade" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#F2F8F9"/><stop offset="1" stop-color="#D6ECF0"/>' +
+          "</linearGradient>" +
+          '<pattern id="lattice" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">' +
+          [
+            [11, 11],
+            [0, 0],
+            [22, 0],
+            [0, 22],
+            [22, 22],
+          ]
+            .map(function (c) {
+              return (
+                '<circle cx="' +
+                c[0] +
+                '" cy="' +
+                c[1] +
+                '" r="9" fill="none" stroke="' +
+                S +
+                '" stroke-width=".5"/>'
+              );
+            })
+            .join("") +
+          "</pattern>" +
+          '<radialGradient id="leftGlow" cx="0" cy=".5" r=".7">' +
+          '<stop offset="0" stop-color="' +
+          S +
+          '" stop-opacity=".35"/><stop offset="1" stop-color="' +
+          S +
+          '" stop-opacity="0"/>' +
+          "</radialGradient>" +
+          "</defs>";
+        h += '<rect width="800" height="505" fill="url(#bgFade)"/>';
+        h +=
+          '<rect width="800" height="505" fill="url(#lattice)" opacity=".22"/>';
+        h += '<rect width="800" height="505" fill="url(#leftGlow)"/>';
 
-  /* ---------- security background ---------- */
-  var h = '';
-  h += '<defs>' +
-    '<linearGradient id="bgFade" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#F2F8F9"/><stop offset="1" stop-color="#D6ECF0"/>' +
-    '</linearGradient>' +
-    '<pattern id="lattice" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">' +
-      [[11,11],[0,0],[22,0],[0,22],[22,22]].map(function (c) {
-        return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="9" fill="none" stroke="' + S + '" stroke-width=".5"/>';
-      }).join('') +
-    '</pattern>' +
-    '<radialGradient id="leftGlow" cx="0" cy=".5" r=".7">' +
-      '<stop offset="0" stop-color="' + S + '" stop-opacity=".35"/><stop offset="1" stop-color="' + S + '" stop-opacity="0"/>' +
-    '</radialGradient>' +
-  '</defs>';
-  h += '<rect width="800" height="505" fill="url(#bgFade)"/>';
-  h += '<rect width="800" height="505" fill="url(#lattice)" opacity=".22"/>';
-  h += '<rect width="800" height="505" fill="url(#leftGlow)"/>';
+        h +=
+          '<g fill="none" stroke="' + P + '" stroke-width=".6" opacity=".2">';
+        for (var i = 0; i < 46; i++) {
+          var y0 = 20 + i * 10,
+            a = 30 + (i % 7) * 6;
+          h +=
+            '<path d="M -10 ' +
+            y0 +
+            " C 160 " +
+            (y0 - a) +
+            ", 300 " +
+            (y0 + a) +
+            ", 460 " +
+            (y0 - a / 2) +
+            " S 720 " +
+            (y0 + a / 3) +
+            ", 820 " +
+            (y0 - 10) +
+            '"/>';
+        }
+        h += "</g>";
 
-  h += '<g fill="none" stroke="' + P + '" stroke-width=".6" opacity=".2">';
-  for (var i = 0; i < 46; i++) {
-    var y0 = 20 + i * 10, a = 30 + (i % 7) * 6;
-    h += '<path d="M -10 ' + y0 + ' C 160 ' + (y0 - a) + ', 300 ' + (y0 + a) + ', 460 ' + (y0 - a / 2) +
-         ' S 720 ' + (y0 + a / 3) + ', 820 ' + (y0 - 10) + '"/>';
-  }
-  h += '</g>';
+        h +=
+          '<g transform="translate(400 235)" fill="none" stroke="' +
+          P +
+          '" opacity=".13">';
+        for (i = 0; i < 22; i++) {
+          h +=
+            '<circle r="' +
+            (18 + i * 9) +
+            '" stroke-width=".7"' +
+            (i % 3 === 0 ? "" : ' stroke-dasharray="2 3"') +
+            "/>";
+        }
+        for (i = 0; i < 36; i++) {
+          h +=
+            '<line x1="0" y1="-30" x2="0" y2="-200" stroke-width=".5" transform="rotate(' +
+            i * 10 +
+            ')"/>';
+        }
+        h +=
+          '<polygon stroke-width="1.2" points="0,-48 11,-15 46,-15 18,6 28,40 0,20 -28,40 -18,6 -46,-15 -11,-15"/></g>';
 
-  h += '<g transform="translate(400 235)" fill="none" stroke="' + P + '" opacity=".13">';
-  for (i = 0; i < 22; i++) {
-    h += '<circle r="' + (18 + i * 9) + '" stroke-width=".7"' + (i % 3 === 0 ? '' : ' stroke-dasharray="2 3"') + '/>';
-  }
-  for (i = 0; i < 36; i++) {
-    h += '<line x1="0" y1="-30" x2="0" y2="-200" stroke-width=".5" transform="rotate(' + (i * 10) + ')"/>';
-  }
-  h += '<polygon stroke-width="1.2" points="0,-48 11,-15 46,-15 18,6 28,40 0,20 -28,40 -18,6 -46,-15 -11,-15"/></g>';
+        h +=
+          '<g transform="translate(660 440)" fill="none" stroke="' +
+          S +
+          '" stroke-width=".8" opacity=".45">';
+        for (i = 0; i < 14; i++) {
+          h +=
+            '<ellipse rx="' +
+            (60 + i * 14) +
+            '" ry="' +
+            (22 + i * 6) +
+            '" transform="rotate(' +
+            (-18 + i * 1.5) +
+            ')"/>';
+        }
+        h += "</g>";
+        h +=
+          '<text x="22" y="470" font-size="9" letter-spacing="3" fill="' +
+          P +
+          '" opacity=".35">SAMPLE SAMPLE SAMPLE SAMPLE SAMPLE SAMPLE SAMPLE</text>';
+        document.getElementById("bg").innerHTML = h;
 
-  h += '<g transform="translate(660 440)" fill="none" stroke="' + S + '" stroke-width=".8" opacity=".45">';
-  for (i = 0; i < 14; i++) {
-    h += '<ellipse rx="' + (60 + i * 14) + '" ry="' + (22 + i * 6) + '" transform="rotate(' + (-18 + i * 1.5) + ')"/>';
-  }
-  h += '</g>';
-  h += '<text x="22" y="470" font-size="9" letter-spacing="3" fill="' + P + '" opacity=".35">SAMPLE SAMPLE SAMPLE SAMPLE SAMPLE SAMPLE SAMPLE</text>';
-  document.getElementById("bg").innerHTML = h;
+        /* ---------- decorative QR (no finder squares, seeded noise: not scannable) ---------- */
+        var N = 25,
+          seed = 7,
+          q = '<rect width="25" height="25" fill="#fff"/>';
+        function rnd() {
+          seed = (seed * 9301 + 49297) % 233280;
+          return seed / 233280;
+        }
+        for (var y = 0; y < N; y++) {
+          for (var x = 0; x < N; x++) {
+            var d = Math.max(Math.abs(x - 12), Math.abs(y - 12));
+            var on = d <= 5 ? d % 2 === 0 : rnd() > 0.5;
+            if (on)
+              q +=
+                '<rect x="' +
+                x +
+                '" y="' +
+                y +
+                '" width="1" height="1" fill="#000"/>';
+          }
+        }
+        document.getElementById("qr").innerHTML = q;
 
-  /* ---------- decorative QR (no finder squares, seeded noise: not scannable) ---------- */
-  var N = 25, seed = 7, q = '<rect width="25" height="25" fill="#fff"/>';
-  function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
-  for (var y = 0; y < N; y++) {
-    for (var x = 0; x < N; x++) {
-      var d = Math.max(Math.abs(x - 12), Math.abs(y - 12));
-      var on = d <= 5 ? d % 2 === 0 : rnd() > 0.5;
-      if (on) q += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="#000"/>';
-    }
-  }
-  document.getElementById("qr").innerHTML = q;
-
-  /* ---------- scale card to fit, keep 800x505 proportions ---------- */
-  var wrap = document.getElementById("wrap"),
-      frame = document.getElementById("frame"),
-      card = document.getElementById("card");
-  function fit() {
-    var s = Math.min(1, wrap.clientWidth / 800);
-    card.style.transform = "scale(" + s + ")";
-    frame.style.width = 800 * s + "px";
-    frame.style.height = 505 * s + "px";
-  }
-  window.addEventListener("resize", fit);
-  fit();
-})();
-</script>
-</body>
+        /* ---------- scale card to fit, keep 800x505 proportions ---------- */
+        var wrap = document.getElementById("wrap"),
+          frame = document.getElementById("frame"),
+          card = document.getElementById("card");
+        function fit() {
+          var s = Math.min(1, wrap.clientWidth / 800);
+          card.style.transform = "scale(" + s + ")";
+          frame.style.width = 800 * s + "px";
+          frame.style.height = 505 * s + "px";
+        }
+        window.addEventListener("resize", fit);
+        fit();
+      })();
+    </script>
+  </body>
 </html>

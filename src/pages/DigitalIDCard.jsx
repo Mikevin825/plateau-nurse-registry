@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Download, ExternalLink, LockKeyhole, Printer } from "lucide-react";
+import {
+  Download,
+  ExternalLink,
+  LockKeyhole,
+  Printer,
+} from "lucide-react";
 import { toPng } from "html-to-image";
 import { getNurseCard } from "../apiService";
 import {
@@ -93,13 +98,24 @@ export default function DigitalIDCard() {
             Your <span className="pnr-serif-accent">ID card.</span>
           </h1>
         </div>
-        <StatusBadge
-          status={
-            available
-              ? nurse.licence_status || "verified"
-              : card?.record_status || "pending"
-          }
-        />
+        <div className="pnr-id-heading-actions">
+          <StatusBadge
+            status={
+              available
+                ? nurse.licence_status || "verified"
+                : card?.record_status || "pending"
+            }
+          />
+          {available && (
+            <Button
+              to="/nurse/profile#id-details"
+              variant="secondary"
+              size="compact"
+            >
+              Edit profile details
+            </Button>
+          )}
+        </div>
       </header>
 
       {!available ? (
@@ -175,6 +191,7 @@ export default function DigitalIDCard() {
               status changes.
             </p>
           </Card>
+
         </>
       )}
     </div>

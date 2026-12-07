@@ -146,7 +146,7 @@ export const updateNurseProfile = (values, token) =>
   request("/nurse/profile/", {
     token,
     method: "PATCH",
-    body: JSON.stringify(values),
+    body: values instanceof FormData ? values : JSON.stringify(values),
   });
 export const resubmitNurseApplication = (formData, token, onProgress) => {
   if (onProgress) {

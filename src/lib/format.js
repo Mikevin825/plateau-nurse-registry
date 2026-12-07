@@ -30,7 +30,7 @@ export function splitPersonName(fullName) {
     .split(/\s+/)
     .filter(Boolean);
   if (parts.length <= 1) {
-    return { surname: parts[0] || "—", otherNames: "—" };
+    return { surname: "—", otherNames: parts[0] || "—" };
   }
   return {
     surname: parts[parts.length - 1],

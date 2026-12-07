@@ -185,7 +185,11 @@ export default function DigitalCredentialCard({
               />
               <FieldBlock label="Given names" value={otherNames} />
               <div className="pnr-id-card-row">
-                <FieldBlock label="Cadre" value={nurse.cadre || "Registered Nurse"} />
+                <FieldBlock
+                  label="Cadre"
+                  value={nurse.cadre || "Registered Nurse"}
+                  valueClassName="pnr-id-card-cadre"
+                />
                 <FieldBlock
                   label="Licence expiry"
                   value={formatDate(nurse.licence_expiry)}

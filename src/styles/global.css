@@ -1398,6 +1398,14 @@ textarea.pnr-control {
   margin-inline: auto;
 }
 
+.pnr-id-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
 .pnr-id-card-flipper {
   position: relative;
   width: 100%;
@@ -1589,6 +1597,16 @@ textarea.pnr-control {
 .pnr-id-card-row .pnr-id-card-field:last-child .pnr-id-card-label {
   font-size: clamp(6px, 1.9cqw, 15px);
   white-space: nowrap;
+}
+
+.pnr-id-card-cadre {
+  overflow: visible;
+  font-size: clamp(6px, 1.9cqw, 15px);
+  letter-spacing: 0;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
 }
 
 .pnr-id-card-expiry {
@@ -2605,6 +2623,11 @@ textarea.pnr-control {
 }
 
 @media (max-width: 520px) {
+  .pnr-id-heading-actions {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+
   .pnr-welcome-hero-actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

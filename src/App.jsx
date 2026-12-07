@@ -67,7 +67,7 @@ function AccountSettingsRedirect() {
   const user = useAuthUser();
   const settingsPath =
     {
-      nurse: "/nurse/settings",
+      nurse: "/nurse/profile#security",
       hr: "/hr/settings",
       super_admin: "/admin/settings",
       supervisor: "/admin/settings",
@@ -118,7 +118,10 @@ export default function App() {
           <Route path="licence" element={<LicenceManagement />} />
           <Route path="id-card" element={<DigitalIDCard />} />
           <Route path="notifications" element={<NurseNotifications />} />
-          <Route path="settings" element={<AccountSecurity />} />
+          <Route
+            path="settings"
+            element={<Navigate to="/nurse/profile#security" replace />}
+          />
         </Route>
 
         {/* Hospital HR Portal */}

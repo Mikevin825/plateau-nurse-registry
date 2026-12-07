@@ -1,18 +1,28 @@
-import { useState } from "react";
-import { LockKeyhole, Pencil, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
+import { CreditCard, Pencil, ShieldCheck } from "lucide-react";
+import { useLocation } from "react-router-dom";
 import { resolveMediaUrl, updateNurseProfile } from "../apiService";
 import useNurseProfile from "../hooks/useNurseProfile";
 import {
   Button,
   Card,
   Dialog,
+  FileUpload,
   InitialTile,
   Input,
   PageSkeleton,
+  Select,
   StatusBadge,
   useToast,
 } from "../components/ui";
 import { formatDate } from "../lib/format";
+import AccountSecurity from "./AccountSecurity";
+
+const CADRE_OPTIONS = [
+  "Registered Nurse",
+  "Registered Midwife",
+  "Nurse and Midwife",
+];
 
 function DetailRow({ label, value, mono = false }) {
   return (
@@ -44,39 +54,101 @@ function DetailRow({ label, value, mono = false }) {
 
 export default function NurseProfile() {
   const { nurse, loading, error, setNurse, token } = useNurseProfile();
+  const { hash } = useLocation();
   const [editOpen, setEditOpen] = useState(false);
+  const [givenName, setGivenName] = useState("");
+  const [fatherName, setFatherName] = useState("");
+  const [grandfatherName, setGrandfatherName] = useState("");
+  const [cadreSelection, setCadreSelection] = useState("");
+  const [otherCadre, setOtherCadre] = useState("");
+  const [passportPhoto, setPassportPhoto] = useState(null);
   const [phone, setPhone] = useState("");
   const [ward, setWard] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
   const { showToast } = useToast();
+
+  useEffect(() => {
+    if (!hash || loading) return undefined;
+    const targetId = hash.slice(1);
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(targetId)?.scrollIntoView({ block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [hash, loading]);
 
   function openEdit() {
     if (!nurse) return;
+    const nameParts = (nurse.full_name || "")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    setGivenName(nameParts[0] || "");
+    setGrandfatherName(
+      nameParts.length > 1 ? nameParts[nameParts.length - 1] : "",
+    );
+    setFatherName(nameParts.length > 2 ? nameParts.slice(1, -1).join(" ") : "");
+    const currentCadre = nurse.cadre || "";
+    setCadreSelection(
+      CADRE_OPTIONS.includes(currentCadre) ? currentCadre : "Other",
+    );
+    setOtherCadre(
+      CADRE_OPTIONS.includes(currentCadre) || currentCadre === "Other"
+        ? ""
+        : currentCadre,
+    );
+    setPassportPhoto(null);
     setPhone(nurse.phone || "");
     setWard(nurse.ward || "");
     setEditOpen(true);
   }
 
-  async function saveContact(event) {
+  async function saveProfile(event) {
     event.preventDefault();
-    setBusy(true);
+    if (!nurse || savingProfile) return;
+
+    const trimmedGivenName = givenName.trim();
+    const trimmedFatherName = fatherName.trim();
+    if (!trimmedGivenName) {
+      showToast("Enter your first name.", { tone: "error" });
+      return;
+    }
+
+    const fullName = [
+      trimmedGivenName,
+      trimmedFatherName,
+      grandfatherName.trim(),
+    ]
+      .filter(Boolean)
+      .join(" ");
+    if (fullName.length > 255) {
+      showToast("Full legal name must be 255 characters or fewer.", {
+        tone: "error",
+      });
+      return;
+    }
+
+    const formData = new FormData();
+    formData.set("full_name", fullName);
+    formData.set(
+      "cadre",
+      cadreSelection === "Other" ? otherCadre.trim() : cadreSelection,
+    );
+    formData.set("phone", phone.trim());
+    formData.set("ward", ward.trim());
+    if (passportPhoto) formData.set("photo", passportPhoto);
+
+    setSavingProfile(true);
     try {
-      const updated = await updateNurseProfile(
-        { phone: phone.trim(), ward: ward.trim() },
-        token,
-      );
-      setNurse((current) => ({
-        ...current,
-        ...(updated || { phone: phone.trim(), ward: ward.trim() }),
-      }));
+      const updated = await updateNurseProfile(formData, token);
+      setNurse(updated);
       setEditOpen(false);
-      showToast("Contact details updated.");
+      showToast("Profile details updated.");
     } catch (err) {
-      showToast(err.message || "Could not update contact details.", {
+      showToast(err.message || "Could not update your profile details.", {
         tone: "error",
       });
     } finally {
-      setBusy(false);
+      setSavingProfile(false);
     }
   }
 
@@ -96,11 +168,13 @@ export default function NurseProfile() {
     >
       <header className="pnr-page-heading">
         <div className="pnr-stack-sm">
-          <span className="pnr-mono-label is-positive">NURSE PROFILE</span>
+          <span className="pnr-mono-label is-positive">NURSE ACCOUNT</span>
           <h1 className="pnr-title">
-            Personal &amp;{" "}
-            <span className="pnr-serif-accent">professional</span> record
+            Profile &amp; <span className="pnr-serif-accent">settings.</span>
           </h1>
+          <p className="pnr-lead">
+            Manage your registry details and account security in one place.
+          </p>
         </div>
 
         <div
@@ -108,16 +182,16 @@ export default function NurseProfile() {
         >
           <Button variant="secondary" size="compact" onClick={openEdit}>
             <Pencil size={15} strokeWidth={1.75} aria-hidden="true" />
-            Edit contact details
+            Edit profile
           </Button>
-          <Button to="/account/security" variant="secondary" size="compact">
-            <LockKeyhole size={15} strokeWidth={1.75} aria-hidden="true" />
-            Change password
+          <Button to="/nurse/id-card" variant="secondary" size="compact">
+            <CreditCard size={15} strokeWidth={1.75} aria-hidden="true" />
+            View ID card
           </Button>
         </div>
       </header>
 
-      <Card>
+      <Card id="id-details" style={{ scrollMarginTop: "6rem" }}>
         <div
           style={{
             display: "flex",
@@ -231,26 +305,105 @@ export default function NurseProfile() {
 
       <Card soft>
         <p className="pnr-helper" style={{ margin: 0, fontSize: "0.875rem" }}>
-          Legal name, NANNM ID, and licence number can only be corrected by a
-          NANNM Plateau registry administrator.
+          You can update your name, cadre, photo, phone number, and ward here.
+          NANNM ID, NIN, and NMCN licence details remain protected.
         </p>
       </Card>
+
+      <section
+        id="security"
+        className="pnr-stack-md"
+        style={{ scrollMarginTop: "6rem" }}
+      >
+        <div>
+          <h2 className="pnr-settings-heading">Account security</h2>
+          <p className="pnr-helper">
+            Change your password without leaving your profile.
+          </p>
+        </div>
+        <AccountSecurity embedded />
+      </section>
 
       <Dialog
         open={editOpen}
         onClose={() => setEditOpen(false)}
-        eyebrow="CONTACT DETAILS"
-        title="Edit contact details"
-        description="Update your phone number or current hospital ward."
+        eyebrow="PROFILE DETAILS"
+        title="Edit your profile"
+        description="Enter your name as it appears on your NMCN licence. Add your father's or family/grandfather's name if you use them."
       >
-        <form onSubmit={saveContact} className="pnr-stack-md">
+        <form onSubmit={saveProfile} className="pnr-stack-md">
+          <Input
+            id="edit-nurse-first-name"
+            label="Your first name"
+            helper="Your own given name."
+            value={givenName}
+            onChange={(event) => setGivenName(event.target.value)}
+            autoComplete="given-name"
+            data-dialog-autofocus
+            required
+          />
+          <Input
+            id="edit-nurse-father-name"
+            label="Father's name"
+            helper="Optional. Leave blank if you don't include it in your registered name."
+            optional
+            value={fatherName}
+            onChange={(event) => setFatherName(event.target.value)}
+            autoComplete="additional-name"
+          />
+          <Input
+            id="edit-nurse-grandfather-name"
+            label="Family or grandfather's name"
+            helper="Optional. Use the spelling and order shown on your NMCN licence."
+            value={grandfatherName}
+            onChange={(event) => setGrandfatherName(event.target.value)}
+            autoComplete="family-name"
+            optional
+          />
+          <Select
+            id="edit-nurse-cadre"
+            label="Professional cadre"
+            value={cadreSelection}
+            onChange={(event) => setCadreSelection(event.target.value)}
+            required
+          >
+            <option value="">Select your cadre</option>
+            {CADRE_OPTIONS.map((cadre) => (
+              <option key={cadre} value={cadre}>
+                {cadre}
+              </option>
+            ))}
+            <option value="Other">Other</option>
+          </Select>
+          {cadreSelection === "Other" && (
+            <Input
+              id="edit-nurse-other-cadre"
+              label="Enter your professional cadre"
+              value={otherCadre}
+              onChange={(event) => setOtherCadre(event.target.value)}
+              maxLength={120}
+              required
+            />
+          )}
+          <FileUpload
+            id="edit-nurse-photo"
+            name="photo"
+            label="Passport photo"
+            accept="image/jpeg,image/png"
+            helper="JPG or PNG up to 10 MB"
+            buttonLabel="Choose photo"
+            cameraLabel="Take photo"
+            showCameraOption
+            file={passportPhoto}
+            onChange={setPassportPhoto}
+          />
           <Input
             id="edit-nurse-phone"
             label="Phone number"
             type="tel"
             inputMode="tel"
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
+            onChange={(event) => setPhone(event.target.value)}
             required
           />
           <Input
@@ -258,25 +411,25 @@ export default function NurseProfile() {
             label="Ward or unit"
             optional
             value={ward}
-            onChange={(e) => setWard(e.target.value)}
+            onChange={(event) => setWard(event.target.value)}
           />
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "flex-end",
-              gap: "var(--space-3)",
-            }}
-          >
+          <div className="pnr-dialog-actions">
             <Button
+              type="button"
               variant="secondary"
               size="compact"
               onClick={() => setEditOpen(false)}
-              disabled={busy}
+              disabled={savingProfile}
             >
               Cancel
             </Button>
-            <Button type="submit" size="compact" loading={busy} positiveDot>
-              {busy ? "Saving…" : "Save changes"}
+            <Button
+              type="submit"
+              size="compact"
+              loading={savingProfile}
+              positiveDot
+            >
+              {savingProfile ? "Saving…" : "Save profile"}
             </Button>
           </div>
         </form>

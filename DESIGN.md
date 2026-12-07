@@ -15,7 +15,7 @@ The demo and pilot use test data only. Never put real nurse names, photos or lic
 | Role | What they do | Typical device |
 |---|---|---|
 | Public visitor | Verifies a nurse by NANNM ID. No login. | Phone |
-| Nurse | Registers, tracks status, views ID card, uploads renewal, fixes a rejected application, edits contact details. | Phone |
+| Nurse | Registers, tracks status, views ID card, uploads renewal, fixes a rejected application, and manages profile details and account security. | Phone |
 | Hospital HR | Requests access, then (once approved) sees full details of nurses at their hospital and accepts or rejects employment claims. | Phone or laptop |
 | Supervisor (may be called moderator) | Reviews nurse applications and HR access requests. Can suspend or revoke a licence status. Cannot delete nurses. | Phone or laptop |
 | Super Administrator | Everything a supervisor does, plus permanently delete a nurse, export CSV, view the audit log, create and remove staff accounts. | Laptop, sometimes phone |
@@ -215,6 +215,7 @@ Build these once in `src/components/ui/` and reuse them. Do not restyle them per
 **Card**: `--surface`, 1px `--line` border, `--radius-card`, `--shadow-card`, padding 20px on phones and 28px on desktop. Cards are for grouping content, not decoration. Do not nest cards inside cards.
 
 **Digital credential card**: Keep the 800:505 horizontal format at every viewport. Use a cool blue security pattern, portrait and nurse details on the left, live QR and issue status on the right, and the registry number along the bottom. Scale the full composition down on small screens instead of rearranging its fields. Mark preview data with a visible "SAMPLE / NOT VALID ID" watermark; only display a scannable QR when a real verification URL is available.
+- Nurses manage name, cadre, passport photo, contact details, and password in the combined Profile & settings page. Require a given name, but keep father's and family/grandfather's names optional; advise nurses to follow the name and order on their NMCN licence. The ID card screen stays focused on viewing, printing, and downloading the card, with an edit link back to Profile. Save changes directly and validate uploaded images as JPG or PNG up to 10 MB. Do not expose NIN or the NMCN licence number through profile editing.
 
 **Stat tile** (dashboards)
 - Taken from the portfolio's live bar: a mono uppercase `--green-text` label ("PENDING APPLICATIONS") above a large number in Inter Tight 600, 32 to 40px, tabular numbers, with a small muted unit or caption. A tile is a link to the filtered list. No charts unless the owner asks for them.

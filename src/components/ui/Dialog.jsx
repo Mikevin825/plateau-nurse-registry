@@ -28,7 +28,12 @@ export function Dialog({
       }
     }
     window.addEventListener("keydown", onKeyDown);
-    requestAnimationFrame(() => panelRef.current?.focus());
+    requestAnimationFrame(() => {
+      const focusTarget =
+        panelRef.current?.querySelector("[data-dialog-autofocus]") ||
+        panelRef.current;
+      focusTarget?.focus();
+    });
 
     return () => {
       window.removeEventListener("keydown", onKeyDown);

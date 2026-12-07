@@ -192,7 +192,7 @@ export default function NurseLayout() {
       brandTo="/nurse/dashboard"
       roleLabel="Nurse Portal"
       navItems={links}
-      settingsTo="/nurse/settings"
+      settingsTo="/nurse/profile#security"
       notificationsTo="/nurse/notifications"
       notificationCount={unread}
       notificationCountLabel="unread"

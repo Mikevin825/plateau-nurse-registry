@@ -10,7 +10,7 @@ const ROLE_LABELS = {
   super_admin: "Super Admin",
 };
 
-export default function AccountSecurity() {
+export default function AccountSecurity({ embedded = false }) {
   const user = useAuthUser();
   const token = localStorage.getItem("token");
   const { showToast } = useToast();
@@ -49,49 +49,53 @@ export default function AccountSecurity() {
   }
 
   return (
-    <div className="pnr-stack-lg pnr-settings-page">
-      <header className="pnr-stack-sm">
-        <h1 className="pnr-title">Settings</h1>
-        <p className="pnr-lead">Manage your account details and password.</p>
-      </header>
+    <div className={`pnr-stack-lg ${embedded ? "" : "pnr-settings-page"}`}>
+      {!embedded && (
+        <header className="pnr-stack-sm">
+          <h1 className="pnr-title">Settings</h1>
+          <p className="pnr-lead">Manage your account details and password.</p>
+        </header>
+      )}
 
-      <Card className="pnr-stack-md">
-        <div>
-          <h2 className="pnr-settings-heading">Account information</h2>
-          <p className="pnr-helper">Your registry account details.</p>
-        </div>
-        <dl className="pnr-account-details">
+      {!embedded && (
+        <Card className="pnr-stack-md">
           <div>
-            <dt>Name</dt>
-            <dd>
-              {[user?.first_name, user?.last_name].filter(Boolean).join(" ") ||
-                "Not recorded"}
-            </dd>
+            <h2 className="pnr-settings-heading">Account information</h2>
+            <p className="pnr-helper">Your registry account details.</p>
           </div>
-          <div>
-            <dt>Email</dt>
-            <dd>{user?.email || "Not recorded"}</dd>
-          </div>
-          <div>
-            <dt>Role</dt>
-            <dd>{ROLE_LABELS[user?.role] || "Registry user"}</dd>
-          </div>
-          {(user?.employers || []).map((employer) => (
-            <div key={employer.id}>
-              <dt>Assigned institution</dt>
+          <dl className="pnr-account-details">
+            <div>
+              <dt>Name</dt>
               <dd>
-                {[employer.name, employer.lga].filter(Boolean).join(", ")}
+                {[user?.first_name, user?.last_name].filter(Boolean).join(" ") ||
+                  "Not recorded"}
               </dd>
             </div>
-          ))}
-        </dl>
-        {user?.role === "hr" && (
-          <p className="pnr-helper">
-            Institution assignments are managed by NANNM registry
-            administrators.
-          </p>
-        )}
-      </Card>
+            <div>
+              <dt>Email</dt>
+              <dd>{user?.email || "Not recorded"}</dd>
+            </div>
+            <div>
+              <dt>Role</dt>
+              <dd>{ROLE_LABELS[user?.role] || "Registry user"}</dd>
+            </div>
+            {(user?.employers || []).map((employer) => (
+              <div key={employer.id}>
+                <dt>Assigned institution</dt>
+                <dd>
+                  {[employer.name, employer.lga].filter(Boolean).join(", ")}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {user?.role === "hr" && (
+            <p className="pnr-helper">
+              Institution assignments are managed by NANNM registry
+              administrators.
+            </p>
+          )}
+        </Card>
+      )}
 
       <Card className="pnr-stack-md">
         <div>
