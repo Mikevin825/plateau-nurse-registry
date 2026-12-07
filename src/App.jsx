@@ -51,6 +51,7 @@ const AdminHRUsers = lazy(() => import("./pages/admin/AdminHRUsers"));
 const AdminSupervisors = lazy(() => import("./pages/admin/AdminSupervisors"));
 const AdminHospitals = lazy(() => import("./pages/admin/AdminHospitals"));
 const AdminAuditLog = lazy(() => import("./pages/admin/AdminAuditLog"));
+const AdminBackup = lazy(() => import("./pages/admin/AdminBackup"));
 
 function RouteFallback() {
   return (
@@ -193,6 +194,7 @@ export default function App() {
             }
           />
           <Route path="settings" element={<AccountSecurity />} />
+          <Route path="backup" element={<AdminBackup />} />
         </Route>
 
         {/* Shared Account Security */}

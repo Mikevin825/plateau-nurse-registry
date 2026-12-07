@@ -19,6 +19,7 @@ const BASE_LINKS = [
   { label: "Nurses", to: "/admin/nurses", Icon: Users },
   { label: "Renewals", to: "/admin/renewals", Icon: FileCheck2 },
   { label: "Hospital HR", to: "/admin/hr-users", Icon: Building2 },
+  { label: "Backup", to: "/admin/backup", Icon: "CloudDownload" },
 ];
 
 function AdminPortal({ role, links, onSignOut }) {

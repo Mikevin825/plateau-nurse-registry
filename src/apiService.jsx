@@ -527,6 +527,15 @@ export const useCardData = (cardToken) => {
   };
 };
 
+export const initiateBackup = (token) =>
+  request("/admin/backup/initiate/", { token, method: "POST" });
+
+export const checkBackupStatus = (backupId, token) =>
+  request(`/admin/backup/status/${backupId}/`, { token });
+
+export const downloadBackup = (backupId, token) =>
+  request(`/admin/backup/download/${backupId}/`, { token });
+
 export default {
   loginNurse,
   registerNurse,
@@ -578,6 +587,9 @@ export default {
   updateAdminSupervisor,
   deleteAdminSupervisor,
   uploadFile,
+  initiateBackup,
+  checkBackupStatus,
+  downloadBackup,
   useNurseData,
   useVerifyData,
   useCardData,

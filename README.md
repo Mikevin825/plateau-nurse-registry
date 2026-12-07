@@ -3,7 +3,7 @@
 The React and Vite frontend for the Plateau State nurse registry and licence
 verification platform. The Django API runs from the separate backend project.
 
-## Local development
+## Run locally
 
 ```bash
 npm install
