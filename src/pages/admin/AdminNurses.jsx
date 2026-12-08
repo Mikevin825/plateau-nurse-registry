@@ -578,6 +578,8 @@ export default function AdminNurses() {
                     <img
                       src={resolveMediaUrl(row.photo_url || row.photo)}
                       alt=""
+                      loading="lazy"
+                      decoding="async"
                       style={{ width: 42, height: 42, borderRadius: 12, objectFit: "cover", border: "1px solid var(--line)" }}
                     />
                   ) : (
@@ -627,6 +629,8 @@ export default function AdminNurses() {
                     <img
                       src={resolveMediaUrl(row.photo_url || row.photo)}
                       alt=""
+                      loading="lazy"
+                      decoding="async"
                       style={{ width: 38, height: 38, borderRadius: 11, objectFit: "cover", border: "1px solid var(--line)" }}
                     />
                   ) : (

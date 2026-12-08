@@ -82,10 +82,6 @@ export default function NurseLogin({ portal = "nurse" }) {
 
       <AppHeader
         brandTo="/"
-        links={[
-          { label: "Verify a nurse", to: "/verify" },
-          { label: "Hospital HR", to: "/hospital/login" },
-        ]}
         statusLabel={isStaffPortal ? "STAFF PORTAL" : "NURSE PORTAL"}
         cta={{ label: "Verify a nurse", to: "/verify" }}
       />

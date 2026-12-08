@@ -145,6 +145,8 @@ export default function HRNurseDirectory() {
                   <img
                     src={resolveMediaUrl(n.photoUrl)}
                     alt=""
+                    loading="lazy"
+                    decoding="async"
                     style={{ width: 42, height: 42, borderRadius: 12, objectFit: "cover", border: "1px solid var(--line)" }}
                   />
                 ) : (
@@ -181,6 +183,8 @@ export default function HRNurseDirectory() {
                   <img
                     src={resolveMediaUrl(n.photoUrl)}
                     alt=""
+                    loading="lazy"
+                    decoding="async"
                     style={{ width: 38, height: 38, borderRadius: 11, objectFit: "cover", border: "1px solid var(--line)" }}
                   />
                 ) : (
