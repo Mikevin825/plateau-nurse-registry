@@ -90,9 +90,6 @@ export default function AppHeader({
             className="pnr-brand"
             aria-label="Plateau Nurse Register home"
           >
-            <span className="pnr-logo-tile" aria-hidden="true">
-              P
-            </span>
             <span className="pnr-wordmark">
               PNR<span className="pnr-wordmark-dot">.</span>
             </span>

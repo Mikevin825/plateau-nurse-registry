@@ -111,13 +111,12 @@ export default function PortalShell({
         <Link
           to={brandTo}
           className="pnr-sidebar-brand"
-          aria-label="Plateau Nurse Registry home"
+          aria-label="Plateau Nurse Register home"
         >
-          <span className="pnr-logo-tile" aria-hidden="true">
-            P
+          <span className="pnr-wordmark">
+            PNR<span className="pnr-wordmark-dot">.</span>
           </span>
           <span className="pnr-sidebar-brand-copy">
-            <strong>PNR</strong>
             <small>{roleLabel}</small>
           </span>
         </Link>

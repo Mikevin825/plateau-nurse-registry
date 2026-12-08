@@ -1955,16 +1955,8 @@ textarea.pnr-control {
   border-bottom: 1px solid var(--line);
 }
 
-.pnr-sidebar-brand .pnr-logo-tile {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  background: var(--green-deep);
-  box-shadow: none;
-}
-
-.pnr-sidebar-brand .pnr-logo-tile::before {
-  display: none;
+.pnr-sidebar-brand .pnr-wordmark {
+  font-size: 1.05rem;
 }
 
 .pnr-sidebar-brand strong,
