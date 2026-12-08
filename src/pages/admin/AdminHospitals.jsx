@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
-import { Building2, Eye, Pencil, Plus, Search } from "lucide-react";
+import { Building2, Check, Eye, Merge, Pencil, Plus, Search, X } from "lucide-react";
 import {
   createAdminEmployer,
+  getAdminEmployerRequests,
   getAdminEmployers,
+  mergeAdminEmployers,
+  reviewAdminEmployerRequest,
   updateAdminEmployer,
 } from "../../apiService";
 import {
   Button,
+  Card,
   DataList,
   Dialog,
   EmptyState,
@@ -28,6 +32,13 @@ export default function AdminHospitals() {
   const [editTarget, setEditTarget] = useState(null);
   const [isAdding, setIsAdding] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [requests, setRequests] = useState([]);
+  const [requestDecision, setRequestDecision] = useState(null);
+  const [requestError, setRequestError] = useState("");
+  const [merging, setMerging] = useState(false);
+  const [mergeSource, setMergeSource] = useState("");
+  const [mergeTarget, setMergeTarget] = useState("");
+  const [mergeBusy, setMergeBusy] = useState(false);
 
   const loadEmployers = useCallback(
     async (term = search) => {
@@ -42,14 +53,23 @@ export default function AdminHospitals() {
     [token, search],
   );
 
+  const loadRequests = useCallback(async () => {
+    try {
+      const data = await getAdminEmployerRequests(token, "pending");
+      setRequests(Array.isArray(data) ? data : []);
+    } catch {
+      setRequests([]);
+    }
+  }, [token]);
+
   useEffect(() => {
     let active = true;
-    getAdminEmployers(token, "")
-      .then((data) => {
-        if (active) {
-          setRows(Array.isArray(data) ? data : []);
-          setError("");
-        }
+    Promise.all([getAdminEmployers(token, ""), getAdminEmployerRequests(token, "pending")])
+      .then(([employers, pending]) => {
+        if (!active) return;
+        setRows(Array.isArray(employers) ? employers : []);
+        setRequests(Array.isArray(pending) ? pending : []);
+        setError("");
       })
       .catch((err) => {
         if (!active) return;
@@ -98,6 +118,60 @@ export default function AdminHospitals() {
     }
   }
 
+  async function reviewRequest(event) {
+    event.preventDefault();
+    if (!requestDecision) return;
+    const form = Object.fromEntries(new FormData(event.currentTarget));
+    setBusy(true);
+    setRequestError("");
+    try {
+      await reviewAdminEmployerRequest(
+        requestDecision.id,
+        {
+          action: requestDecision.action,
+          lga: form.lga || "",
+          employer_type: form.employer_type || requestDecision.type,
+          reason: form.reason || "",
+        },
+        token,
+      );
+      setRequestDecision(null);
+      await Promise.all([loadRequests(), loadEmployers(search)]);
+      showToast(
+        requestDecision.action === "approve"
+          ? "Employer request approved."
+          : "Employer request rejected.",
+      );
+    } catch (err) {
+      const message = err.message || "Could not review employer request.";
+      setRequestError(message);
+      showToast(message, { tone: "error" });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function runMerge(event) {
+    event.preventDefault();
+    if (!mergeSource || !mergeTarget) {
+      showToast("Choose both a source and a target hospital.", { tone: "error" });
+      return;
+    }
+    setMergeBusy(true);
+    try {
+      await mergeAdminEmployers(Number(mergeSource), Number(mergeTarget), token);
+      setMerging(false);
+      setMergeSource("");
+      setMergeTarget("");
+      await loadEmployers(search);
+      showToast("Hospitals merged.");
+    } catch (err) {
+      showToast(err.message || "Could not merge hospitals.", { tone: "error" });
+    } finally {
+      setMergeBusy(false);
+    }
+  }
+
   if (loading) return <PageSkeleton cards={2} />;
 
   return (
@@ -137,6 +211,73 @@ export default function AdminHospitals() {
           </Button>
         </div>
       )}
+
+      <section className="pnr-stack-sm" aria-labelledby="pending-employers-heading">
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "var(--space-2)" }}>
+          <h2 id="pending-employers-heading" style={{ margin: 0, fontSize: "1.125rem", fontWeight: 600 }}>
+            Pending employer requests
+            {requests.length > 0 ? ` (${requests.length})` : ""}
+          </h2>
+          {rows.length > 1 && (
+            <Button variant="secondary" size="compact" onClick={() => setMerging(true)}>
+              <Merge size={14} strokeWidth={1.75} aria-hidden="true" />
+              Merge hospitals
+            </Button>
+          )}
+        </div>
+
+        {requests.length === 0 ? (
+          <Card soft>
+            <p className="pnr-helper" style={{ margin: 0 }}>
+              No employer requests awaiting review.
+            </p>
+          </Card>
+        ) : (
+          <div className="pnr-stack-sm">
+            {requests.map((request) => (
+              <Card key={request.id}>
+                <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "var(--space-3)" }}>
+                  <div className="pnr-stack-sm" style={{ gap: 4 }}>
+                    <strong>{request.requested_name}</strong>
+                    <span className="pnr-helper">
+                      Requested by {request.nurse_name || `nurse #${request.nurse_id}`}
+                      {request.lga ? ` · ${request.lga}` : ""}
+                      {request.type ? ` · ${request.type.replaceAll("_", " ")}` : ""}
+                    </span>
+                    {request.contact_email && (
+                      <span className="pnr-helper">{request.contact_email}</span>
+                    )}
+                  </div>
+                  <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "flex-start" }}>
+                    <Button
+                      size="compact"
+                      positiveDot
+                      onClick={() => {
+                        setRequestError("");
+                        setRequestDecision({ ...request, action: "approve" });
+                      }}
+                    >
+                      <Check size={14} strokeWidth={2} aria-hidden="true" />
+                      Approve
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="compact"
+                      onClick={() => {
+                        setRequestError("");
+                        setRequestDecision({ ...request, action: "reject" });
+                      }}
+                    >
+                      <X size={14} strokeWidth={2} aria-hidden="true" />
+                      Reject
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
+      </section>
 
       <div style={{ maxWidth: 420 }}>
         <Input
@@ -316,6 +457,89 @@ export default function AdminHospitals() {
             </div>
           </form>
         )}
+      </Dialog>
+
+      <Dialog
+        open={Boolean(requestDecision)}
+        onClose={() => setRequestDecision(null)}
+        eyebrow="EMPLOYER REQUEST"
+        title={
+          requestDecision
+            ? `${requestDecision.action === "approve" ? "Approve" : "Reject"} ${requestDecision.requested_name}`
+            : ""
+        }
+      >
+        {requestDecision && (
+          <form onSubmit={reviewRequest} className="pnr-stack-sm">
+            {requestDecision.action === "approve" ? (
+              <>
+                <p className="pnr-helper" style={{ margin: 0 }}>
+                  Approval creates an approved employer, links the nurse, and notifies them.
+                </p>
+                <Input label="LGA" name="lga" defaultValue={requestDecision.lga || ""} required />
+                <Select label="Type" name="employer_type" defaultValue={requestDecision.type || "hospital"}>
+                  <option value="hospital">Hospital</option>
+                  <option value="primary_health_centre">Primary health centre</option>
+                  <option value="clinic">Clinic</option>
+                  <option value="other">Other</option>
+                </Select>
+              </>
+            ) : (
+              <>
+                <p className="pnr-helper" style={{ margin: 0 }}>
+                  Tell the nurse why this employer request was rejected.
+                </p>
+                <Input label="Reason" name="reason" required />
+              </>
+            )}
+            {requestError && (
+              <div className="pnr-alert tone-bad" role="alert">
+                <span>{requestError}</span>
+              </div>
+            )}
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--space-2)" }}>
+              <Button variant="secondary" size="compact" onClick={() => setRequestDecision(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" size="compact" loading={busy} positiveDot={requestDecision.action === "approve"}>
+                {busy ? "Saving…" : requestDecision.action === "approve" ? "Approve employer" : "Reject request"}
+              </Button>
+            </div>
+          </form>
+        )}
+      </Dialog>
+
+      <Dialog
+        open={merging}
+        onClose={() => setMerging(false)}
+        eyebrow="MERGE HOSPITALS"
+        title="Merge duplicate hospitals"
+      >
+        <form onSubmit={runMerge} className="pnr-stack-sm">
+          <p className="pnr-helper" style={{ margin: 0 }}>
+            Nurses and HR accounts move from the source hospital to the target, then the source is deleted.
+          </p>
+          <Select label="Source hospital" value={mergeSource} onChange={(e) => setMergeSource(e.target.value)} required>
+            <option value="">Choose a hospital</option>
+            {rows.map((row) => (
+              <option key={row.id} value={row.id}>{row.name}</option>
+            ))}
+          </Select>
+          <Select label="Target hospital" value={mergeTarget} onChange={(e) => setMergeTarget(e.target.value)} required>
+            <option value="">Choose a hospital</option>
+            {rows.filter((row) => String(row.id) !== String(mergeSource)).map((row) => (
+              <option key={row.id} value={row.id}>{row.name}</option>
+            ))}
+          </Select>
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--space-2)" }}>
+            <Button variant="secondary" size="compact" onClick={() => setMerging(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" size="compact" loading={mergeBusy}>
+              {mergeBusy ? "Merging…" : "Merge hospitals"}
+            </Button>
+          </div>
+        </form>
       </Dialog>
     </div>
   );

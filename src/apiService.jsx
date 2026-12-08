@@ -390,6 +390,23 @@ export const mergeAdminEmployers = (sourceId, targetId, token) =>
     method: "POST",
     body: JSON.stringify({ source_id: sourceId, target_id: targetId }),
   });
+export const getAdminEmployerRequests = (token, status = "pending") =>
+  request(
+    `/admin/employer-requests/${status ? `?${new URLSearchParams({ status })}` : ""}`,
+    { token },
+  );
+export const reviewAdminEmployerRequest = (id, values, token) =>
+  request(`/admin/employer-requests/${id}/`, {
+    token,
+    method: "POST",
+    body: JSON.stringify(values),
+  });
+export const createAdminStaff = (values, token) =>
+  request("/admin/staff/", {
+    token,
+    method: "POST",
+    body: JSON.stringify(values),
+  });
 
 export const getAdminHRUsers = (token, search = "") =>
   request(
@@ -591,6 +608,9 @@ export default {
   createAdminEmployer,
   updateAdminEmployer,
   mergeAdminEmployers,
+  getAdminEmployerRequests,
+  reviewAdminEmployerRequest,
+  createAdminStaff,
   getAdminHRUsers,
   createAdminHRUser,
   updateAdminHRUser,

@@ -105,6 +105,14 @@ export const STATUS_CONFIG = {
     liveDot: false,
     meaning: "Account disabled",
   },
+  not_public: {
+    key: "not_public",
+    label: "Not publicly verifiable",
+    tone: "warn",
+    Icon: AlertCircle,
+    liveDot: false,
+    meaning: "Record exists but is not public",
+  },
 };
 
 export function normalizeStatus(raw) {
@@ -135,7 +143,17 @@ export function getStatusMeta(raw) {
  * Public verify page only exposes Verified, Suspended, or Expired.
  * Pending, rejected, or revoked records must not be disclosed publicly.
  */
-export function getPublicVerifyStatus(rawLicenceStatus, rawRecordStatus) {
+export function getPublicVerifyStatus(
+  rawLicenceStatus,
+  rawRecordStatus,
+  rawPublicState,
+) {
+  const publicState = String(rawPublicState || "").trim().toLowerCase();
+  if (publicState === "valid") return STATUS_CONFIG.verified;
+  if (publicState === "expiring") return STATUS_CONFIG.expiring;
+  if (publicState === "expired") return STATUS_CONFIG.expired;
+  if (publicState === "not_public") return STATUS_CONFIG.not_public;
+
   const hasLicenceStatus =
     rawLicenceStatus !== undefined &&
     rawLicenceStatus !== null &&

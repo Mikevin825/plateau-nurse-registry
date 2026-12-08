@@ -12,6 +12,7 @@ import {
   UserRoundPlus,
 } from "lucide-react";
 import {
+  createAdminStaff,
   createAdminSupervisor,
   deleteAdminSupervisor,
   getAdminSupervisors,
@@ -49,6 +50,10 @@ export default function AdminSupervisors() {
   const [isCreating, setIsCreating] = useState(false);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [superAdminOpen, setSuperAdminOpen] = useState(false);
+  const [superAdminEmail, setSuperAdminEmail] = useState("");
+  const [superAdminError, setSuperAdminError] = useState("");
+  const [creatingSuperAdmin, setCreatingSuperAdmin] = useState(false);
 
   const visibleRows = rows.filter((row) =>
     `${row.first_name} ${row.last_name} ${row.email}`
@@ -114,6 +119,32 @@ export default function AdminSupervisors() {
       showToast(message, { tone: "error" });
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function createSuperAdmin(event) {
+    event.preventDefault();
+    const email = superAdminEmail.trim().toLowerCase();
+    if (!email) {
+      setSuperAdminError("Enter a work email address.");
+      return;
+    }
+    setCreatingSuperAdmin(true);
+    setSuperAdminError("");
+    try {
+      await createAdminStaff(
+        { email, role: "super_admin", employer_ids: [] },
+        token,
+      );
+      setSuperAdminOpen(false);
+      setSuperAdminEmail("");
+      showToast(`Super admin invite sent to ${email}.`);
+    } catch (err) {
+      const message = err.message || "Could not create super admin.";
+      setSuperAdminError(message);
+      showToast(message, { tone: "error" });
+    } finally {
+      setCreatingSuperAdmin(false);
     }
   }
 
@@ -191,17 +222,30 @@ export default function AdminSupervisors() {
               Create and manage registry reviewers who can review applications and licence decisions.
             </p>
           </div>
-          <Button
-            onClick={() => {
-              setFormError("");
-              setCreatedCredentials(null);
-              setIsCreating(true);
-            }}
-            positiveDot
-          >
-            <UserRoundPlus size={16} strokeWidth={1.75} aria-hidden="true" />
-            Add supervisor
-          </Button>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setSuperAdminEmail("");
+                setSuperAdminError("");
+                setSuperAdminOpen(true);
+              }}
+            >
+              <ShieldPlus size={16} strokeWidth={1.75} aria-hidden="true" />
+              Add super admin
+            </Button>
+            <Button
+              onClick={() => {
+                setFormError("");
+                setCreatedCredentials(null);
+                setIsCreating(true);
+              }}
+              positiveDot
+            >
+              <UserRoundPlus size={16} strokeWidth={1.75} aria-hidden="true" />
+              Add supervisor
+            </Button>
+          </div>
         </header>
       )}
 
@@ -507,6 +551,42 @@ export default function AdminSupervisors() {
             </div>
           </form>
         )}
+      </Dialog>
+
+      <Dialog
+        open={superAdminOpen}
+        onClose={() => setSuperAdminOpen(false)}
+        eyebrow="STAFF ACCESS"
+        title="Add super admin"
+        description="Full registry access. An invite link will be emailed to set a password."
+      >
+        <form onSubmit={createSuperAdmin} className="pnr-stack-sm">
+          <Input
+            label="Work email"
+            type="email"
+            autoComplete="email"
+            value={superAdminEmail}
+            onChange={(event) => {
+              setSuperAdminEmail(event.target.value);
+              setSuperAdminError("");
+            }}
+            required
+            autoFocus
+          />
+          {superAdminError && (
+            <div className="pnr-alert tone-bad" role="alert">
+              {superAdminError}
+            </div>
+          )}
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--space-3)", marginTop: "var(--space-2)" }}>
+            <Button variant="secondary" size="compact" onClick={() => setSuperAdminOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" size="compact" loading={creatingSuperAdmin} positiveDot>
+              {creatingSuperAdmin ? "Sending invite…" : "Send invite"}
+            </Button>
+          </div>
+        </form>
       </Dialog>
 
       <ConfirmDialog

@@ -42,11 +42,14 @@ export default function PublicVerify() {
   const performLookup = useCallback(async (clean) => {
     try {
       const payload = await verifyNursePublic(clean);
+      if (!payload) return { id: clean, result: null, errorKind: "not_found" };
+      if (payload.public_state === "not_public")
+        return { id: clean, result: null, errorKind: "not_public" };
       const publicMeta = getPublicVerifyStatus(
         payload?.licence_status || payload?.status,
         payload?.record_status,
+        payload?.public_state,
       );
-      if (!payload) return { id: clean, result: null, errorKind: "not_found" };
       if (!publicMeta) return { id: clean, result: null, errorKind: "unverified" };
       return { id: clean, result: { ...payload, publicMeta }, errorKind: "" };
     } catch (err) {
@@ -104,11 +107,10 @@ export default function PublicVerify() {
       <AppHeader
         brandTo="/"
         links={[
-          { label: "Home", to: "/" },
-          { label: "Nurse sign in", to: "/nurse/login" },
+          { label: "Home", to: "/" }
         ]}
         statusLabel="PUBLIC VERIFICATION"
-        cta={{ label: "Staff sign in", to: "/nurse/login" }}
+        cta={{ label: "Nurse Sign in", to: "/nurse/login" }}
       />
 
       <main id="verify-main" className="pnr-main pnr-shell-narrow">
@@ -197,6 +199,22 @@ export default function PublicVerify() {
                 </p>
                 <p className="pnr-helper" style={{ marginTop: 6 }}>
                   Check the NANNM ID on the card and try again.
+                </p>
+              </Card>
+            )}
+
+            {!loading && errorKind === "not_public" && (
+              <Card
+                soft
+                className="pnr-verification-empty is-unverified"
+                style={{ textAlign: "center" }}
+              >
+                <p style={{ margin: 0, fontWeight: 600, color: "var(--warn-fg)" }}>
+                  This record is not publicly verifiable.
+                </p>
+                <p className="pnr-helper" style={{ marginTop: 6 }}>
+                  The NANNM ID exists, but its registration is not in a public
+                  state. Contact the registry if you need confirmation.
                 </p>
               </Card>
             )}
