@@ -41,7 +41,6 @@ export default function WelcomePage() {
           { label: "How it works", href: "#how-it-works" },
           { label: "Nurse sign in", to: "/nurse/login" },
         ]}
-        statusLabel="TEST DATA ONLY"
         cta={{ label: "Verify a nurse", to: "/verify" }}
       />
 
@@ -471,6 +470,26 @@ export default function WelcomePage() {
               }}
             >
               Registry staff
+            </Link>
+            <Link
+              to="/terms"
+              style={{
+                minHeight: 44,
+                display: "inline-flex",
+                alignItems: "center",
+              }}
+            >
+              Terms
+            </Link>
+            <Link
+              to="/privacy"
+              style={{
+                minHeight: 44,
+                display: "inline-flex",
+                alignItems: "center",
+              }}
+            >
+              Privacy
             </Link>
           </nav>
         </footer>

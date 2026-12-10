@@ -21,6 +21,8 @@ const ResetPassword = lazy(() =>
   })),
 );
 const NotFound = lazy(() => import("./pages/NotFound"));
+const TermsPage = lazy(() => import("./pages/TermsPage"));
+const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 const AccountSecurity = lazy(() => import("./pages/AccountSecurity"));
 
 const NurseLayout = lazy(() => import("./components/nurse/NurseLayout"));
@@ -88,6 +90,8 @@ export default function App() {
         <Route path="/verify" element={<PublicVerify />} />
         <Route path="/verify/:nanmId" element={<PublicVerify />} />
         <Route path="/card/:token" element={<PublicCard />} />
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
 
         {/* Authentication & Registration */}
 
