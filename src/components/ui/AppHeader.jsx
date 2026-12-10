@@ -19,7 +19,7 @@ import RollText from "./RollText";
 export default function AppHeader({
   brandTo = "/",
   links = [],
-  statusLabel = "TEST DATA ONLY",
+  statusLabel = null,
   cta,
   secondaryLinks = [],
   notifications,
