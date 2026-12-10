@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import Button from "../../components/ui/Button";
+import Card from "../../components/ui/Card";
 import useTitle from "../../hooks/useTitle";
 
 const getToken = () => localStorage.getItem("token");
@@ -96,7 +97,11 @@ function AdminBackup() {
     } catch (err) {
       setStatus(null);
       setError(err.message || "Failed to start backup.");
-      showToast("error", "Backup Failed", err.message || "Failed to start backup.");
+      showToast(
+        "error",
+        "Backup Failed",
+        err.message || "Failed to start backup.",
+      );
     } finally {
       setIsStarting(false);
     }
@@ -120,7 +125,11 @@ function AdminBackup() {
       showToast("success", "Backup Downloaded", "The backup ZIP was saved.");
     } catch (err) {
       setError(err.message || "Failed to download backup.");
-      showToast("error", "Download Failed", err.message || "Failed to download backup.");
+      showToast(
+        "error",
+        "Download Failed",
+        err.message || "Failed to download backup.",
+      );
     } finally {
       setIsDownloading(false);
     }
@@ -137,103 +146,168 @@ function AdminBackup() {
   useTitle("Backup Data");
 
   return (
-    <main className="pnr-main">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold">Backup Data</h1>
-        <p className="text-muted-foreground mt-1">
-          Create a downloadable ZIP of registry records and uploaded media for
-          disaster recovery or migration.
-        </p>
-      </div>
+    <div className="pnr-stack-lg">
+      <header className="pnr-page-heading">
+        <div className="pnr-stack-sm">
+          <h1 className="pnr-title">
+            Backup <span className="pnr-serif-accent">data.</span>
+          </h1>
+          <p className="pnr-lead">
+            Create a downloadable ZIP of registry records and uploaded media for
+            disaster recovery or migration.
+          </p>
+        </div>
+      </header>
 
       {error && (
-        <div
-          role="alert"
-          className="mb-4 p-4 rounded bg-error/10 text-error text-sm"
-        >
-          {error}
+        <div className="pnr-alert tone-bad" role="alert">
+          <span>{error}</span>
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 max-w-2xl">
-        <section className="p-5 rounded border border-border bg-surface">
-          <div className="flex items-start gap-3">
-            <ShieldCheck className="w-5 h-5 mt-0.5 text-primary" />
-            <div>
-              <h2 className="font-semibold">What's included</h2>
-              <ul className="mt-2 text-sm text-muted-foreground space-y-1">
-                <li className="flex items-center gap-2">
-                  <Database className="w-4 h-4" /> Registry database records
+      <div className="pnr-stack-md" style={{ maxWidth: 640 }}>
+        <Card className="pnr-stack-md">
+          <div style={{ display: "flex", gap: "var(--space-3)" }}>
+            <ShieldCheck
+              size={20}
+              strokeWidth={1.8}
+              aria-hidden="true"
+              style={{ color: "var(--green-text)", flexShrink: 0, marginTop: 2 }}
+            />
+            <div className="pnr-stack-sm">
+              <span className="pnr-mono-label">WHAT'S INCLUDED</span>
+              <ul
+                style={{
+                  margin: 0,
+                  padding: 0,
+                  listStyle: "none",
+                  display: "grid",
+                  gap: 8,
+                  fontSize: "var(--text-sm)",
+                  color: "var(--ink-62)",
+                }}
+              >
+                <li
+                  style={{ display: "flex", alignItems: "center", gap: 8 }}
+                >
+                  <Database size={16} strokeWidth={1.8} aria-hidden="true" />
+                  Registry database records
                 </li>
-                <li className="flex items-center gap-2">
-                  <FileArchive className="w-4 h-4" /> Nurse photos and licence
-                  documents
+                <li
+                  style={{ display: "flex", alignItems: "center", gap: 8 }}
+                >
+                  <FileArchive size={16} strokeWidth={1.8} aria-hidden="true" />
+                  Nurse photos and licence documents
                 </li>
-                <li className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4" /> Backup manifest
+                <li
+                  style={{ display: "flex", alignItems: "center", gap: 8 }}
+                >
+                  <ShieldCheck size={16} strokeWidth={1.8} aria-hidden="true" />
+                  Backup manifest
                 </li>
               </ul>
             </div>
           </div>
-        </section>
 
-        {!backupId && (
-          <Button
-            onClick={triggerBackup}
-            disabled={isStarting}
-            fullWidth
-            aria-busy={isStarting}
-          >
-            {isStarting ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Starting backup…
-              </>
-            ) : (
-              <>
-                <FileArchive className="mr-2 h-4 w-4" />
-                Create Backup
-              </>
-            )}
-          </Button>
-        )}
+          {!backupId && (
+            <Button
+              onClick={triggerBackup}
+              disabled={isStarting}
+              fullWidth
+              aria-busy={isStarting}
+            >
+              {isStarting ? (
+                <>
+                  <Loader2
+                    size={16}
+                    strokeWidth={1.8}
+                    aria-hidden="true"
+                    style={{ animation: "pnrSpin 0.9s linear infinite" }}
+                  />
+                  Starting backup…
+                </>
+              ) : (
+                <>
+                  <FileArchive
+                    size={16}
+                    strokeWidth={1.8}
+                    aria-hidden="true"
+                  />
+                  Create backup
+                </>
+              )}
+            </Button>
+          )}
+        </Card>
 
         {backupId && (
-          <section className="p-5 rounded border border-border bg-surface">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-sm text-muted-foreground">Status</p>
-                <p className="font-medium">
+          <Card className="pnr-stack-md">
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "var(--space-3)",
+              }}
+            >
+              <div className="pnr-stack-sm">
+                <span className="pnr-mono-label">STATUS</span>
+                <span style={{ fontWeight: 600, color: "var(--ink)" }}>
                   {STATUS_LABELS[status] || status || "Queued"}
-                </p>
+                </span>
               </div>
               {working && (
-                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                <Loader2
+                  size={20}
+                  strokeWidth={1.8}
+                  aria-hidden="true"
+                  style={{
+                    color: "var(--ink-40)",
+                    animation: "pnrSpin 0.9s linear infinite",
+                  }}
+                />
               )}
               {ready && (
-                <span className="text-xs rounded-full bg-success/10 text-success px-3 py-1">
+                <span className="pnr-status-badge tone-ok">
                   {formatSize(size)}
                 </span>
               )}
             </div>
 
             {working && (
-              <>
+              <div className="pnr-stack-sm">
                 <div
-                  className="mt-4 h-2 w-full overflow-hidden rounded-full bg-muted"
+                  style={{
+                    height: 6,
+                    width: "100%",
+                    borderRadius: 999,
+                    background: "var(--bg-soft)",
+                    overflow: "hidden",
+                    border: "1px solid var(--line)",
+                  }}
                   role="progressbar"
                   aria-label="Backup progress"
                 >
-                  <div className="h-full w-1/2 animate-pulse rounded-full bg-primary" />
+                  <div
+                    style={{
+                      height: "100%",
+                      width: "50%",
+                      borderRadius: 999,
+                      background:
+                        "linear-gradient(90deg, var(--green) 25%, var(--green-dot) 50%, var(--green) 75%)",
+                      backgroundSize: "200% 100%",
+                      animation: "pnrShimmer 1.6s ease-in-out infinite",
+                    }}
+                  />
                 </div>
-                <p className="mt-2 text-xs text-muted-foreground">
+                <p className="pnr-helper" style={{ margin: 0 }}>
                   This may take a few minutes. You can leave this page open.
                 </p>
-              </>
+              </div>
             )}
 
             {ready && (
-              <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+              <div className="pnr-registration-actions">
                 <Button
                   onClick={handleDownload}
                   disabled={isDownloading}
@@ -241,13 +315,22 @@ function AdminBackup() {
                 >
                   {isDownloading ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Loader2
+                        size={16}
+                        strokeWidth={1.8}
+                        aria-hidden="true"
+                        style={{ animation: "pnrSpin 0.9s linear infinite" }}
+                      />
                       Preparing download…
                     </>
                   ) : (
                     <>
-                      <CloudDownload className="mr-2 h-4 w-4" />
-                      Download Backup ZIP
+                      <CloudDownload
+                        size={16}
+                        strokeWidth={1.8}
+                        aria-hidden="true"
+                      />
+                      Download backup ZIP
                     </>
                   )}
                 </Button>
@@ -258,20 +341,22 @@ function AdminBackup() {
             )}
 
             {status === "failed" && (
-              <Button variant="secondary" className="mt-4" onClick={reset}>
-                Try again
-              </Button>
+              <div>
+                <Button variant="secondary" onClick={reset}>
+                  Try again
+                </Button>
+              </div>
             )}
-          </section>
+          </Card>
         )}
 
-        <p className="text-xs text-muted-foreground">
+        <p className="pnr-helper" style={{ margin: 0 }}>
           Backups are private. Only Super Admins can create and download them.
           Generated files are kept on the server for a short time and then
           cleaned up automatically.
         </p>
       </div>
-    </main>
+    </div>
   );
 }
 
