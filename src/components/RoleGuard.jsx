@@ -10,6 +10,7 @@ import useAuthUser from "../hooks/useAuthUser";
 function homeForRole(role) {
   if (role === "nurse") return "/nurse/dashboard";
   if (role === "hr") return "/hr/dashboard";
+  if (role === "facility-admin") return "/facility/dashboard";
   if (role === "supervisor" || role === "super_admin")
     return "/admin/dashboard";
   return "/";

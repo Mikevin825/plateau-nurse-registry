@@ -78,6 +78,7 @@ export default function DigitalCredentialCard({
   const statusLabel = statusValue
     ? getStatusMeta(statusValue).label.toUpperCase()
     : "NOT LISTED";
+  const issuedAt = nurse.issued_at || nurse.approved_at || nurse.created_at;
 
   return (
     <div
@@ -214,16 +215,18 @@ export default function DigitalCredentialCard({
             <section className="pnr-id-card-status" aria-label="Card status">
               <div
                 className={`pnr-id-card-status-value${samplePreview ? " is-sample" : ""}`}
+                style={exportMode ? { visibility: "hidden" } : undefined}
               >
                 {samplePreview ? "DEMO" : statusLabel}
               </div>
-              <div className="pnr-id-card-issue-label">Issue date</div>
-              <div className="pnr-id-card-issue-value">
-                {formatDate(
-                  nurse.issued_at || nurse.approved_at || nurse.created_at,
-                  "Issued",
-                )}
-              </div>
+              {issuedAt && (
+                <>
+                  <div className="pnr-id-card-issue-label">Issue date</div>
+                  <div className="pnr-id-card-issue-value">
+                    {formatDate(issuedAt, "Issued")}
+                  </div>
+                </>
+              )}
             </section>
 
             <div className="pnr-id-card-number">

@@ -1,22 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
-import {
-  CalendarDays,
-  LockKeyhole,
-  RefreshCw,
-  Search,
-  ShieldCheck,
-} from "lucide-react";
+import { LockKeyhole, RefreshCw, Search } from "lucide-react";
 import { verifyNursePublic } from "../apiService";
 import {
   AppHeader,
   Button,
   Card,
+  DigitalCredentialCard,
   Input,
   Skeleton,
-  StatusBadge,
 } from "../components/ui";
-import { formatDate } from "../lib/format";
 import { getPublicVerifyStatus } from "../lib/status";
 
 export default function PublicVerify() {
@@ -282,130 +275,12 @@ export default function PublicVerify() {
             )}
 
             {!loading && result && (
-              <Card
-                className={`pnr-verification-result is-${result.publicMeta.tone}`}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    flexWrap: "wrap",
-                    gap: "var(--space-3)",
-                  }}
-                >
-                  <StatusBadge
-                    status={result.publicMeta.key}
-                    labelOverride={result.publicMeta.label}
-                    showLiveDot={result.publicMeta.liveDot}
-                  />
-                  <span
-                    className="pnr-mono"
-                    style={{ fontSize: "0.875rem", color: "var(--ink-62)" }}
-                  >
-                    {result.nanm_id || lookup.id}
-                  </span>
-                </div>
-
-                <h2
-                  style={{
-                    margin: "var(--space-4) 0 var(--space-1)",
-                    fontSize: "1.5rem",
-                    fontWeight: 600,
-                    letterSpacing: "-0.03em",
-                  }}
-                >
-                  {result.full_name}
-                </h2>
-
-                <p className="pnr-helper" style={{ fontSize: "0.9375rem" }}>
-                  {result.publicMeta.meaning}.
-                </p>
-
-                <dl
-                  style={{
-                    margin: "var(--space-5) 0 0",
-                    paddingTop: "var(--space-4)",
-                    borderTop: "1px solid var(--line)",
-                    display: "grid",
-                    gap: "var(--space-3)",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: "var(--space-3)",
-                    }}
-                  >
-                    <dt
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 7,
-                        fontSize: "0.875rem",
-                        color: "var(--ink-62)",
-                      }}
-                    >
-                      <ShieldCheck
-                        size={16}
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                      />
-                      Status
-                    </dt>
-                    <dd
-                      style={{
-                        margin: 0,
-                        fontSize: "0.875rem",
-                        fontWeight: 500,
-                      }}
-                    >
-                      {result.publicMeta.label}
-                    </dd>
-                  </div>
-
-                  {result.licence_expiry && (
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: "var(--space-3)",
-                      }}
-                    >
-                      <dt
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: 7,
-                          fontSize: "0.875rem",
-                          color: "var(--ink-62)",
-                        }}
-                      >
-                        <CalendarDays
-                          size={16}
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
-                        Valid until
-                      </dt>
-                      <dd
-                        className="pnr-tabular"
-                        style={{
-                          margin: 0,
-                          fontSize: "0.875rem",
-                          fontWeight: 500,
-                        }}
-                      >
-                        {formatDate(result.licence_expiry)}
-                      </dd>
-                    </div>
-                  )}
-                </dl>
-              </Card>
+              <DigitalCredentialCard
+                nurse={result}
+                qrUrl={result.qr_url}
+              />
             )}
+
           </section>
         </div>
       </main>

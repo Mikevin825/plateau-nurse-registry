@@ -302,6 +302,111 @@ export const reviewRenewal = (id, action, token, reason = "") =>
     body: JSON.stringify({ action, reason }),
   });
 
+export const registerFacility = (payload) =>
+  request("/facilities/register/", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+
+export const getMyFacility = (token) =>
+  request("/facilities/me/", { token });
+
+export const updateMyFacility = (data, token) =>
+  request("/facilities/me/", {
+    token,
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+
+export const listMyDepartments = (token) =>
+  request("/facilities/me/departments/", { token });
+
+export const createDepartment = (data, token) =>
+  request("/facilities/me/departments/", {
+    token,
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+
+export const updateDepartment = (id, data, token) =>
+  request(`/facilities/me/departments/${id}/`, {
+    token,
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+
+export const deleteDepartment = (id, token) =>
+  request(`/facilities/me/departments/${id}/`, {
+    token,
+    method: "DELETE",
+  });
+
+export const listMyMembers = (token) =>
+  request("/facilities/me/members/", { token });
+
+export const updateMember = (id, data, token) =>
+  request(`/facilities/me/members/${id}/update/`, {
+    token,
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+
+export const removeMember = (id, token) =>
+  request(`/facilities/me/members/${id}/`, {
+    token,
+    method: "DELETE",
+  });
+
+export const transferOwnership = (userId, token) =>
+  request("/facilities/me/ownership/", {
+    token,
+    method: "POST",
+    body: JSON.stringify({ user_id: userId }),
+  });
+
+export const leaveFacility = (token) =>
+  request("/facilities/me/leave/", {
+    token,
+    method: "POST",
+  });
+
+export const listMyInvitations = (token) =>
+  request("/facilities/me/invitations/", { token });
+
+export const createInvitation = (email, token) =>
+  request("/facilities/me/invitations/", {
+    token,
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+
+export const revokeInvitation = (inviteId, token) =>
+  request(`/facilities/me/invitations/${inviteId}/`, {
+    token,
+    method: "DELETE",
+  });
+
+export const acceptInvitation = (token, fullName, password) =>
+  request("/facility-invitations/" + token + "/accept/", {
+    method: "POST",
+    body: JSON.stringify({ full_name: fullName, password }),
+  });
+
+export const adminListFacilities = (token, params = {}) => {
+  const searchParams = new URLSearchParams(params);
+  return request(`/admin/facilities/?${searchParams}`, { token });
+};
+
+export const adminFacilityDetail = (id, token) =>
+  request(`/admin/facilities/${id}/`, { token });
+
+export const adminFacilityAction = (id, action, reason, notes, token) =>
+  request(`/admin/facilities/${id}/`, {
+    token,
+    method: "POST",
+    body: JSON.stringify({ action, reason, notes }),
+  });
+
 export const getAdminSummary = (token) => request("/admin/summary/", { token });
 export const getAdminNurses = (token, filters = {}) => {
   const params = new URLSearchParams(

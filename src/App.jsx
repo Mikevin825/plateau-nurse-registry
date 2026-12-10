@@ -10,7 +10,6 @@ const PublicCard = lazy(() => import("./pages/PublicCard"));
 const NurseLogin = lazy(() => import("./pages/NurseLogin"));
 const HospitalLogin = lazy(() => import("./pages/HospitalLogin"));
 const NurseRegister = lazy(() => import("./pages/NurseRegister"));
-const HRRegistration = lazy(() => import("./pages/HRRegistration"));
 const ForgotPassword = lazy(() =>
   import("./pages/PasswordRecovery").then((module) => ({
     default: module.ForgotPassword,
@@ -30,6 +29,10 @@ const NurseProfile = lazy(() => import("./pages/NurseProfile"));
 const LicenceManagement = lazy(() => import("./pages/LicenceManagement"));
 const DigitalIDCard = lazy(() => import("./pages/DigitalIDCard"));
 const NurseNotifications = lazy(() => import("./pages/NurseNotifications"));
+const FacilityOnboardingWizard = lazy(() => import("./pages/FacilityOnboardingWizard"));
+const FacilityOnboarding = lazy(() => import("./pages/FacilityOnboarding"));
+const FacilityDashboard = lazy(() => import("./pages/FacilityDashboard"));
+const VerifyNotice = lazy(() => import("./pages/VerifyNotice"));
 
 const HRLayout = lazy(() => import("./components/hr/HRLayout"));
 const HRDashboard = lazy(() => import("./pages/hr/HRDashboard"));
@@ -47,9 +50,8 @@ const AdminLayout = lazy(() => import("./components/admin/AdminLayout"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const AdminNurses = lazy(() => import("./pages/admin/AdminNurses"));
 const RenewalReview = lazy(() => import("./pages/admin/RenewalReview"));
-const AdminHRUsers = lazy(() => import("./pages/admin/AdminHRUsers"));
+const AdminFacilities = lazy(() => import("./pages/admin/AdminFacilities"));
 const AdminSupervisors = lazy(() => import("./pages/admin/AdminSupervisors"));
-const AdminHospitals = lazy(() => import("./pages/admin/AdminHospitals"));
 const AdminAuditLog = lazy(() => import("./pages/admin/AdminAuditLog"));
 const AdminBackup = lazy(() => import("./pages/admin/AdminBackup"));
 
@@ -96,7 +98,7 @@ export default function App() {
           element={<Navigate to="/nurse/register" replace />}
         />
         <Route path="/hospital/login" element={<HospitalLogin />} />
-        <Route path="/hospital/register" element={<HRRegistration />} />
+        <Route path="/hospital/register" element={<Navigate to="/facility/register" replace />} />
         <Route path="/admin/login" element={<NurseLogin portal="admin" />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route
@@ -125,6 +127,25 @@ export default function App() {
           />
         </Route>
 
+        {/* Facility onboarding */}
+        <Route path="/facility/register" element={<FacilityOnboardingWizard />} />
+        <Route path="/facility/verify-notice" element={<VerifyNotice />} />
+        <Route
+          path="/facility/onboarding"
+          element={
+            <RoleGuard roles={["hr"]} redirectTo="/facility/register">
+              <FacilityOnboarding />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="/facility/dashboard"
+          element={
+            <RoleGuard roles={["hr"]} redirectTo="/facility/register">
+              <FacilityDashboard />
+            </RoleGuard>
+          }
+        />
         {/* Hospital HR Portal */}
         <Route
           path="/hr"
@@ -164,16 +185,12 @@ export default function App() {
           <Route path="nurses" element={<AdminNurses />} />
           <Route path="nurses/:nurseId" element={<AdminNurses />} />
           <Route path="renewals" element={<RenewalReview />} />
+          <Route path="facilities" element={<AdminFacilities />} />
           <Route
-            path="hr-registrations"
-            element={<Navigate to="/admin/hr-users?tab=review" replace />}
-          />
-          <Route path="hr-users" element={<AdminHRUsers />} />
-          <Route
-            path="hospitals"
+            path="supervisors"
             element={
               <RoleGuard roles={["super_admin"]} redirectTo="/admin/login">
-                <AdminHospitals />
+                <AdminSupervisors />
               </RoleGuard>
             }
           />

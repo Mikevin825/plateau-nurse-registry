@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { ClipboardCheck, FileBarChart2, LayoutDashboard, Users, BriefcaseBusiness } from "lucide-react";
+import { BriefcaseBusiness, Building2, ClipboardCheck, FileBarChart2, LayoutDashboard, Users } from "lucide-react";
 import { logout } from "../../apiService";
 import PortalShell from "../PortalShell";
 import HRDirectoryProvider from "../../hooks/HRDirectoryProvider";
@@ -11,6 +11,7 @@ const LINKS = [
   { label: "Nurses", to: "/hr/nurses", Icon: Users },
   { label: "Employment", to: "/hr/employment", Icon: ClipboardCheck },
   { label: "Licences", to: "/hr/workforce", Icon: BriefcaseBusiness },
+  { label: "Facility", to: "/facility/dashboard", Icon: Building2 },
   { label: "Reports", to: "/hr/reports", Icon: FileBarChart2 },
 ];
 

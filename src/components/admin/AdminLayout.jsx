@@ -19,7 +19,7 @@ const BASE_LINKS = [
   { label: "Overview", to: "/admin/dashboard", end: true, Icon: LayoutDashboard },
   { label: "Nurses", to: "/admin/nurses", Icon: Users },
   { label: "Renewals", to: "/admin/renewals", Icon: FileCheck2 },
-  { label: "Hospital HR", to: "/admin/hr-users", Icon: Building2 },
+  { label: "Facilities", to: "/admin/facilities", Icon: Building2 },
   { label: "Backup", to: "/admin/backup", Icon: CloudDownload },
 ];
 
@@ -34,11 +34,11 @@ function AdminPortal({ role, links, onSignOut }) {
       to: "/admin/nurses?status=pending",
     },
     {
-      id: "hr-registrations",
-      count: Number(summary?.pending_hr_registrations) || 0,
-      title: "Hospital HR requests",
-      description: "Awaiting approval",
-      to: "/admin/hr-users?tab=review",
+      id: "facilities",
+      count: Number(summary?.pending_facilities) || 0,
+      title: "Facility onboarding",
+      description: "Awaiting review",
+      to: "/admin/facilities?status=pending_review",
     },
     {
       id: "renewals",
@@ -85,7 +85,6 @@ export default function AdminLayout() {
     role === "super_admin"
       ? [
           ...BASE_LINKS,
-          { label: "Hospitals", to: "/admin/hospitals", Icon: Building2 },
           { label: "Supervisors", to: "/admin/supervisors", Icon: UserRoundCog },
           { label: "Audit log", to: "/admin/audit-log", Icon: ScrollText },
         ]

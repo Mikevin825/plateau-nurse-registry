@@ -12,7 +12,6 @@ import {
   UserRoundPlus,
 } from "lucide-react";
 import {
-  createAdminStaff,
   createAdminSupervisor,
   deleteAdminSupervisor,
   getAdminSupervisors,
@@ -34,6 +33,10 @@ import {
 } from "../../components/ui";
 import { formatDate } from "../../lib/format";
 
+function roleLabel(role) {
+  return role === "super_admin" ? "Super admin" : "Supervisor";
+}
+
 export default function AdminSupervisors() {
   const token = localStorage.getItem("token");
   const { showToast } = useToast();
@@ -50,10 +53,7 @@ export default function AdminSupervisors() {
   const [isCreating, setIsCreating] = useState(false);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [superAdminOpen, setSuperAdminOpen] = useState(false);
-  const [superAdminEmail, setSuperAdminEmail] = useState("");
-  const [superAdminError, setSuperAdminError] = useState("");
-  const [creatingSuperAdmin, setCreatingSuperAdmin] = useState(false);
+  const [createRole, setCreateRole] = useState("supervisor");
 
   const visibleRows = rows.filter((row) =>
     `${row.first_name} ${row.last_name} ${row.email}`
@@ -104,47 +104,22 @@ export default function AdminSupervisors() {
     setFormError("");
     setError("");
     try {
-      await createAdminSupervisor(values, token);
+      await createAdminSupervisor({ ...values, role: createRole }, token);
       setCreatedCredentials({
         name: `${values.first_name} ${values.last_name}`.trim(),
         email: values.email,
         password: values.password,
+        role: createRole,
       });
       form.reset();
       await refresh();
-      showToast(`Supervisor account created for ${values.email}.`);
+      showToast(`${roleLabel(createRole)} account created for ${values.email}.`);
     } catch (err) {
-      const message = err.message || "Could not create supervisor.";
+      const message = err.message || `Could not create ${roleLabel(createRole).toLowerCase()}.`;
       setFormError(message);
       showToast(message, { tone: "error" });
     } finally {
       setBusy(false);
-    }
-  }
-
-  async function createSuperAdmin(event) {
-    event.preventDefault();
-    const email = superAdminEmail.trim().toLowerCase();
-    if (!email) {
-      setSuperAdminError("Enter a work email address.");
-      return;
-    }
-    setCreatingSuperAdmin(true);
-    setSuperAdminError("");
-    try {
-      await createAdminStaff(
-        { email, role: "super_admin", employer_ids: [] },
-        token,
-      );
-      setSuperAdminOpen(false);
-      setSuperAdminEmail("");
-      showToast(`Super admin invite sent to ${email}.`);
-    } catch (err) {
-      const message = err.message || "Could not create super admin.";
-      setSuperAdminError(message);
-      showToast(message, { tone: "error" });
-    } finally {
-      setCreatingSuperAdmin(false);
     }
   }
 
@@ -166,6 +141,7 @@ export default function AdminSupervisors() {
 
   async function executeRemove() {
     if (!deleteTarget) return;
+    const removedLabel = roleLabel(deleteTarget.role);
     setBusy(true);
     try {
       await deleteAdminSupervisor(deleteTarget.id, token);
@@ -173,7 +149,7 @@ export default function AdminSupervisors() {
       setDeleteTarget(null);
       setDetailRow(null);
       await refresh();
-      showToast(`Removed supervisor access for ${email}.`);
+      showToast(`Removed ${removedLabel.toLowerCase()} access for ${email}.`);
     } catch (err) {
       showToast(err.message || "Could not remove supervisor.", { tone: "error" });
     } finally {
@@ -217,18 +193,21 @@ export default function AdminSupervisors() {
       {!isCreating && (
         <header className="pnr-supervisor-page-heading">
           <div className="pnr-stack-sm">
-            <h1 className="pnr-title">Staff supervisors</h1>
+            <h1 className="pnr-title">Registry staff</h1>
             <p className="pnr-lead">
-              Create and manage registry reviewers who can review applications and licence decisions.
+              Create and manage supervisors and super admins who review applications and licence decisions.
             </p>
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
             <Button
               variant="secondary"
               onClick={() => {
-                setSuperAdminEmail("");
-                setSuperAdminError("");
-                setSuperAdminOpen(true);
+                setCreateRole("super_admin");
+                setFormError("");
+                setCreatedCredentials(null);
+                setPassword("");
+                setShowPassword(false);
+                setIsCreating(true);
               }}
             >
               <ShieldPlus size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -236,8 +215,11 @@ export default function AdminSupervisors() {
             </Button>
             <Button
               onClick={() => {
+                setCreateRole("supervisor");
                 setFormError("");
                 setCreatedCredentials(null);
+                setPassword("");
+                setShowPassword(false);
                 setIsCreating(true);
               }}
               positiveDot
@@ -269,7 +251,7 @@ export default function AdminSupervisors() {
               className="pnr-supervisor-back"
             >
               <ArrowLeft size={15} strokeWidth={1.8} aria-hidden="true" />
-              Back to supervisors
+              Back to staff
             </Button>
 
             {createdCredentials ? (
@@ -278,7 +260,7 @@ export default function AdminSupervisors() {
                   <CheckCircle2 size={22} strokeWidth={1.8} />
                 </div>
                 <div>
-                  <h2>Supervisor account created</h2>
+                  <h2>{roleLabel(createdCredentials.role)} account created</h2>
                   <p>
                     Share these sign-in details with {createdCredentials.name}. The temporary password is shown only once.
                   </p>
@@ -308,8 +290,12 @@ export default function AdminSupervisors() {
                     <UserRoundPlus size={19} strokeWidth={1.8} />
                   </span>
                   <div>
-                    <h2>New supervisor</h2>
-                    <p>Create an account for a registry reviewer.</p>
+                    <h2>New {roleLabel(createRole).toLowerCase()}</h2>
+                    <p>
+                      {createRole === "super_admin"
+                        ? "Create an account with full registry access."
+                        : "Create an account for a registry reviewer."}
+                    </p>
                   </div>
                 </div>
 
@@ -351,7 +337,9 @@ export default function AdminSupervisors() {
                     required
                   />
                   <p className="pnr-supervisor-role-note">
-                    New accounts are created with the Supervisor role and its existing permissions.
+                    {createRole === "super_admin"
+                      ? "Super admins can manage staff, settings, and every registry decision."
+                      : "Supervisors can review applications and licence decisions."}
                   </p>
                   {formError && (
                     <div className="pnr-alert tone-bad" role="alert">
@@ -360,7 +348,7 @@ export default function AdminSupervisors() {
                   )}
                   <Button type="submit" loading={busy} positiveDot fullWidth>
                     <ShieldPlus size={16} strokeWidth={1.75} aria-hidden="true" />
-                    {busy ? "Creating account…" : "Create supervisor"}
+                    {busy ? "Creating account…" : `Create ${roleLabel(createRole).toLowerCase()}`}
                   </Button>
                 </form>
               </Card>
@@ -370,7 +358,7 @@ export default function AdminSupervisors() {
           <div className="pnr-stack-md">
           <Input
             id="sup-search"
-            label="Search supervisors"
+            label="Search staff"
             type="search"
             placeholder="Name or email"
             value={search}
@@ -398,6 +386,7 @@ export default function AdminSupervisors() {
                         {row.first_name} {row.last_name}
                       </div>
                       <div className="pnr-helper">{row.email}</div>
+                      <div className="pnr-mono-label">{roleLabel(row.role)}</div>
                     </div>
                   </div>
                   <StatusBadge status={row.is_active ? "active" : "disabled"} />
@@ -417,7 +406,7 @@ export default function AdminSupervisors() {
             columns={[
               {
                 key: "name",
-                label: "Supervisor",
+                label: "Staff",
                 render: (row) => (
                   <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
                     <InitialTile name={`${row.first_name} ${row.last_name}`} size={36} />
@@ -429,6 +418,11 @@ export default function AdminSupervisors() {
                     </div>
                   </div>
                 ),
+              },
+              {
+                key: "role",
+                label: "Role",
+                render: (row) => <span className="pnr-mono-label">{roleLabel(row.role)}</span>,
               },
               {
                 key: "status",
@@ -479,7 +473,7 @@ export default function AdminSupervisors() {
             <dl style={{ margin: 0, display: "grid", gap: "var(--space-3)", fontSize: "0.9375rem" }}>
               <div style={{ display: "flex", justifyContent: "space-between", paddingBottom: 10, borderBottom: "1px solid var(--line)" }}>
                 <dt style={{ color: "var(--ink-62)" }}>Role</dt>
-                <dd style={{ margin: 0, fontWeight: 500 }}>Supervisor (Moderator)</dd>
+                <dd style={{ margin: 0, fontWeight: 500 }}>{roleLabel(detailRow.role)}</dd>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", paddingBottom: 10, borderBottom: "1px solid var(--line)" }}>
                 <dt style={{ color: "var(--ink-62)" }}>Email</dt>
@@ -520,7 +514,7 @@ export default function AdminSupervisors() {
         open={Boolean(editTarget)}
         onClose={() => setEditTarget(null)}
         eyebrow="STAFF ACCESS"
-        title="Edit supervisor"
+        title={editTarget ? `Edit ${roleLabel(editTarget.role).toLowerCase()}` : "Edit staff account"}
         description={editTarget?.email || ""}
       >
         {editTarget && (
@@ -553,49 +547,13 @@ export default function AdminSupervisors() {
         )}
       </Dialog>
 
-      <Dialog
-        open={superAdminOpen}
-        onClose={() => setSuperAdminOpen(false)}
-        eyebrow="STAFF ACCESS"
-        title="Add super admin"
-        description="Full registry access. An invite link will be emailed to set a password."
-      >
-        <form onSubmit={createSuperAdmin} className="pnr-stack-sm">
-          <Input
-            label="Work email"
-            type="email"
-            autoComplete="email"
-            value={superAdminEmail}
-            onChange={(event) => {
-              setSuperAdminEmail(event.target.value);
-              setSuperAdminError("");
-            }}
-            required
-            autoFocus
-          />
-          {superAdminError && (
-            <div className="pnr-alert tone-bad" role="alert">
-              {superAdminError}
-            </div>
-          )}
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--space-3)", marginTop: "var(--space-2)" }}>
-            <Button variant="secondary" size="compact" onClick={() => setSuperAdminOpen(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" size="compact" loading={creatingSuperAdmin} positiveDot>
-              {creatingSuperAdmin ? "Sending invite…" : "Send invite"}
-            </Button>
-          </div>
-        </form>
-      </Dialog>
-
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
         onConfirm={executeRemove}
-        title={`Remove supervisor access for ${deleteTarget?.email || "this account"}?`}
+        title={`Remove ${roleLabel(deleteTarget?.role).toLowerCase()} access for ${deleteTarget?.email || "this account"}?`}
         body="This staff account will no longer be able to sign in or review records."
-        confirmLabel="Remove supervisor"
+        confirmLabel="Remove access"
         danger
         busy={busy}
       />
