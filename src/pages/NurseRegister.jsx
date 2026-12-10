@@ -35,7 +35,7 @@ const STEPS = [
   {
     title: "Workplace",
     subtitle: "Where you currently practise.",
-    fields: ["employer", "custom_employer_name", "ward"],
+    fields: ["practice_status", "employer", "custom_employer_name", "ward"],
   },
   {
     title: "Documents & review",
@@ -55,6 +55,7 @@ const INITIAL = {
   licence_expiry: "",
   cadre: "",
   specialty: "",
+  practice_status: "employed",
   employer: "",
   custom_employer_name: "",
   ward: "",
@@ -147,6 +148,11 @@ export default function NurseRegister() {
   function validate(currentStep) {
     const next = {};
     for (const name of STEPS[currentStep].fields) {
+      if (
+        (name === "employer" || name === "custom_employer_name") &&
+        values.practice_status !== "employed"
+      )
+        continue;
       if (name === "custom_employer_name" && values.employer !== "custom")
         continue;
       if (name === "employer" && values.employer === "custom") continue;
@@ -316,11 +322,20 @@ export default function NurseRegister() {
     }
   }
 
+  const practiceStatusLabel =
+    {
+      employed: "Employed",
+      student: "Student",
+      unemployed: "Unemployed",
+    }[values.practice_status] || "Employed";
+
   const employerLabel =
-    values.employer === "custom"
-      ? values.custom_employer_name || "Custom institution"
-      : employers.find((row) => String(row.id) === String(values.employer))
-          ?.name || "Not selected";
+    values.practice_status !== "employed"
+      ? practiceStatusLabel
+      : values.employer === "custom"
+        ? values.custom_employer_name || "Custom institution"
+        : employers.find((row) => String(row.id) === String(values.employer))
+            ?.name || "Not selected";
 
   const progressPct = ((step + 1) / STEPS.length) * 100;
 
@@ -640,50 +655,92 @@ export default function NurseRegister() {
                 {step === 3 && (
                   <div className="pnr-stack-md">
                     <Select
-                      id="employer"
-                      label="Hospital or institution"
-                      value={values.employer}
-                      onChange={(e) => setField("employer", e.target.value)}
-                      helper={
-                        employerError ||
-                        "Choose an approved employer or enter your workplace."
-                      }
-                      error={errors.employer}
+                      id="practice_status"
+                      label="Current status"
+                      value={values.practice_status}
+                      onChange={(e) => {
+                        const practice_status = e.target.value;
+                        setValues((current) => ({
+                          ...current,
+                          practice_status,
+                          employer:
+                            practice_status === "employed"
+                              ? current.employer
+                              : "",
+                          custom_employer_name:
+                            practice_status === "employed"
+                              ? current.custom_employer_name
+                              : "",
+                          ward:
+                            practice_status === "employed" ? current.ward : "",
+                        }));
+                        setErrors((current) => ({
+                          ...current,
+                          employer: "",
+                          custom_employer_name: "",
+                        }));
+                      }}
                       required
                     >
-                      <option value="">Select an approved institution</option>
-                      {employers.map((row) => (
-                        <option key={row.id} value={row.id}>
-                          {row.name}
-                          {row.lga ? ` · ${row.lga}` : ""}
-                        </option>
-                      ))}
-                      <option value="custom">
-                        My institution is not listed
-                      </option>
+                      <option value="employed">Employed</option>
+                      <option value="student">Student</option>
+                      <option value="unemployed">Unemployed</option>
                     </Select>
 
-                    {values.employer === "custom" && (
-                      <Input
-                        id="custom_employer_name"
-                        label="Institution name"
-                        value={values.custom_employer_name}
-                        onChange={(e) =>
-                          setField("custom_employer_name", e.target.value)
-                        }
-                        error={errors.custom_employer_name}
-                        required
-                      />
-                    )}
+                    {values.practice_status === "employed" ? (
+                      <>
+                        <Select
+                          id="employer"
+                          label="Hospital or institution"
+                          value={values.employer}
+                          onChange={(e) => setField("employer", e.target.value)}
+                          helper={
+                            employerError ||
+                            "Choose an approved employer or enter your workplace."
+                          }
+                          error={errors.employer}
+                          required
+                        >
+                          <option value="">Select an approved institution</option>
+                          {employers.map((row) => (
+                            <option key={row.id} value={row.id}>
+                              {row.name}
+                              {row.lga ? ` · ${row.lga}` : ""}
+                            </option>
+                          ))}
+                          <option value="custom">
+                            My institution is not listed
+                          </option>
+                        </Select>
 
-                    <Input
-                      id="ward"
-                      label="Ward or unit"
-                      optional
-                      placeholder="e.g. Medical ward"
-                      value={values.ward}
-                      onChange={(e) => setField("ward", e.target.value)}
-                    />
+                        {values.employer === "custom" && (
+                          <Input
+                            id="custom_employer_name"
+                            label="Institution name"
+                            value={values.custom_employer_name}
+                            onChange={(e) =>
+                              setField("custom_employer_name", e.target.value)
+                            }
+                            error={errors.custom_employer_name}
+                            required
+                          />
+                        )}
+
+                        <Input
+                          id="ward"
+                          label="Ward or unit"
+                          optional
+                          placeholder="e.g. Medical ward"
+                          value={values.ward}
+                          onChange={(e) => setField("ward", e.target.value)}
+                        />
+                      </>
+                    ) : (
+                      <p className="pnr-helper">
+                        No workplace is required. You can update this from your
+                        profile when your status changes.
+                      </p>
+                    )}
                   </div>
                 )}
 

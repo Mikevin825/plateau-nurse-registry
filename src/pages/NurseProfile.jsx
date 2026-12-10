@@ -297,7 +297,24 @@ export default function NurseProfile() {
             />
             <DetailRow label="Cadre" value={nurse.cadre} />
             <DetailRow label="Specialty" value={nurse.specialty} />
-            <DetailRow label="Employer" value={nurse.employer} />
+            <DetailRow
+              label="Status"
+              value={
+                {
+                  employed: "Employed",
+                  student: "Student",
+                  unemployed: "Unemployed",
+                }[nurse.practice_status] || "Employed"
+              }
+            />
+            <DetailRow
+              label="Employer"
+              value={
+                nurse.practice_status === "employed"
+                  ? nurse.employer
+                  : "Not applicable"
+              }
+            />
             <DetailRow label="Ward / unit" value={nurse.ward} />
           </dl>
         </Card>
