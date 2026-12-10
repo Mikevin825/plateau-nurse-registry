@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(
+const PRODUCTION_API_BASE = "https://plateaunurseregister.pxxlspace.cv/api/v1";
+
+const DEFAULT_API_BASE =
+  typeof window !== "undefined" && window.location.hostname === "pnr.pxxlspace.cv"
+    ? PRODUCTION_API_BASE
+    : "/api/v1";
+
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE).replace(
   /\/$/,
   "",
 );
