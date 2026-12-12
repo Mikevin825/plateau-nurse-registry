@@ -6,9 +6,11 @@ import {
   MapPin,
   Mail,
   PencilLine,
+  Plus,
   RefreshCw,
   Search,
   ShieldAlert,
+  Trash2,
   Users,
   XCircle,
 } from "lucide-react";
@@ -16,6 +18,9 @@ import {
   adminListFacilities,
   adminFacilityDetail,
   adminFacilityAction,
+  createAdminFacility,
+  deleteAdminFacility,
+  updateAdminFacility,
 } from "../../apiService";
 import {
   Button,
@@ -111,6 +116,11 @@ export default function AdminFacilities() {
   const [actionPanel, setActionPanel] = useState(null);
   const [reason, setReason] = useState("");
   const [notes, setNotes] = useState("");
+  const [editor, setEditor] = useState(null);
+  const [editorError, setEditorError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
 
   useEffect(() => {
     if (token) loadFacilities();
@@ -174,6 +184,26 @@ export default function AdminFacilities() {
 
   async function handleAction(action) {
     if (!selectedFacility) return;
+    if (action === "resend_email") {
+      setActionLoading(true);
+      setActionError("");
+      setActionMessage("");
+      try {
+        const data = await adminFacilityAction(
+          selectedFacility.id,
+          action,
+          "",
+          "",
+          token,
+        );
+        setActionMessage(data?.detail || "Email sent to the facility.");
+      } catch (e) {
+        setActionError(e.message || "Could not resend the facility email.");
+      } finally {
+        setActionLoading(false);
+      }
+      return;
+    }
     if (action !== "approve" && !reason.trim()) {
       setActionError("A reason is required for this action.");
       return;
@@ -204,6 +234,57 @@ export default function AdminFacilities() {
       setActionError(e.message || `Could not ${pretty(action)} this facility.`);
     } finally {
       setActionLoading(false);
+    }
+  }
+
+  async function handleSave(event) {
+    event.preventDefault();
+    const form = Object.fromEntries(new FormData(event.currentTarget));
+    const payload = {
+      name: form.name,
+      type: form.type,
+      lga: form.lga,
+      contact_email: form.contact_email,
+      primary_phone: form.primary_phone,
+      primary_contact_name: form.primary_contact_name,
+      address: form.address,
+      registration_number: form.registration_number,
+      approved: form.approved === "true",
+    };
+    setSaving(true);
+    setEditorError("");
+    try {
+      if (editor?.mode === "edit") {
+        await updateAdminFacility(editor.facility.id, payload, token);
+        setActionMessage("Hospital updated.");
+      } else {
+        await createAdminFacility(payload, token);
+        setActionMessage("Hospital added.");
+      }
+      setEditor(null);
+      await loadFacilities();
+    } catch (e) {
+      setEditorError(e.message || "Could not save this hospital.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!deleteTarget) return;
+    setDeleteBusy(true);
+    setActionError("");
+    try {
+      await deleteAdminFacility(deleteTarget.id, token);
+      setActionMessage("Hospital deleted.");
+      setDeleteTarget(null);
+      if (selectedFacility?.id === deleteTarget.id) closeDetail();
+      await loadFacilities();
+    } catch (e) {
+      setActionError(e.message || "Could not delete this hospital.");
+      setDeleteTarget(null);
+    } finally {
+      setDeleteBusy(false);
     }
   }
 
@@ -295,6 +376,16 @@ export default function AdminFacilities() {
           </p>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
+          <Button
+            size="compact"
+            onClick={() => {
+              setEditorError("");
+              setEditor({ mode: "create", facility: null });
+            }}
+          >
+            <Plus size={15} strokeWidth={1.75} aria-hidden="true" />
+            Add hospital
+          </Button>
           <Button
             variant="secondary"
             size="compact"
@@ -473,6 +564,45 @@ export default function AdminFacilities() {
                 {facility.member_count ?? facility.members?.length ?? 0} team members ·{" "}
                 {facility.department_count ?? facility.departments?.length ?? 0} departments
               </span>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "var(--space-2)",
+              }}
+            >
+              <Button
+                variant="secondary"
+                size="compact"
+                onClick={() => {
+                  setEditorError("");
+                  setEditor({ mode: "edit", facility });
+                }}
+              >
+                <PencilLine size={15} strokeWidth={1.75} aria-hidden="true" />
+                Edit details
+              </Button>
+              <Button
+                variant="secondary"
+                size="compact"
+                onClick={() => handleAction("resend_email")}
+                disabled={actionLoading}
+              >
+                <Mail size={15} strokeWidth={1.75} aria-hidden="true" />
+                {facility.email_verified_at
+                  ? "Send reminder"
+                  : "Resend verification"}
+              </Button>
+              <Button
+                variant="danger"
+                size="compact"
+                onClick={() => setDeleteTarget(facility)}
+              >
+                <Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />
+                Delete
+              </Button>
             </div>
 
             {actionError && (
@@ -830,6 +960,159 @@ export default function AdminFacilities() {
             )}
           </div>
         )}
+      </Dialog>
+
+      <Dialog
+        open={Boolean(editor)}
+        onClose={() => setEditor(null)}
+        wide
+        eyebrow={editor?.mode === "edit" ? "EDIT HOSPITAL" : "NEW HOSPITAL"}
+        title={editor?.mode === "edit" ? editor?.facility?.name || "" : "Add hospital"}
+        description="Registry-managed facilities can be used by nurses as employers."
+      >
+        {editor && (
+          <form
+            key={editor.facility?.id || "new"}
+            onSubmit={handleSave}
+            className="pnr-stack-md"
+          >
+            {editorError && (
+              <div className="pnr-alert tone-bad" role="alert">
+                {editorError}
+              </div>
+            )}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
+                gap: "var(--space-3)",
+              }}
+            >
+              <Input
+                id="admin-facility-name"
+                name="name"
+                label="Hospital name"
+                defaultValue={editor.facility?.name || ""}
+                required
+              />
+              <Select
+                id="admin-facility-type"
+                name="type"
+                label="Type"
+                defaultValue={editor.facility?.type || "hospital"}
+              >
+                <option value="hospital">Hospital</option>
+                <option value="primary_health_centre">Primary health centre</option>
+                <option value="clinic">Clinic</option>
+                <option value="other">Other</option>
+              </Select>
+              <Input
+                id="admin-facility-lga"
+                name="lga"
+                label="LGA"
+                defaultValue={editor.facility?.lga || ""}
+                required
+              />
+              <Input
+                id="admin-facility-email"
+                name="contact_email"
+                label="Hospital email"
+                type="email"
+                defaultValue={editor.facility?.contact_email || ""}
+              />
+              <Input
+                id="admin-facility-phone"
+                name="primary_phone"
+                label="Primary phone"
+                defaultValue={editor.facility?.primary_phone || ""}
+              />
+              <Input
+                id="admin-facility-contact"
+                name="primary_contact_name"
+                label="Primary contact"
+                defaultValue={editor.facility?.primary_contact_name || ""}
+              />
+              <Input
+                id="admin-facility-registration"
+                name="registration_number"
+                label="Registration number"
+                optional
+                defaultValue={editor.facility?.registration_number || ""}
+              />
+              <Select
+                id="admin-facility-approved"
+                name="approved"
+                label="Registry status"
+                defaultValue={
+                  editor.mode === "edit"
+                    ? String(Boolean(editor.facility?.approved))
+                    : "true"
+                }
+              >
+                <option value="true">Approved</option>
+                <option value="false">Not approved</option>
+              </Select>
+            </div>
+            <Textarea
+              id="admin-facility-address"
+              name="address"
+              label="Address"
+              rows={3}
+              defaultValue={editor.facility?.address || ""}
+            />
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
+              <Button type="submit" size="compact" disabled={saving}>
+                {saving
+                  ? "Saving…"
+                  : editor.mode === "edit"
+                    ? "Save changes"
+                    : "Add hospital"}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="compact"
+                onClick={() => setEditor(null)}
+                disabled={saving}
+              >
+                Cancel
+              </Button>
+            </div>
+          </form>
+        )}
+      </Dialog>
+
+      <Dialog
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        eyebrow="DELETE HOSPITAL"
+        title={deleteTarget?.name || ""}
+        description="This permanently removes the facility. It is only allowed when no nurse records reference it."
+      >
+        <div className="pnr-stack-md">
+          <p className="pnr-helper" style={{ margin: 0 }}>
+            Delete <strong>{deleteTarget?.name}</strong>? This cannot be undone.
+          </p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
+            <Button
+              variant="danger"
+              size="compact"
+              onClick={handleDelete}
+              disabled={deleteBusy}
+            >
+              <Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />
+              {deleteBusy ? "Deleting…" : "Confirm delete"}
+            </Button>
+            <Button
+              variant="secondary"
+              size="compact"
+              onClick={() => setDeleteTarget(null)}
+              disabled={deleteBusy}
+            >
+              Cancel
+            </Button>
+          </div>
+        </div>
       </Dialog>
     </div>
   );

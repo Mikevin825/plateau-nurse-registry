@@ -35,6 +35,7 @@ const FacilityOnboardingWizard = lazy(() => import("./pages/FacilityOnboardingWi
 const FacilityOnboarding = lazy(() => import("./pages/FacilityOnboarding"));
 const FacilityDashboard = lazy(() => import("./pages/FacilityDashboard"));
 const VerifyNotice = lazy(() => import("./pages/VerifyNotice"));
+const VerifyFacilityEmail = lazy(() => import("./pages/VerifyFacilityEmail"));
 
 const HRLayout = lazy(() => import("./components/hr/HRLayout"));
 const HRDashboard = lazy(() => import("./pages/hr/HRDashboard"));
@@ -134,6 +135,10 @@ export default function App() {
         {/* Facility onboarding */}
         <Route path="/facility/register" element={<FacilityOnboardingWizard />} />
         <Route path="/facility/verify-notice" element={<VerifyNotice />} />
+        <Route
+          path="/facility/verify-email/:token"
+          element={<VerifyFacilityEmail />}
+        />
         <Route
           path="/facility/onboarding"
           element={

@@ -414,6 +414,29 @@ export const adminFacilityAction = (id, action, reason, notes, token) =>
     body: JSON.stringify({ action, reason, notes }),
   });
 
+export const createAdminFacility = (payload, token) =>
+  request("/admin/facilities/", {
+    token,
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+
+export const updateAdminFacility = (id, payload, token) =>
+  request(`/admin/facilities/${id}/`, {
+    token,
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+
+export const deleteAdminFacility = (id, token) =>
+  request(`/admin/facilities/${id}/`, {
+    token,
+    method: "DELETE",
+  });
+
+export const verifyFacilityEmail = (token) =>
+  request(`/facilities/verify-email/${token}/`, { method: "POST" });
+
 export const getAdminSummary = (token) => request("/admin/summary/", { token });
 export const getAdminNurses = (token, filters = {}) => {
   const params = new URLSearchParams(
