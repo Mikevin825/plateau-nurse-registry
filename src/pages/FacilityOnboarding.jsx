@@ -12,7 +12,6 @@ import {
   updateMyFacility,
 } from "../apiService";
 import {
-  AppHeader,
   Button,
   Card,
   DataList,
@@ -185,11 +184,8 @@ export default function FacilityOnboarding() {
 
   if (loading) {
     return (
-      <div className="pnr-plain-page">
-        <AppHeader brandTo="/" statusLabel="FACILITY ONBOARDING" />
-        <main className="pnr-main pnr-shell-wide" aria-busy="true">
-          <Skeleton height={160} />
-        </main>
+      <div className="pnr-stack-lg" aria-busy="true">
+        <Skeleton height={160} />
       </div>
     );
   }
@@ -273,28 +269,20 @@ export default function FacilityOnboarding() {
   ];
 
   return (
-    <div className="pnr-plain-page">
-      <AppHeader
-        brandTo="/"
-        links={[{ label: "Verify a nurse", to: "/verify" }]}
-        statusLabel="FACILITY ONBOARDING"
-      />
-
-      <main className="pnr-main pnr-shell-wide">
-        <div className="pnr-stack-lg">
-          <div className="pnr-page-heading">
-            <div className="pnr-stack-sm">
-              <span className="pnr-mono-label is-positive">ONBOARDING</span>
-              <h1 className="pnr-title">
-                Complete your <span className="pnr-serif-accent">profile.</span>
-              </h1>
-              <p className="pnr-lead">
-                Add the details the registry needs to review and approve{" "}
-                {facility.name}.
-              </p>
-            </div>
-            <StatusBadge status={statusMeta.status} labelOverride={statusMeta.label} />
-          </div>
+    <div className="pnr-stack-lg">
+      <div className="pnr-page-heading">
+        <div className="pnr-stack-sm">
+          <span className="pnr-mono-label is-positive">ONBOARDING</span>
+          <h1 className="pnr-title">
+            Complete your <span className="pnr-serif-accent">profile.</span>
+          </h1>
+          <p className="pnr-lead">
+            Add the details the registry needs to review and approve{" "}
+            {facility.name}.
+          </p>
+        </div>
+        <StatusBadge status={statusMeta.status} labelOverride={statusMeta.label} />
+      </div>
 
           {!facility.approved && (
             <div className="pnr-alert tone-warn" role="status">
@@ -645,7 +633,5 @@ export default function FacilityOnboarding() {
             </Link>
           </p>
         </div>
-      </main>
-    </div>
   );
 }

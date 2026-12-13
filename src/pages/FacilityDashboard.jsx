@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Building2, CalendarClock, MailPlus, UserMinus } from "lucide-react";
 import {
   getMyFacility,
@@ -9,7 +9,6 @@ import {
   removeMember,
 } from "../apiService";
 import {
-  AppHeader,
   Button,
   Card,
   DataList,
@@ -228,29 +227,18 @@ export default function FacilityDashboard() {
   ];
 
   return (
-    <div className="pnr-plain-page">
-      <AppHeader
-        brandTo="/"
-        links={[
-          { label: "Verify a nurse", to: "/verify" },
-          { label: "Hospital sign in", to: "/hospital/login" },
-        ]}
-        statusLabel="FACILITY"
-      />
-
-      <main className="pnr-main pnr-shell-wide">
-        <div className="pnr-stack-lg">
-          <div className="pnr-page-heading">
-            <div className="pnr-stack-sm">
-              <span className="pnr-mono-label is-positive">FACILITY WORKSPACE</span>
-              <h1 className="pnr-title">
-                Your <span className="pnr-serif-accent">facility.</span>
-              </h1>
-            </div>
-            <Button to="/facility/onboarding" variant="secondary" size="compact">
-              Complete onboarding
-            </Button>
-          </div>
+    <div className="pnr-stack-lg">
+      <div className="pnr-page-heading">
+        <div className="pnr-stack-sm">
+          <span className="pnr-mono-label is-positive">FACILITY WORKSPACE</span>
+          <h1 className="pnr-title">
+            Your <span className="pnr-serif-accent">facility.</span>
+          </h1>
+        </div>
+        <Button to="/facility/onboarding" variant="secondary" size="compact">
+          Complete onboarding
+        </Button>
+      </div>
 
           {error && (
             <div className="pnr-alert tone-bad" role="alert">
@@ -472,7 +460,5 @@ export default function FacilityDashboard() {
             </>
           )}
         </div>
-      </main>
-    </div>
   );
 }
