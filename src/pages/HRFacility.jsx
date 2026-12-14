@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { Building2, CheckCircle2, MailPlus, Trash2, UserMinus } from "lucide-react";
+import { Building2, CheckCircle2, MailPlus, Pencil, Trash2, UserMinus } from "lucide-react";
 import {
   createDepartment,
   createInvitation,
@@ -11,6 +11,7 @@ import {
   listMyMembers,
   removeMember,
   revokeInvitation,
+  updateDepartment,
   updateMyFacility,
 } from "../apiService";
 import useAuthUser from "../hooks/useAuthUser";
@@ -18,6 +19,7 @@ import {
   Button,
   Card,
   DataList,
+  Dialog,
   Input,
   Select,
   Skeleton,
@@ -65,6 +67,10 @@ export default function HRFacility() {
   const [members, setMembers] = useState([]);
   const [invites, setInvites] = useState([]);
   const [newDept, setNewDept] = useState({ name: "", kind: "department" });
+  const [editingDept, setEditingDept] = useState(null);
+  const [deptDraft, setDeptDraft] = useState({ name: "", kind: "department" });
+  const [savingDept, setSavingDept] = useState(false);
+  const [deptEditError, setDeptEditError] = useState("");
   const [newInviteEmail, setNewInviteEmail] = useState("");
   const [addingDept, setAddingDept] = useState(false);
   const [inviting, setInviting] = useState(false);
@@ -153,6 +159,35 @@ export default function HRFacility() {
       setError(e.message || "We could not add this department.");
     } finally {
       setAddingDept(false);
+    }
+  }
+
+  function startEditDepartment(dept) {
+    setEditingDept(dept);
+    setDeptDraft({ name: dept.name, kind: dept.kind });
+    setDeptEditError("");
+  }
+
+  async function saveDepartmentEdit(event) {
+    event.preventDefault();
+    const name = deptDraft.name.trim();
+    if (!editingDept || !name) return;
+    setSavingDept(true);
+    setDeptEditError("");
+    try {
+      const updated = await updateDepartment(
+        editingDept.id,
+        { name, kind: deptDraft.kind },
+        token,
+      );
+      setDepartments((cur) =>
+        cur.map((item) => (item.id === updated.id ? updated : item)),
+      );
+      setEditingDept(null);
+    } catch (e) {
+      setDeptEditError(e.message || "We could not update this department.");
+    } finally {
+      setSavingDept(false);
     }
   }
 
@@ -295,15 +330,25 @@ export default function HRFacility() {
       key: "actions",
       label: "",
       render: (row) => (
-        <Button
-          variant="secondary"
-          size="compact"
-          loading={busyId === `dept-${row.id}`}
-          onClick={() => removeDepartment(row)}
-        >
-          <Trash2 size={15} strokeWidth={1.8} aria-hidden="true" />
-          Remove
-        </Button>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <Button
+            variant="secondary"
+            size="compact"
+            onClick={() => startEditDepartment(row)}
+          >
+            <Pencil size={15} strokeWidth={1.8} aria-hidden="true" />
+            Edit
+          </Button>
+          <Button
+            variant="secondary"
+            size="compact"
+            loading={busyId === `dept-${row.id}`}
+            onClick={() => removeDepartment(row)}
+          >
+            <Trash2 size={15} strokeWidth={1.8} aria-hidden="true" />
+            Remove
+          </Button>
+        </div>
       ),
     },
   ];
@@ -625,14 +670,23 @@ export default function HRFacility() {
                           {row.kind}
                         </div>
                       </div>
-                      <Button
-                        variant="secondary"
-                        size="compact"
-                        loading={busyId === `dept-${row.id}`}
-                        onClick={() => removeDepartment(row)}
-                      >
-                        Remove
-                      </Button>
+                      <div style={{ display: "flex", gap: 8 }}>
+                        <Button
+                          variant="secondary"
+                          size="compact"
+                          onClick={() => startEditDepartment(row)}
+                        >
+                          Edit
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          size="compact"
+                          loading={busyId === `dept-${row.id}`}
+                          onClick={() => removeDepartment(row)}
+                        >
+                          Remove
+                        </Button>
+                      </div>
                     </div>
                   )}
                 />
@@ -746,6 +800,49 @@ export default function HRFacility() {
               />
             </Card>
           )}
-        </div>
+      <Dialog
+        open={Boolean(editingDept)}
+        onClose={() => setEditingDept(null)}
+        eyebrow="DEPARTMENT"
+        title="Edit department or ward"
+        description="Update the name or unit type used by your HR team."
+      >
+        <form onSubmit={saveDepartmentEdit} className="pnr-stack-sm">
+          <Input
+            id="edit-dept-name"
+            label="Name"
+            required
+            value={deptDraft.name}
+            onChange={(e) => setDeptDraft({ ...deptDraft, name: e.target.value })}
+          />
+          <Select
+            id="edit-dept-kind"
+            label="Kind"
+            value={deptDraft.kind}
+            onChange={(e) => setDeptDraft({ ...deptDraft, kind: e.target.value })}
+          >
+            <option value="department">Department</option>
+            <option value="ward">Ward</option>
+          </Select>
+          {deptEditError && (
+            <div className="pnr-alert tone-warn" role="alert">
+              <span>{deptEditError}</span>
+            </div>
+          )}
+          <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap" }}>
+            <Button type="submit" loading={savingDept} disabled={savingDept}>
+              Save changes
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setEditingDept(null)}
+            >
+              Cancel
+            </Button>
+          </div>
+        </form>
+      </Dialog>
+    </div>
   );
 }
