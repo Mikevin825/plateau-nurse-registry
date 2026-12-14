@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
-import { Building2, CheckCircle2, MailPlus, Trash2 } from "lucide-react";
+import { Navigate, useNavigate } from "react-router-dom";
+import { Building2, CheckCircle2, MailPlus, Trash2, UserMinus } from "lucide-react";
 import {
   createDepartment,
   createInvitation,
@@ -8,9 +8,12 @@ import {
   getMyFacility,
   listMyDepartments,
   listMyInvitations,
+  listMyMembers,
+  removeMember,
   revokeInvitation,
   updateMyFacility,
 } from "../apiService";
+import useAuthUser from "../hooks/useAuthUser";
 import {
   Button,
   Card,
@@ -33,6 +36,11 @@ const REQUIRED_FIELDS = [
   ["primary_contact_name", "Primary contact name"],
 ];
 
+const ROLE_LABEL = {
+  facility_admin: "Facility admin",
+  hr: "HR member",
+};
+
 const TWO_UP = {
   display: "grid",
   gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
@@ -45,14 +53,16 @@ function formatDate(value) {
   return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString();
 }
 
-export default function FacilityOnboarding() {
+export default function HRFacility() {
   const navigate = useNavigate();
+  const user = useAuthUser();
   const [facility, setFacility] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [departments, setDepartments] = useState([]);
+  const [members, setMembers] = useState([]);
   const [invites, setInvites] = useState([]);
   const [newDept, setNewDept] = useState({ name: "", kind: "department" });
   const [newInviteEmail, setNewInviteEmail] = useState("");
@@ -62,17 +72,24 @@ export default function FacilityOnboarding() {
   const token = localStorage.getItem("token");
 
   const loadFacility = useCallback(async () => {
-    setLoading(true);
-    setError("");
     try {
-      const [facilityData, deptData, inviteData] = await Promise.all([
+      const [facilityData, deptData] = await Promise.all([
         getMyFacility(token),
         listMyDepartments(token),
-        listMyInvitations(token),
       ]);
       setFacility(facilityData);
       setDepartments(deptData);
-      setInvites(inviteData);
+      if (facilityData.is_facility_admin) {
+        const [memberData, inviteData] = await Promise.all([
+          listMyMembers(token),
+          listMyInvitations(token),
+        ]);
+        setMembers(memberData);
+        setInvites(inviteData);
+      } else {
+        setMembers([]);
+        setInvites([]);
+      }
     } catch (e) {
       setError(e.message || "We could not load your facility.");
     } finally {
@@ -83,9 +100,10 @@ export default function FacilityOnboarding() {
   useEffect(() => {
     if (!token) {
       navigate("/facility/register", { replace: true });
-      return;
+      return undefined;
     }
-    loadFacility();
+    const timer = setTimeout(loadFacility, 0);
+    return () => clearTimeout(timer);
   }, [token, navigate, loadFacility]);
 
   function setField(name, value) {
@@ -168,6 +186,22 @@ export default function FacilityOnboarding() {
     }
   }
 
+  async function handleRemoveMember(member) {
+    if (!confirm(`Remove ${member.full_name || member.email} from your team?`)) {
+      return;
+    }
+    setBusyId(`member-${member.id}`);
+    setError("");
+    try {
+      await removeMember(member.id, token);
+      setMembers((cur) => cur.filter((item) => item.id !== member.id));
+    } catch (e) {
+      setError(e.message || "We could not remove this team member.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function revoke(invite) {
     if (!confirm(`Revoke the invitation for ${invite.email}?`)) return;
     setBusyId(`invite-${invite.id}`);
@@ -203,6 +237,44 @@ export default function FacilityOnboarding() {
         : !emailVerified
           ? { status: "pending", label: "Email not verified" }
           : { status: "pending", label: "Draft" };
+
+  const isAdmin = Boolean(facility.is_facility_admin);
+
+  const memberColumns = [
+    {
+      key: "full_name",
+      label: "Member",
+      render: (row) => (
+        <div>
+          <strong>{row.full_name || row.email}</strong>
+          <div style={{ color: "var(--ink-62)", fontSize: "0.8125rem" }}>
+            {row.email}
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: "role",
+      label: "Role",
+      render: (row) => ROLE_LABEL[row.role] || row.role,
+    },
+    {
+      key: "actions",
+      label: "",
+      render: (row) =>
+        row.user_id === user?.id ? null : (
+          <Button
+            variant="secondary"
+            size="compact"
+            loading={busyId === `member-${row.id}`}
+            onClick={() => handleRemoveMember(row)}
+          >
+            <UserMinus size={15} strokeWidth={1.8} aria-hidden="true" />
+            Remove
+          </Button>
+        ),
+    },
+  ];
 
   const departmentColumns = [
     {
@@ -272,13 +344,13 @@ export default function FacilityOnboarding() {
     <div className="pnr-stack-lg">
       <div className="pnr-page-heading">
         <div className="pnr-stack-sm">
-          <span className="pnr-mono-label is-positive">ONBOARDING</span>
+          <span className="pnr-mono-label is-positive">FACILITY</span>
           <h1 className="pnr-title">
-            Complete your <span className="pnr-serif-accent">profile.</span>
+            Your <span className="pnr-serif-accent">facility.</span>
           </h1>
           <p className="pnr-lead">
-            Add the details the registry needs to review and approve{" "}
-            {facility.name}.
+            Manage hospital records, departments, and{" "}
+            {isAdmin ? "your team." : "registry details."}
           </p>
         </div>
         <StatusBadge status={statusMeta.status} labelOverride={statusMeta.label} />
@@ -407,6 +479,7 @@ export default function FacilityOnboarding() {
             </Card>
 
             <div className="pnr-stack-md">
+              {!facility.approved && (
               <Card className="pnr-stack-sm">
                 <h2 style={{ margin: 0, fontSize: "var(--text-lg)" }}>
                   Review checklist
@@ -486,6 +559,7 @@ export default function FacilityOnboarding() {
                   </div>
                 )}
               </Card>
+              )}
 
               <Card className="pnr-stack-sm">
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -566,10 +640,55 @@ export default function FacilityOnboarding() {
             </div>
           </div>
 
-          <Card className="pnr-stack-sm" id="invitations">
-            <h2 style={{ margin: 0, fontSize: "var(--text-lg)" }}>
-              Team invitations
-            </h2>
+          {isAdmin && (
+            <Card className="pnr-stack-sm">
+              <h2 style={{ margin: 0, fontSize: "var(--text-lg)" }}>
+                Facility team
+              </h2>
+              <p style={{ margin: 0, color: "var(--ink-62)" }}>
+                People who currently have access to this facility.
+              </p>
+              <DataList
+                rows={members}
+                columns={memberColumns}
+                rowKey={(row) => row.id}
+                empty="No team members yet."
+                renderMobileCard={(row) => (
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      gap: 12,
+                    }}
+                  >
+                    <div>
+                      <strong>{row.full_name || row.email}</strong>
+                      <div style={{ color: "var(--ink-62)", fontSize: "0.8125rem" }}>
+                        {ROLE_LABEL[row.role] || row.role} · {row.email}
+                      </div>
+                    </div>
+                    {row.user_id !== user?.id && (
+                      <Button
+                        variant="secondary"
+                        size="compact"
+                        loading={busyId === `member-${row.id}`}
+                        onClick={() => handleRemoveMember(row)}
+                      >
+                        Remove
+                      </Button>
+                    )}
+                  </div>
+                )}
+              />
+            </Card>
+          )}
+
+          {isAdmin && (
+            <Card className="pnr-stack-sm" id="invitations">
+              <h2 style={{ margin: 0, fontSize: "var(--text-lg)" }}>
+                Team invitations
+              </h2>
             <p style={{ margin: 0, color: "var(--ink-62)" }}>
               Invite HR staff. They create their own password when they accept.
             </p>
@@ -624,14 +743,9 @@ export default function FacilityOnboarding() {
                   </Button>
                 </div>
               )}
-            />
-          </Card>
-
-          <p style={{ margin: 0, color: "var(--ink-62)" }}>
-            <Link to="/facility/dashboard" style={{ color: "var(--green-text)" }}>
-              Back to facility dashboard
-            </Link>
-          </p>
+              />
+            </Card>
+          )}
         </div>
   );
 }

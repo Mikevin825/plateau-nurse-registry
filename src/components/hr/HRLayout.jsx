@@ -11,7 +11,7 @@ const LINKS = [
   { label: "Nurses", to: "/hr/nurses", Icon: Users },
   { label: "Employment", to: "/hr/employment", Icon: ClipboardCheck },
   { label: "Licences", to: "/hr/workforce", Icon: BriefcaseBusiness },
-  { label: "Facility", to: "/facility/dashboard", Icon: Building2 },
+  { label: "Facility", to: "/hr/facility", Icon: Building2 },
   { label: "Reports", to: "/hr/reports", Icon: FileBarChart2 },
 ];
 

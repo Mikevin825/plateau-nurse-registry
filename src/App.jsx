@@ -32,9 +32,7 @@ const LicenceManagement = lazy(() => import("./pages/LicenceManagement"));
 const DigitalIDCard = lazy(() => import("./pages/DigitalIDCard"));
 const NurseNotifications = lazy(() => import("./pages/NurseNotifications"));
 const FacilityOnboardingWizard = lazy(() => import("./pages/FacilityOnboardingWizard"));
-const FacilityOnboarding = lazy(() => import("./pages/FacilityOnboarding"));
-const FacilityDashboard = lazy(() => import("./pages/FacilityDashboard"));
-const FacilityLayout = lazy(() => import("./components/facility/FacilityLayout"));
+const HRFacility = lazy(() => import("./pages/HRFacility"));
 const VerifyNotice = lazy(() => import("./pages/VerifyNotice"));
 const VerifyFacilityEmail = lazy(() => import("./pages/VerifyFacilityEmail"));
 
@@ -140,18 +138,8 @@ export default function App() {
           path="/facility/verify-email/:token"
           element={<VerifyFacilityEmail />}
         />
-        <Route
-          path="/facility"
-          element={
-            <RoleGuard roles={["hr"]} redirectTo="/facility/register">
-              <FacilityLayout />
-            </RoleGuard>
-          }
-        >
-          <Route index element={<Navigate to="dashboard" replace />} />
-          <Route path="dashboard" element={<FacilityDashboard />} />
-          <Route path="onboarding" element={<FacilityOnboarding />} />
-        </Route>
+        <Route path="/facility/dashboard" element={<Navigate to="/hr/dashboard" replace />} />
+        <Route path="/facility/onboarding" element={<Navigate to="/hr/facility" replace />} />
         {/* Hospital HR Portal */}
         <Route
           path="/hr"
@@ -171,6 +159,7 @@ export default function App() {
             element={<Navigate to="/hr/workforce" replace />}
           />
           <Route path="reports" element={<HRReports />} />
+          <Route path="facility" element={<HRFacility />} />
           <Route path="settings" element={<HRSettings />} />
         </Route>
 
