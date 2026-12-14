@@ -275,17 +275,6 @@ export const getHRDocument = async (id, token) => {
 };
 
 export const getEmployerOptions = () => request("/hr/employers/");
-export const registerHR = (values) =>
-  request("/hr/register/", { method: "POST", body: JSON.stringify(values) });
-export const getHRReviewQueue = (token) =>
-  request("/admin/hr-registrations/", { token });
-export const reviewHRRegistration = (id, action, token, reason = "") =>
-  request(`/admin/hr-registrations/${id}/`, {
-    token,
-    method: "POST",
-    body: JSON.stringify({ action, reason }),
-  });
-
 export const uploadRenewal = (file, expiry, token, onProgress) => {
   const body = new FormData();
   body.append("file", file);
@@ -502,66 +491,12 @@ export const getAdminAuditLogs = (token, filters = {}) => {
   });
 };
 
-export const getAdminEmployers = (token, search = "") =>
-  request(
-    `/admin/employers/${search ? `?${new URLSearchParams({ search })}` : ""}`,
-    { token },
-  );
-export const createAdminEmployer = (values, token) =>
-  request("/admin/employers/", {
-    token,
-    method: "POST",
-    body: JSON.stringify(values),
-  });
-export const updateAdminEmployer = (id, values, token) =>
-  request(`/admin/employers/${id}/`, {
-    token,
-    method: "PATCH",
-    body: JSON.stringify(values),
-  });
-export const mergeAdminEmployers = (sourceId, targetId, token) =>
-  request("/admin/employers/merge/", {
-    token,
-    method: "POST",
-    body: JSON.stringify({ source_id: sourceId, target_id: targetId }),
-  });
-export const getAdminEmployerRequests = (token, status = "pending") =>
-  request(
-    `/admin/employer-requests/${status ? `?${new URLSearchParams({ status })}` : ""}`,
-    { token },
-  );
-export const reviewAdminEmployerRequest = (id, values, token) =>
-  request(`/admin/employer-requests/${id}/`, {
-    token,
-    method: "POST",
-    body: JSON.stringify(values),
-  });
 export const createAdminStaff = (values, token) =>
   request("/admin/staff/", {
     token,
     method: "POST",
     body: JSON.stringify(values),
   });
-
-export const getAdminHRUsers = (token, search = "") =>
-  request(
-    `/admin/hr-users/${search ? `?${new URLSearchParams({ search })}` : ""}`,
-    { token },
-  );
-export const createAdminHRUser = (values, token) =>
-  request("/admin/hr-users/", {
-    token,
-    method: "POST",
-    body: JSON.stringify(values),
-  });
-export const updateAdminHRUser = (values, token) =>
-  request(`/admin/hr-users/${values.id}/`, {
-    token,
-    method: "PATCH",
-    body: JSON.stringify(values),
-  });
-export const deleteAdminHRUser = (id, token) =>
-  request(`/admin/hr-users/${id}/`, { token, method: "DELETE" });
 
 export const getAdminSupervisors = (token) =>
   request("/admin/supervisors/", { token });
@@ -724,9 +659,6 @@ export default {
   rejectEmployment,
   getHRDocument,
   getEmployerOptions,
-  registerHR,
-  getHRReviewQueue,
-  reviewHRRegistration,
   uploadRenewal,
   getRenewalQueue,
   reviewRenewal,
@@ -739,17 +671,7 @@ export default {
   createAdminNurse,
   deleteAdminNurse,
   getAdminAuditLogs,
-  getAdminEmployers,
-  createAdminEmployer,
-  updateAdminEmployer,
-  mergeAdminEmployers,
-  getAdminEmployerRequests,
-  reviewAdminEmployerRequest,
   createAdminStaff,
-  getAdminHRUsers,
-  createAdminHRUser,
-  updateAdminHRUser,
-  deleteAdminHRUser,
   getAdminSupervisors,
   createAdminSupervisor,
   updateAdminSupervisor,

@@ -190,14 +190,6 @@ export default function App() {
             }
           />
           <Route
-            path="supervisors"
-            element={
-              <RoleGuard roles={["super_admin"]} redirectTo="/admin/login">
-                <AdminSupervisors />
-              </RoleGuard>
-            }
-          />
-          <Route
             path="audit-log"
             element={
               <RoleGuard roles={["super_admin"]} redirectTo="/admin/login">
